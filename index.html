@@ -78,6 +78,369 @@
 <hr>
 </div>
 <div class="section level2">
+<h2 id="implemented-detectors">Implemented detectors<a class="anchor" aria-label="anchor" href="#implemented-detectors"></a>
+</h2>
+<p>The table lists every drift detector in the package: the article that proposed it, how the implementation was validated, how it works, and the kind of drift it detects. <strong>Virtual</strong> drift is a change in the input distribution P(X), seen by detectors that monitor the features. <strong>Real</strong> drift is a change in P(y | X), seen by detectors that monitor the error stream of a model. Detectors marked “Virtual / Real” detect either one, depending on whether they are given a feature or an error stream.</p>
+<p>The reproductions of the recent detectors (scripts, logs and result tables) are in <a href="https://github.com/cefet-rj-dal/heimdall/tree/main/development/validation" class="external-link"><code>development/validation/</code></a>, one folder per detector.</p>
+<div class="section level3">
+<h3 id="classic-detectors">Classic detectors<a class="anchor" aria-label="anchor" href="#classic-detectors"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+</colgroup>
+<thead><tr>
+<th>Detector</th>
+<th>Proposed in</th>
+<th>Validation</th>
+<th>How it works</th>
+<th>Drift</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code><a href="reference/dfr_adwin.html">dfr_adwin()</a></code></td>
+<td>Bifet &amp; Gavaldà (2007), SIAM SDM</td>
+<td>Unit tests: the change of the scikit-multiflow example, quiet on stationary data, consistent window, serialization. Its row of Table IV of the FEDD paper is reproduced (F1 0.38)</td>
+<td>Adaptive window kept as an exponential histogram; cut when two subwindows have significantly different means</td>
+<td>Virtual / Real</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_page_hinkley.html">dfr_page_hinkley()</a></code></td>
+<td>Page (1954), <em>Biometrika</em>
+</td>
+<td>Unit tests (direction, reset, false alarms). FEDD Table IV reproduced (F1 0.46)</td>
+<td>Cumulative deviation from the running mean; alarm when it departs from its running minimum by more than a threshold</td>
+<td>Virtual / Real</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_cusum.html">dfr_cusum()</a></code></td>
+<td>Muthukrishnan, Berg &amp; Wu (2007), ICDMW</td>
+<td>Unit tests: detects a moderate rise of the error rate, rare false alarms</td>
+<td>Accumulates deviations of the error signal; alarm when the sum exceeds a threshold</td>
+<td>Real</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_ddm.html">dfr_ddm()</a></code></td>
+<td>Gama et al. (2004), SBIA</td>
+<td>Unit tests of the error-based detectors</td>
+<td>Monitors the online error rate p and its standard deviation s; warning and drift when p + s rises well above its minimum</td>
+<td>Real</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_eddm.html">dfr_eddm()</a></code></td>
+<td>Baena-García et al. (2006), IWKDDS</td>
+<td>Unit tests of the error-based detectors</td>
+<td>Monitors the distance between consecutive errors, which makes it more sensitive to gradual drift</td>
+<td>Real</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_ecdd.html">dfr_ecdd()</a></code></td>
+<td>Ross et al. (2012), <em>Pattern Recognition Letters</em>
+</td>
+<td>Unit tests (a longer ARL gives fewer false alarms)</td>
+<td>EWMA control chart on the error stream</td>
+<td>Real</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_hddm.html">dfr_hddm()</a></code></td>
+<td>Frías-Blanco et al. (2015), <em>IEEE TKDE</em>
+</td>
+<td>Unit tests of the error-based detectors</td>
+<td>HDDM_A: Hoeffding bound on an increase of the mean error</td>
+<td>Real</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_kswin.html">dfr_kswin()</a></code></td>
+<td>Raab, Heusinger &amp; Schleif (2020), <em>Neurocomputing</em>
+</td>
+<td>Unit tests. FEDD Table IV reproduced (F1 0.41 against 0.38)</td>
+<td>Kolmogorov-Smirnov test between the recent window and a sample of older observations</td>
+<td>Virtual</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_kldist.html">dfr_kldist()</a></code></td>
+<td>Kullback &amp; Leibler (1951), <em>Ann. Math. Stat.</em>
+</td>
+<td>Unit tests (stationary data, mean shift, multivariate). FEDD Table IV reproduced (F1 0.45)</td>
+<td>Symmetrised KL (Jeffreys) divergence between the binned reference and recent windows</td>
+<td>Virtual</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_mcdd.html">dfr_mcdd()</a></code></td>
+<td>Giusti et al. (2021), <em>Evolving Systems</em>
+</td>
+<td>Unit tests. FEDD Table IV reproduced (F1 0.42 against 0.41)</td>
+<td>Test of the central tendency of the reference against the recent window</td>
+<td>Virtual</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_lbdd.html">dfr_lbdd()</a></code></td>
+<td>Giusti et al. (2021), <em>Evolving Systems</em>
+</td>
+<td>Unit tests of the window detectors</td>
+<td>Levene’s variance test between the reference and the recent window</td>
+<td>Virtual</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_aedd.html">dfr_aedd()</a></code></td>
+<td>Kaminskyi, Li &amp; Müller (2022), ICDMW</td>
+<td>Unit tests (contract, windows, criteria). FEDD Table IV reproduced (F1 0.40)</td>
+<td>Autoencoder trained on a reference window; drift when the reconstruction error of recent windows differs</td>
+<td>Virtual</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="recent-detectors">Recent detectors<a class="anchor" aria-label="anchor" href="#recent-detectors"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+</colgroup>
+<thead><tr>
+<th>Detector</th>
+<th>Proposed in</th>
+<th>Validation</th>
+<th>How it works</th>
+<th>Drift</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>
+<code><a href="reference/dfr_ensemble.html">dfr_ensemble()</a></code> (CEDD / FEDD)</td>
+<td>Giusti Tavares et al. (2025), IJCNN</td>
+<td>The published member detections on 3W are combined: the crisp ensembles match the reference files exactly (28 of 28 examples), and Table IV is reproduced within 0.01</td>
+<td>Members vote with the EFER, majority or threshold rule; FEDD gives each detection a triangular fuzzy score over a tolerance k</td>
+<td>Depends on the members</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_mmqt.html">dfr_mmqt()</a></code></td>
+<td>Stucchi et al. (2023), <em>IEEE TNNLS</em>
+</td>
+<td>QuantTree port identical to the reference code; MMQT written from the paper (not in the reference repository). FPR kept at 5% on synthetic data; CWRU bearing results of Table VI reproduced</td>
+<td>Batch-wise test with one QuantTree histogram per modality (found by k-means); each batch is tested against its closest modality</td>
+<td>Virtual</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_eikmeans.html">dfr_eikmeans()</a></code></td>
+<td>Liu, Lu &amp; Zhang (2021), <em>IEEE Trans. Cybernetics</em>
+</td>
+<td>Equivalent to the reference code (16,000 of 16,000 decisions identical); Tables III-V and X-XI reproduced</td>
+<td>Equal-intensity k-means partition of the training data; chi-square test on the bin counts of each window</td>
+<td>Virtual</td>
+</tr>
+<tr>
+<td>
+<code><a href="reference/dfr_mcd.html">dfr_mcd()</a></code> (MCD-DD)</td>
+<td>Wan, Liang &amp; Yoon (2024), KDD</td>
+<td>Step-by-step trace against the reference within 1e-14 (encoder, gradients, Adam, decisions); Table 2 matches the reference on 6 of 7 synthetic data sets</td>
+<td>Contrastive encoder of sample sets of sub-windows; drift when the discrepancy between consecutive sub-window concepts exceeds a learned quantile</td>
+<td>Virtual</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_psi.html">dfr_psi()</a></code></td>
+<td>Kurian &amp; Allali (2024), <em>J. Data, Inf. &amp; Mgmt.</em>
+</td>
+<td>Data re-simulated from the SAS code (20 seeds); total PSI of Tables 4-6 within 0.0007 when conditioned on the paper’s draw</td>
+<td>Population Stability Index per feature over the decile bins of a baseline</td>
+<td>Virtual</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_onlinebcp.html">dfr_onlinebcp()</a></code></td>
+<td>Yigiter et al. (2015); Xu, Yigiter &amp; Chen (2022), <em>SoftwareX</em>
+</td>
+<td>Equivalent to the onlineBcp package (within 1e-13) on aCGH, cnv and COVID; printed outputs of the paper reproduced; an overflow of the reference fixed with log-scale numerics</td>
+<td>Posterior of the location of the last change point (normal model, normal-inverse-gamma prior, geometric prior on segment lengths)</td>
+<td>Virtual</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_indid.html">dfr_indid()</a></code></td>
+<td>Romanenkova et al. (2022), ACM Multimedia</td>
+<td>Losses, gradients and Adam steps match the reference within 1e-15; SyntheticNormal Table 2 within the spread between seeds</td>
+<td>LSTM sequence-to-sequence model trained with the InDiD (or BCE) loss to output the probability of change at each step</td>
+<td>Virtual</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_llr2.html">dfr_llr2()</a></code></td>
+<td>Sojo, Bielza &amp; Larrañaga (2027), <em>Expert Systems with Applications</em>
+</td>
+<td>No public detector code; compared with the authors’ result files on 16 synthetic streams and 18 configurations: no missed drift, detection times at the paper’s level, slightly more false alarms on sudden drifts</td>
+<td>Semiparametric Bayesian network fitted on a baseline; chi-square test on the per-node log-likelihood ratio between a sliding and a reference window, optionally with the Benjamini-Hochberg correction</td>
+<td>Virtual</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_cosine.html">dfr_cosine()</a></code></td>
+<td>Nigenda et al. (2022), KDD (SageMaker Model Monitor)</td>
+<td>Matches the AWS reference code within 3e-6 on BERT embeddings of CoLA; the paper gives no numbers, so the behaviour was checked on in-domain and out-of-domain sets</td>
+<td>Average cosine similarity of each embedding to the baseline embeddings, averaged over a window; alarm below a threshold</td>
+<td>Virtual</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_padd.html">dfr_padd()</a></code></td>
+<td>Komorniczak &amp; Ksieniewicz (2024), arXiv:2404.07776</td>
+<td>Step-by-step identical to the reference with the same random draws (p-values within 6e-14, same detections); D1, D2 and R of experiment 2 (240 streams) reproduced</td>
+<td>Chunks are passed through a random, untrained neural network; repeated t-tests compare the output activations with those stored since the last drift</td>
+<td>Virtual</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_studd.html">dfr_studd()</a></code></td>
+<td>Cerqueira et al. (2023), <em>Machine Learning</em>
+</td>
+<td>Step-by-step equivalent to the reference (same fits, errors, alarms and kappa); on real data, kappa and label ratios do not differ from the reference (p &gt;= 0.2)</td>
+<td>A student model mimics a teacher; Page-Hinkley on the disagreement stream, so labels are needed only after an alarm</td>
+<td>Virtual</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_wwaggr.html">dfr_wwaggr()</a></code></td>
+<td>Stepikin, Romanenkova &amp; Zaytsev (2025), ICDM</td>
+<td>Components match the reference (aggregations within 1e-14, networks within 1e-7); ensembles on HAR reach the reference F1 (mean difference 1e-4). The paper’s own data sets are not reproduced</td>
+<td>Ensemble of deep change point models (BCE, InDiD, TS-CP2, TS2Vec); window Wasserstein aggregation of the members’ scores, then a threshold</td>
+<td>Virtual</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_fastlr.html">dfr_fastlr()</a></code></td>
+<td>Tatti (2019), ECML PKDD</td>
+<td>Reference code unreachable, implemented from the paper; unit tests against the brute-force optimum; the synthetic results (Step, Slope, Hill) reproduced</td>
+<td>Best two-segment Bernoulli split of the error sequence over the border indices, with a (1 - eps) guarantee; change when the likelihood ratio exceeds tau + log n</td>
+<td>Real</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_greedyks.html">dfr_greedyks()</a></code></td>
+<td>Cardoso &amp; Galeno (2023), <em>J. Computational Science</em>
+</td>
+<td>Statistic identical to the reference within 1e-16; error and effectiveness experiments statistically equal; call-center Table 6 reproduced exactly</td>
+<td>One-sample Kolmogorov-Smirnov test against a reference distribution with the constant-memory GreedyKS sketch</td>
+<td>Virtual / Real</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_iks.html">dfr_iks()</a></code></td>
+<td>dos Reis et al. (2016), KDD</td>
+<td>KS and Kuiper statistics of the treap identical to the reference over 800 operations; in Tables 2-3 the detector beats both baselines in 18 of 18 settings</td>
+<td>Incremental two-sample Kolmogorov-Smirnov test per feature on a treap, between a reference sample and a sliding window</td>
+<td>Virtual</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_qts.html">dfr_qts()</a></code></td>
+<td>Ramos et al. (2024), ESANN</td>
+<td>Occupancy curve and detections identical to the reference on 4 data sets; Table 1 exact on RBF and close on Toy</td>
+<td>Recent observations are mapped onto a quadtree; drift when its occupancy (occupied leaves) shifts or its derivative changes</td>
+<td>Virtual</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_dde.html">dfr_dde()</a></code></td>
+<td>Szűcs &amp; Németh (2025), <em>Knowledge and Information Systems</em>
+</td>
+<td>Reference repository unavailable, implemented from the paper; Table 3 reproduced exactly; on Covertype (Insects is not available) F1 0.64 against 0.55 in the paper</td>
+<td>Monitors a subset of the features; a correlation-based “domino” curve estimates the drift probability of the unmonitored ones</td>
+<td>Virtual</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_proton.html">dfr_proton()</a></code></td>
+<td>Das et al. (2026), arXiv:2606.20913</td>
+<td>No reference code, implemented from the paper; on the FLAIR fundus benchmark the far-OOD gain is reproduced (+8.8 against +8.1), but not the covariate-shift gain (-11.0 against +23.9)</td>
+<td>Test-time OOD score for a frozen vision-language model: cosine distance to class prototypes from a confidence-gated bank, fused with the MCM score through a variance-driven weight</td>
+<td>Virtual</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="implementation-history">Implementation history<a class="anchor" aria-label="anchor" href="#implementation-history"></a>
+</h3>
+<p>Each date is the day the detector was added to heimdall: the first commit of its source file in the repository.</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr>
+<th>Date</th>
+<th>Commit</th>
+<th>Detectors</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>2024-05-20</td>
+<td><code>6641ae7</code></td>
+<td>
+<code><a href="reference/dfr_cusum.html">dfr_cusum()</a></code>, <code><a href="reference/dfr_ddm.html">dfr_ddm()</a></code>, <code><a href="reference/dfr_ecdd.html">dfr_ecdd()</a></code>, <code><a href="reference/dfr_eddm.html">dfr_eddm()</a></code>, <code><a href="reference/dfr_hddm.html">dfr_hddm()</a></code>, <code><a href="reference/dfr_kldist.html">dfr_kldist()</a></code>, <code><a href="reference/dfr_kswin.html">dfr_kswin()</a></code>, <code><a href="reference/dfr_page_hinkley.html">dfr_page_hinkley()</a></code>
+</td>
+</tr>
+<tr>
+<td>2024-06-19</td>
+<td><code>a182ce1</code></td>
+<td><code><a href="reference/dfr_adwin.html">dfr_adwin()</a></code></td>
+</tr>
+<tr>
+<td>2024-06-20</td>
+<td><code>ecc4970</code></td>
+<td>
+<code><a href="reference/dfr_lbdd.html">dfr_lbdd()</a></code>, <code><a href="reference/dfr_mcdd.html">dfr_mcdd()</a></code>
+</td>
+</tr>
+<tr>
+<td>2024-08-21</td>
+<td><code>8798455</code></td>
+<td><code><a href="reference/dfr_aedd.html">dfr_aedd()</a></code></td>
+</tr>
+<tr>
+<td>2026-11-16</td>
+<td><code>27c1d54</code></td>
+<td>
+<code><a href="reference/dfr_mmqt.html">dfr_mmqt()</a></code>, <code><a href="reference/dfr_eikmeans.html">dfr_eikmeans()</a></code>
+</td>
+</tr>
+<tr>
+<td>2026-11-16</td>
+<td><code>0079de3</code></td>
+<td>
+<code><a href="reference/dfr_mcd.html">dfr_mcd()</a></code>, <code><a href="reference/dfr_psi.html">dfr_psi()</a></code>, <code><a href="reference/dfr_ensemble.html">dfr_ensemble()</a></code>
+</td>
+</tr>
+<tr>
+<td>2026-11-16</td>
+<td><code>1fb1194</code></td>
+<td>
+<code><a href="reference/dfr_dde.html">dfr_dde()</a></code>, <code><a href="reference/dfr_proton.html">dfr_proton()</a></code>, <code><a href="reference/dfr_qts.html">dfr_qts()</a></code>
+</td>
+</tr>
+<tr>
+<td>2026-11-17</td>
+<td><code>03be450</code></td>
+<td>
+<code><a href="reference/dfr_indid.html">dfr_indid()</a></code>, <code><a href="reference/dfr_llr2.html">dfr_llr2()</a></code>, <code><a href="reference/dfr_onlinebcp.html">dfr_onlinebcp()</a></code>
+</td>
+</tr>
+<tr>
+<td>2026-11-20</td>
+<td><code>d8fe9b9</code></td>
+<td>
+<code><a href="reference/dfr_cosine.html">dfr_cosine()</a></code>, <code><a href="reference/dfr_padd.html">dfr_padd()</a></code>, <code><a href="reference/dfr_studd.html">dfr_studd()</a></code>, <code><a href="reference/dfr_wwaggr.html">dfr_wwaggr()</a></code>
+</td>
+</tr>
+<tr>
+<td>2026-11-20</td>
+<td><code>e85feb3</code></td>
+<td>
+<code><a href="reference/dfr_fastlr.html">dfr_fastlr()</a></code>, <code><a href="reference/dfr_greedyks.html">dfr_greedyks()</a></code>, <code><a href="reference/dfr_iks.html">dfr_iks()</a></code>
+</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</div>
+</div>
+<div class="section level2">
 <h2 id="drifter-outputs">Drifter outputs<a class="anchor" aria-label="anchor" href="#drifter-outputs"></a>
 </h2>
 <p>Besides the drift decision, every drifter exposes the statistic it monitors. After <code>fit()</code>, <code>obj$drifter_output</code> is a data frame with one row per observation, and <code>obj$last_drifter_output</code> holds the value for the last observation processed by <code><a href="reference/update_state.html">update_state()</a></code>. Rows are <code>NA</code> when the detector reported nothing for that observation, for example while its window is still filling or when it skipped a missing value.</p>

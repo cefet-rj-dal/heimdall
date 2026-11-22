@@ -38,6 +38,81 @@ website](https://cefet-rj-dal.github.io/heimdall/):
 
 ------------------------------------------------------------------------
 
+## Implemented detectors
+
+The table lists every drift detector in the package: the article that
+proposed it, how the implementation was validated, how it works, and the
+kind of drift it detects. **Virtual** drift is a change in the input
+distribution P(X), seen by detectors that monitor the features. **Real**
+drift is a change in P(y \| X), seen by detectors that monitor the error
+stream of a model. Detectors marked “Virtual / Real” detect either one,
+depending on whether they are given a feature or an error stream.
+
+The reproductions of the recent detectors (scripts, logs and result
+tables) are in
+[`development/validation/`](https://github.com/cefet-rj-dal/heimdall/tree/main/development/validation),
+one folder per detector.
+
+### Classic detectors
+
+| Detector | Proposed in | Validation | How it works | Drift |
+|----|----|----|----|----|
+| [`dfr_adwin()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_adwin.md) | Bifet & Gavaldà (2007), SIAM SDM | Unit tests: the change of the scikit-multiflow example, quiet on stationary data, consistent window, serialization. Its row of Table IV of the FEDD paper is reproduced (F1 0.38) | Adaptive window kept as an exponential histogram; cut when two subwindows have significantly different means | Virtual / Real |
+| [`dfr_page_hinkley()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_page_hinkley.md) | Page (1954), *Biometrika* | Unit tests (direction, reset, false alarms). FEDD Table IV reproduced (F1 0.46) | Cumulative deviation from the running mean; alarm when it departs from its running minimum by more than a threshold | Virtual / Real |
+| [`dfr_cusum()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_cusum.md) | Muthukrishnan, Berg & Wu (2007), ICDMW | Unit tests: detects a moderate rise of the error rate, rare false alarms | Accumulates deviations of the error signal; alarm when the sum exceeds a threshold | Real |
+| [`dfr_ddm()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_ddm.md) | Gama et al. (2004), SBIA | Unit tests of the error-based detectors | Monitors the online error rate p and its standard deviation s; warning and drift when p + s rises well above its minimum | Real |
+| [`dfr_eddm()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_eddm.md) | Baena-García et al. (2006), IWKDDS | Unit tests of the error-based detectors | Monitors the distance between consecutive errors, which makes it more sensitive to gradual drift | Real |
+| [`dfr_ecdd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_ecdd.md) | Ross et al. (2012), *Pattern Recognition Letters* | Unit tests (a longer ARL gives fewer false alarms) | EWMA control chart on the error stream | Real |
+| [`dfr_hddm()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_hddm.md) | Frías-Blanco et al. (2015), *IEEE TKDE* | Unit tests of the error-based detectors | HDDM_A: Hoeffding bound on an increase of the mean error | Real |
+| [`dfr_kswin()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_kswin.md) | Raab, Heusinger & Schleif (2020), *Neurocomputing* | Unit tests. FEDD Table IV reproduced (F1 0.41 against 0.38) | Kolmogorov-Smirnov test between the recent window and a sample of older observations | Virtual |
+| [`dfr_kldist()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_kldist.md) | Kullback & Leibler (1951), *Ann. Math. Stat.* | Unit tests (stationary data, mean shift, multivariate). FEDD Table IV reproduced (F1 0.45) | Symmetrised KL (Jeffreys) divergence between the binned reference and recent windows | Virtual |
+| [`dfr_mcdd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mcdd.md) | Giusti et al. (2021), *Evolving Systems* | Unit tests. FEDD Table IV reproduced (F1 0.42 against 0.41) | Test of the central tendency of the reference against the recent window | Virtual |
+| [`dfr_lbdd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_lbdd.md) | Giusti et al. (2021), *Evolving Systems* | Unit tests of the window detectors | Levene’s variance test between the reference and the recent window | Virtual |
+| [`dfr_aedd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_aedd.md) | Kaminskyi, Li & Müller (2022), ICDMW | Unit tests (contract, windows, criteria). FEDD Table IV reproduced (F1 0.40) | Autoencoder trained on a reference window; drift when the reconstruction error of recent windows differs | Virtual |
+
+### Recent detectors
+
+| Detector | Proposed in | Validation | How it works | Drift |
+|----|----|----|----|----|
+| [`dfr_ensemble()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_ensemble.md) (CEDD / FEDD) | Giusti Tavares et al. (2025), IJCNN | The published member detections on 3W are combined: the crisp ensembles match the reference files exactly (28 of 28 examples), and Table IV is reproduced within 0.01 | Members vote with the EFER, majority or threshold rule; FEDD gives each detection a triangular fuzzy score over a tolerance k | Depends on the members |
+| [`dfr_mmqt()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mmqt.md) | Stucchi et al. (2023), *IEEE TNNLS* | QuantTree port identical to the reference code; MMQT written from the paper (not in the reference repository). FPR kept at 5% on synthetic data; CWRU bearing results of Table VI reproduced | Batch-wise test with one QuantTree histogram per modality (found by k-means); each batch is tested against its closest modality | Virtual |
+| [`dfr_eikmeans()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_eikmeans.md) | Liu, Lu & Zhang (2021), *IEEE Trans. Cybernetics* | Equivalent to the reference code (16,000 of 16,000 decisions identical); Tables III-V and X-XI reproduced | Equal-intensity k-means partition of the training data; chi-square test on the bin counts of each window | Virtual |
+| [`dfr_mcd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mcd.md) (MCD-DD) | Wan, Liang & Yoon (2024), KDD | Step-by-step trace against the reference within 1e-14 (encoder, gradients, Adam, decisions); Table 2 matches the reference on 6 of 7 synthetic data sets | Contrastive encoder of sample sets of sub-windows; drift when the discrepancy between consecutive sub-window concepts exceeds a learned quantile | Virtual |
+| [`dfr_psi()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_psi.md) | Kurian & Allali (2024), *J. Data, Inf. & Mgmt.* | Data re-simulated from the SAS code (20 seeds); total PSI of Tables 4-6 within 0.0007 when conditioned on the paper’s draw | Population Stability Index per feature over the decile bins of a baseline | Virtual |
+| [`dfr_onlinebcp()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_onlinebcp.md) | Yigiter et al. (2015); Xu, Yigiter & Chen (2022), *SoftwareX* | Equivalent to the onlineBcp package (within 1e-13) on aCGH, cnv and COVID; printed outputs of the paper reproduced; an overflow of the reference fixed with log-scale numerics | Posterior of the location of the last change point (normal model, normal-inverse-gamma prior, geometric prior on segment lengths) | Virtual |
+| [`dfr_indid()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_indid.md) | Romanenkova et al. (2022), ACM Multimedia | Losses, gradients and Adam steps match the reference within 1e-15; SyntheticNormal Table 2 within the spread between seeds | LSTM sequence-to-sequence model trained with the InDiD (or BCE) loss to output the probability of change at each step | Virtual |
+| [`dfr_llr2()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_llr2.md) | Sojo, Bielza & Larrañaga (2027), *Expert Systems with Applications* | No public detector code; compared with the authors’ result files on 16 synthetic streams and 18 configurations: no missed drift, detection times at the paper’s level, slightly more false alarms on sudden drifts | Semiparametric Bayesian network fitted on a baseline; chi-square test on the per-node log-likelihood ratio between a sliding and a reference window, optionally with the Benjamini-Hochberg correction | Virtual |
+| [`dfr_cosine()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_cosine.md) | Nigenda et al. (2022), KDD (SageMaker Model Monitor) | Matches the AWS reference code within 3e-6 on BERT embeddings of CoLA; the paper gives no numbers, so the behaviour was checked on in-domain and out-of-domain sets | Average cosine similarity of each embedding to the baseline embeddings, averaged over a window; alarm below a threshold | Virtual |
+| [`dfr_padd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_padd.md) | Komorniczak & Ksieniewicz (2024), arXiv:2404.07776 | Step-by-step identical to the reference with the same random draws (p-values within 6e-14, same detections); D1, D2 and R of experiment 2 (240 streams) reproduced | Chunks are passed through a random, untrained neural network; repeated t-tests compare the output activations with those stored since the last drift | Virtual |
+| [`dfr_studd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_studd.md) | Cerqueira et al. (2023), *Machine Learning* | Step-by-step equivalent to the reference (same fits, errors, alarms and kappa); on real data, kappa and label ratios do not differ from the reference (p \>= 0.2) | A student model mimics a teacher; Page-Hinkley on the disagreement stream, so labels are needed only after an alarm | Virtual |
+| [`dfr_wwaggr()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_wwaggr.md) | Stepikin, Romanenkova & Zaytsev (2025), ICDM | Components match the reference (aggregations within 1e-14, networks within 1e-7); ensembles on HAR reach the reference F1 (mean difference 1e-4). The paper’s own data sets are not reproduced | Ensemble of deep change point models (BCE, InDiD, TS-CP2, TS2Vec); window Wasserstein aggregation of the members’ scores, then a threshold | Virtual |
+| [`dfr_fastlr()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_fastlr.md) | Tatti (2019), ECML PKDD | Reference code unreachable, implemented from the paper; unit tests against the brute-force optimum; the synthetic results (Step, Slope, Hill) reproduced | Best two-segment Bernoulli split of the error sequence over the border indices, with a (1 - eps) guarantee; change when the likelihood ratio exceeds tau + log n | Real |
+| [`dfr_greedyks()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_greedyks.md) | Cardoso & Galeno (2023), *J. Computational Science* | Statistic identical to the reference within 1e-16; error and effectiveness experiments statistically equal; call-center Table 6 reproduced exactly | One-sample Kolmogorov-Smirnov test against a reference distribution with the constant-memory GreedyKS sketch | Virtual / Real |
+| [`dfr_iks()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_iks.md) | dos Reis et al. (2016), KDD | KS and Kuiper statistics of the treap identical to the reference over 800 operations; in Tables 2-3 the detector beats both baselines in 18 of 18 settings | Incremental two-sample Kolmogorov-Smirnov test per feature on a treap, between a reference sample and a sliding window | Virtual |
+| [`dfr_qts()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_qts.md) | Ramos et al. (2024), ESANN | Occupancy curve and detections identical to the reference on 4 data sets; Table 1 exact on RBF and close on Toy | Recent observations are mapped onto a quadtree; drift when its occupancy (occupied leaves) shifts or its derivative changes | Virtual |
+| [`dfr_dde()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_dde.md) | Szűcs & Németh (2025), *Knowledge and Information Systems* | Reference repository unavailable, implemented from the paper; Table 3 reproduced exactly; on Covertype (Insects is not available) F1 0.64 against 0.55 in the paper | Monitors a subset of the features; a correlation-based “domino” curve estimates the drift probability of the unmonitored ones | Virtual |
+| [`dfr_proton()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_proton.md) | Das et al. (2026), arXiv:2606.20913 | No reference code, implemented from the paper; on the FLAIR fundus benchmark the far-OOD gain is reproduced (+8.8 against +8.1), but not the covariate-shift gain (-11.0 against +23.9) | Test-time OOD score for a frozen vision-language model: cosine distance to class prototypes from a confidence-gated bank, fused with the MCM score through a variance-driven weight | Virtual |
+
+### Implementation history
+
+Each date is the day the detector was added to heimdall: the first
+commit of its source file in the repository.
+
+| Date | Commit | Detectors |
+|----|----|----|
+| 2024-05-20 | `6641ae7` | [`dfr_cusum()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_cusum.md), [`dfr_ddm()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_ddm.md), [`dfr_ecdd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_ecdd.md), [`dfr_eddm()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_eddm.md), [`dfr_hddm()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_hddm.md), [`dfr_kldist()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_kldist.md), [`dfr_kswin()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_kswin.md), [`dfr_page_hinkley()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_page_hinkley.md) |
+| 2024-06-19 | `a182ce1` | [`dfr_adwin()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_adwin.md) |
+| 2024-06-20 | `ecc4970` | [`dfr_lbdd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_lbdd.md), [`dfr_mcdd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mcdd.md) |
+| 2024-08-21 | `8798455` | [`dfr_aedd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_aedd.md) |
+| 2026-11-16 | `27c1d54` | [`dfr_mmqt()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mmqt.md), [`dfr_eikmeans()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_eikmeans.md) |
+| 2026-11-16 | `0079de3` | [`dfr_mcd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mcd.md), [`dfr_psi()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_psi.md), [`dfr_ensemble()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_ensemble.md) |
+| 2026-11-16 | `1fb1194` | [`dfr_dde()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_dde.md), [`dfr_proton()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_proton.md), [`dfr_qts()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_qts.md) |
+| 2026-11-17 | `03be450` | [`dfr_indid()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_indid.md), [`dfr_llr2()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_llr2.md), [`dfr_onlinebcp()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_onlinebcp.md) |
+| 2026-11-20 | `d8fe9b9` | [`dfr_cosine()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_cosine.md), [`dfr_padd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_padd.md), [`dfr_studd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_studd.md), [`dfr_wwaggr()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_wwaggr.md) |
+| 2026-11-20 | `e85feb3` | [`dfr_fastlr()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_fastlr.md), [`dfr_greedyks()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_greedyks.md), [`dfr_iks()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_iks.md) |
+
+------------------------------------------------------------------------
+
 ## Drifter outputs
 
 Besides the drift decision, every drifter exposes the statistic it
