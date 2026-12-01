@@ -39,27 +39,53 @@ select_model <- function(obj, concept_list, valid_indices, X, y) {
 
 
 # =============================================================================
-# Learned limits (shared by all selectors)
+# Learned limit — a selector's acceptance limit (shared by all selectors)
 # =============================================================================
 
-# Own values a concept needs before its limit stops using the values of all stored concepts.
-SLCT_MIN_HISTORY <- 5
+#' @title Learned acceptance limit
+#' @description The acceptance limit a selector compares its statistic against. A `fixed` number
+#'  overrides everything; otherwise the limit is learned as the `quantile` of the statistics a
+#'  concept recorded on the batches that belonged to it (pooling across all stored concepts while a
+#'  concept has fewer than `min_history` of its own values). Each selector composes one; the
+#'  per-concept statistics are kept in `concept$history[[key]]`, shared storage that the cross-concept
+#'  pooling needs.
+#' @param fixed A fixed limit (a number), or `NULL` to learn it from the history.
+#' @param quantile Quantile of the learned limit.
+#' @param key History key under which a concept stores this selector's statistics.
+#' @param min_history Own values a concept needs before it stops pooling the other concepts' values.
+#' @return A `learned_limit` object.
+#' @export
+learned_limit <- function(fixed = NULL, quantile = 0.8, key, min_history = 5) {
+  structure(list(fixed = fixed, quantile = quantile, key = key, min_history = min_history),
+            class = "learned_limit")
+}
 
-# Appends a statistic to the history `key` of the concept (NA is ignored).
-slct_history_add <- function(concept, key, value) {
-  if (length(value) == 1 && !is.na(value)) concept$history[[key]] <- c(concept$history[[key]], value)
+# Appends a statistic to a concept's history for this limit (NA is ignored). Returns the concept.
+limit_record <- function(ll, concept, value) {
+  if (length(value) == 1 && !is.na(value))
+    concept$history[[ll$key]] <- c(concept$history[[ll$key]], value)
   concept
 }
 
-# Limit of concept i: `fixed` when given; otherwise the quantile q of its own history (of all
-# stored concepts while it has fewer than SLCT_MIN_HISTORY values). Without any history the limit
-# is 0: there is no evidence that the batch belongs to any concept.
-slct_history_limit <- function(concept_list, i, key, fixed, q) {
-  if (!is.null(fixed)) return(fixed)
-  h <- concept_list[[i]]$history[[key]]
-  if (length(h) < SLCT_MIN_HISTORY) h <- unlist(lapply(concept_list, function(cn) cn$history[[key]]))
+# Sets a concept's whole history vector for this limit (used by the block-based initialization).
+limit_init <- function(ll, concept, values) {
+  values <- values[!is.na(values)]
+  if (length(values) > 0) concept$history[[ll$key]] <- values
+  concept
+}
+
+# Has concept `concept` recorded no statistic for this limit yet?
+limit_empty <- function(ll, concept) length(concept$history[[ll$key]]) == 0
+
+# Limit of concept i: `fixed` when given; otherwise the quantile of its own history (pooling all
+# stored concepts while it has fewer than `min_history` values). Without any history the limit is 0:
+# there is no evidence that the batch belongs to any concept.
+limit_value <- function(ll, concept_list, i) {
+  if (!is.null(ll$fixed)) return(ll$fixed)
+  h <- concept_list[[i]]$history[[ll$key]]
+  if (length(h) < ll$min_history) h <- unlist(lapply(concept_list, function(cn) cn$history[[ll$key]]))
   if (length(h) == 0) return(0)
-  as.numeric(quantile(h, q))
+  as.numeric(stats::quantile(h, ll$quantile))
 }
 
 

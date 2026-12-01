@@ -84,7 +84,7 @@ adp_recurrent <- function(method, drift_method, model_manager = concept_pool_ina
   obj$train_size <- as.integer(train_size)
   obj$epochs_incremental <- epochs_incremental
   obj$th <- th
-  if (!is.null(check)) check$key <- "check_psi"   # own history, independent of the selector
+  if (!is.null(check)) check$limit$key <- "check_psi"   # own history, independent of the selector
   obj$check <- check
   obj$warmup_size <- warmup_size
   obj$rare_batches <- match.arg(rare_batches)
@@ -195,13 +195,13 @@ predict.adp_recurrent <- function(object, data, type = c("prob", "class"), ...) 
     cands <- c(if (!is.null(concept$model)) list(concept), stored)
     cands <- cands[!duplicated(vapply(cands, function(cn) as.integer(cn$uid), integer(1)))]
     no_history <- is.null(chk$max_psi) &&
-      all(vapply(cands, function(cn) length(cn$history[[chk$key]]) == 0, logical(1)))
+      all(vapply(cands, function(cn) limit_empty(chk$limit, cn), logical(1)))
     
     vals <- vapply(seq_along(cands), function(i) {
       psi <- slct_psi_mean(data, cands[[i]]$memory$X, chk$numerical_cols, chk$n_tiles)
       if (is.na(psi)) return(c(Inf, Inf))
       if (no_history) return(c(psi, 0))   # start of the stream: no evidence against the active concept
-      limit <- slct_history_limit(cands, i, chk$key, chk$max_psi, chk$tol_quantile)
+      limit <- limit_value(chk$limit, cands, i)
       c(psi, if (limit > 0) psi / limit else if (psi == 0) 0 else Inf)
     }, numeric(2))
     ratios <- vals[2, ]

@@ -36,7 +36,7 @@ select_model.slct_psi_then_error <- function(obj, concept_list, valid_indices, X
     res <- slct_error_values(obj$error, concept_list[[i]], X, y)
     concept_list[[i]] <- res$concept
     if (is.na(res$err_concept)) next
-    tol <- slct_history_limit(concept_list, i, "error_gap", obj$error$tolerance, obj$error$tol_quantile)
+    tol <- limit_value(obj$error$limit, concept_list, i)
     if (res$err_batch <= res$err_concept + tol) {
       if (!identical(obj$pick, "min_error")) return(list(cl = concept_list, sc = i))
       if (res$err_batch < best_err) {

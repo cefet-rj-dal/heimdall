@@ -270,8 +270,20 @@ novos (os antigos não existem mais). Helpers internos `remind_*` (do `adp_recur
 - Pendente de E5: fazer o `adp_retrain` usar a mesma `trans_pipeline`/`project` (hoje ainda usa
   `.one_hot_*` + `norm_model` próprios).
 
+### Feito — E3 (`concept` como classe + `learned_limit`)
+
+- **`concept` virou classe S3**: `new_concept()` no lugar do `list()` literal; `project()` é um generic
+  com método `project.concept()` (único ponto de projeção).
+- **`learned_limit`**: a lógica de `slct_history_*` (fixa ou quantil, com *pooling* entre conceitos)
+  foi encapsulada num componente `learned_limit` que cada seletor compõe (`limit_record/value/init/empty`).
+  As estatísticas por conceito seguem em `concept$history[[key]]` — armazenamento compartilhado que o
+  *pooling* exige (não dá para mover 100% para dentro do `learned_limit`).
+- Validação: `load_all`, `learned_limit` unit, e2e **fixo idêntico** ao anterior, e2e **com limite
+  aprendido** (`max_psi=NULL`, `history_init="blocks"`, check aprendido) roda criando conceitos,
+  `test-adp_retrain` 54/54, `test-validation` 20/20.
+
 ### Pendente — próximas fases
 
-- **E3** (`concept` como classe + `learned_limit`), **E4** (separar selector/evictor), **E6** (linhas
-  de experimento). São refactors maiores; melhor fazer com você acompanhando os primeiros passos.
+- **E4** (separar selector/evictor com base `evictor`), **E6** (linhas de experimento). **E5** (base
+  `adaptive_model` + `adp_retrain` adotando a `trans_pipeline`).
 - **mt_f1 × mt_fscore** (D1): mantive `mt_f1`; convergir muda o comportamento dos seletores ERR/HYB.

@@ -26,7 +26,7 @@ classDiagram
       +predict(data, type)
     }
     class concept {
-      <<list, não é classe S3>>
+      <<classe S3 (new_concept)>>
       +model
       +memory : memory_manager
       +pipeline : trans_pipeline (one-hot + norm)
@@ -58,10 +58,9 @@ conceito via concept_pool) → `remind_train` (treina o conceito ativo) → `rem
 atualiza a história do `check`. `predict()` responde com o conceito ativo ou, com `check`, com o
 conceito escolhido só pelos atributos.
 
-> **`concept` não é uma classe** — é uma `list` criada por `remind_concept()`. Carrega modelo,
-> pré-processadores (one-hot + normalização), a janela de memória, a história dos limites aprendidos,
-> o limiar e metadados (`uid`, `slot`, `qty`, `version`). É o principal candidato a virar uma classe
-> própria numa refatoração.
+> **`concept` é uma classe S3** (E3), criada por `new_concept()` e projetada com `project()`. Carrega
+> o modelo, a `pipeline` ajustada, a janela de memória, a história dos limites aprendidos, o limiar e
+> metadados (`uid`, `slot`, `qty`, `version`).
 
 ---
 
@@ -142,9 +141,11 @@ classDiagram
 - **`model_deleter`** — escolhe o slot a substituir quando todos estão ocupados
   (`select_model` devolve o índice do slot). Usado por `evt_least_used` e `evt_redundant`.
 
-**Limites aprendidos (compartilhados):** `slct_history_add()` / `slct_history_limit()` em
-`ac_selector.R` guardam, por conceito, a estatística dos lotes que lhe pertenceram e devolvem o
-limite como quantil (`tol_quantile`) — a menos que o limite seja fixo (ex. `slct_psi(max_psi=0.25)`).
+**Limites aprendidos (compartilhados):** cada seletor compõe um **`learned_limit`** (`ac_selector.R`)
+que encapsula o limite: fixo (ex. `slct_psi(max_psi=0.25)`) ou aprendido como o quantil
+(`tol_quantile`) das estatísticas dos lotes que pertenceram ao conceito. Métodos `limit_record()`,
+`limit_value()`, `limit_init()`, `limit_empty()`. As estatísticas por conceito ficam em
+`concept$history[[key]]` — armazenamento compartilhado que o *pooling* entre conceitos exige.
 
 ---
 
@@ -272,9 +273,8 @@ que fez o `dfr_passive` voltar a sinalizar desvio sob o REMIND no heimdall 1.4.0
 
 ## 8. Pontos que podem guiar a refatoração (observações, não decisões)
 
-- **`concept` é uma `list` sem tipo.** É a estrutura mais central e manipulada por quase todas as
-  classes (concept_pool, selectors, adp_recurrent). Promovê-la a classe S3 com construtor/acessadores
-  encapsularia `version`, `history`, `cache`, `th` e os pré-processadores.
+- ~~**`concept` é uma `list` sem tipo.**~~ **Resolvido (E3):** virou classe S3 `new_concept()`, com
+  `project()` como método. (`history`/`cache` seguem como campos; ver item dos limites abaixo.)
 - **`selector` com dois papéis** (`model_selector` × `model_deleter`) sobrecarrega `select_model()`
   com duas assinaturas e dois tipos de retorno. Separar em dois genéricos (ou duas classes base)
   deixaria o contrato explícito.
@@ -291,5 +291,6 @@ que fez o `dfr_passive` voltar a sinalizar desvio sob o REMIND no heimdall 1.4.0
   `f1_agregado` como alias depreciado.
 - **`mt_f1` × `mt_fscore`:** o heimdall já tem `mt_fscore`; avaliar se `mt_f1` deve coexistir ou ser
   substituído (decisão D1).
-- **`history`/`cache` genéricos no conceito** são dicionários por chave de seletor; parte da lógica de
-  limites aprendidos (`slct_history_*`) está solta em `ac_selector.R` em vez de encapsulada.
+- ~~**lógica de limites aprendidos solta (`slct_history_*`).**~~ **Resolvido (E3):** encapsulada no
+  componente **`learned_limit`** (fixo ou quantil) que cada seletor compõe; `history`/`cache` seguem
+  como dicionários no conceito (o `history` precisa continuar lá para o *pooling* entre conceitos).

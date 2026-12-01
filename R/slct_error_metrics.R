@@ -21,6 +21,7 @@ slct_error_metrics <- function(tolerance = NULL, tol_quantile = 0.8, th = NULL, 
   obj$th <- th
   obj$metric <- metric
   obj$init_blocks <- init_blocks
+  obj$limit <- learned_limit(tolerance, tol_quantile, "error_gap")
   class(obj) <- append("slct_error_metrics", class(obj))
   obj
 }
@@ -33,7 +34,7 @@ select_model.slct_error_metrics <- function(obj, concept_list, valid_indices, X,
     res <- slct_error_values(obj, concept_list[[i]], X, y)
     concept_list[[i]] <- res$concept
     if (is.na(res$err_concept)) next
-    tol <- slct_history_limit(concept_list, i, "error_gap", obj$tolerance, obj$tol_quantile)
+    tol <- limit_value(obj$limit, concept_list, i)
     if (res$err_batch <= res$err_concept + tol && res$err_batch < min_err) {
       sc <- i
       min_err <- res$err_batch
@@ -46,7 +47,7 @@ select_model.slct_error_metrics <- function(obj, concept_list, valid_indices, X,
 update_concept.slct_error_metrics <- function(obj, concept, X, y, phase = "observe", record = TRUE, ...) {
   if (phase != "observe" || !record || !is.null(obj$tolerance)) return(concept)
   res <- slct_error_values(obj, concept, X, y)
-  slct_history_add(res$concept, "error_gap", res$err_batch - res$err_concept)
+  limit_record(obj$limit, res$concept, res$err_batch - res$err_concept)
 }
 
 # Leave-one-block-out (only with init_blocks = TRUE): the training window is split into K blocks as
@@ -68,9 +69,7 @@ init_history.slct_error_metrics <- function(obj, concept, block_size, trainer = 
     res <- slct_error_values(obj, cn, x[idx, , drop = FALSE], y[idx, , drop = FALSE])
     res$err_batch - res$err_concept
   }, numeric(1))
-  h <- h[!is.na(h)]
-  if (length(h) > 0) concept$history[["error_gap"]] <- h
-  concept
+  limit_init(obj$limit, concept, h)
 }
 
 # Error of the concept's model on the batch and on the concept's memory. The memory result is

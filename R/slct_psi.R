@@ -20,7 +20,7 @@ slct_psi <- function(max_psi = NULL, tol_quantile = 0.8, numerical_cols = NULL, 
   obj$numerical_cols <- numerical_cols
   obj$n_tiles <- n_tiles
   obj$rank_by <- match.arg(rank_by)
-  obj$key <- "slct_psi"   # history key
+  obj$limit <- learned_limit(max_psi, tol_quantile, "slct_psi")
   class(obj) <- append("slct_psi", class(obj))
   obj
 }
@@ -34,7 +34,7 @@ select_model.slct_psi <- function(obj, concept_list, valid_indices, X, y) {
 #' @export
 update_concept.slct_psi <- function(obj, concept, X, y, phase = "observe", record = TRUE, ...) {
   if (phase != "observe" || !record || !is.null(obj$max_psi)) return(concept)
-  slct_history_add(concept, obj$key, slct_psi_mean(X, concept$memory$X, obj$numerical_cols, obj$n_tiles))
+  limit_record(obj$limit, concept, slct_psi_mean(X, concept$memory$X, obj$numerical_cols, obj$n_tiles))
 }
 
 # Leave-one-block-out: the training window is split into K contiguous blocks of `block_size` rows
@@ -50,9 +50,7 @@ init_history.slct_psi <- function(obj, concept, block_size, ...) {
     idx <- offset + ((k - 1) * block_size + 1):(k * block_size)
     slct_psi_mean(x[idx, , drop = FALSE], x[-idx, , drop = FALSE], obj$numerical_cols, obj$n_tiles)
   }, numeric(1))
-  h <- h[!is.na(h)]
-  if (length(h) > 0) concept$history[[obj$key]] <- h
-  concept
+  limit_init(obj$limit, concept, h)
 }
 
 # Accepted concepts (PSI within the limit), in the order given by `rank_by`.
@@ -61,7 +59,7 @@ slct_psi_rank <- function(obj, concept_list, valid_indices, X) {
   for (i in valid_indices) {
     p <- slct_psi_mean(X, concept_list[[i]]$memory$X, obj$numerical_cols, obj$n_tiles)
     if (is.na(p)) next
-    limit <- slct_history_limit(concept_list, i, obj$key, obj$max_psi, obj$tol_quantile)
+    limit <- limit_value(obj$limit, concept_list, i)
     if (p > limit) next
     idx <- c(idx, i)
     psi <- c(psi, p)

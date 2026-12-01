@@ -33,6 +33,7 @@ slct_ae <- function(encoding_size, ae_class = daltoolboxdp::autoenc_ed, batch_si
   obj$tol_quantile <- tol_quantile
   obj$n_tiles <- n_tiles
   obj$init_blocks <- init_blocks
+  obj$limit <- learned_limit(max_psi, tol_quantile, "slct_ae")
   class(obj) <- append("slct_ae", class(obj))
   obj
 }
@@ -53,7 +54,7 @@ select_model.slct_ae <- function(obj, concept_list, valid_indices, X, y) {
     }
     psi <- slct_psi_numerical(slct_ae_marker(st$ae_model, slct_ae_input(st$pipeline, X)),
                               st$ref_row, obj$n_tiles)
-    limit <- slct_history_limit(concept_list, i, "slct_ae", obj$max_psi, obj$tol_quantile)
+    limit <- limit_value(obj$limit, concept_list, i)
     if (!is.na(psi) && psi <= limit && psi < min_psi) {
       sc <- i
       min_psi <- psi
@@ -78,7 +79,7 @@ update_concept.slct_ae <- function(obj, concept, X, y, phase = "observe", record
     x_ref <- slct_ae_input(st$pipeline, concept$memory$X)
     x_new <- slct_ae_input(st$pipeline, X)
     psi <- slct_psi_numerical(slct_ae_marker(st$ae_model, x_new), slct_ae_marker(st$ae_model, x_ref), obj$n_tiles)
-    return(slct_history_add(concept, "slct_ae", psi))
+    return(limit_record(obj$limit, concept, psi))
   }
 
   # phase "adapt": only the incremental mode keeps the autoencoder input space.
@@ -149,7 +150,5 @@ init_history.slct_ae <- function(obj, concept, block_size, trainer = NULL, ...) 
     slct_psi_numerical(slct_ae_marker(st$ae_model, slct_ae_input(st$pipeline, x[idx, , drop = FALSE])),
                        st$ref_row, obj$n_tiles)
   }, numeric(1))
-  h <- h[!is.na(h)]
-  if (length(h) > 0) concept$history[["slct_ae"]] <- h
-  concept
+  limit_init(obj$limit, concept, h)
 }
