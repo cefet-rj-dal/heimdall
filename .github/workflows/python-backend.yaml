@@ -1,6 +1,6 @@
 # Runs what needs the Python backend of daltoolboxdp (the default autoencoder
 # of dfr_aedd): the AEDD tests with a real autoencoder, and the rendering of
-# every example under Rmd/examples, which fails if any example breaks.
+# every example under notebooks/examples, which fails if any example breaks.
 on:
   push:
     branches: [main, master]
@@ -56,7 +56,7 @@ jobs:
         shell: Rscript {0}
 
       - name: Render every example
-        run: Rscript Rmd/conversor.R
+        run: Rscript notebooks/conversor.R
 
       # The conversion knits every example in one R session, where a package
       # attached by one example can hide a missing library() call in another.

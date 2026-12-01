@@ -24,6 +24,7 @@ sample by Pearson's chi-square test.
 }
 \examples{
 set.seed(1)
-model <- eikmeans(matrix(stats::rnorm(4000), ncol = 2), n_test = 200)
-eikmeans_test(model, matrix(stats::rnorm(400, 0.5), ncol = 2))
+model <- eikmeans(matrix(stats::rnorm(1000), ncol = 2), n_test = 100,
+                  k = 10, min_points = 20)
+eikmeans_test(model, matrix(stats::rnorm(200, 0.5), ncol = 2))
 }

@@ -61,11 +61,11 @@
 #' # Two clusters; the right one moves.
 #' set.seed(1)
 #' cluster <- function(n, x) cbind(stats::rnorm(n, x), stats::rnorm(n))
-#' training <- rbind(cluster(1000, 0), cluster(1000, 5))
-#' model <- eikmeans(training, n_test = 200)
+#' training <- rbind(cluster(250, 0), cluster(250, 5))
+#' model <- eikmeans(training, n_test = 100, k = 10, min_points = 20)
 #' nrow(model$centers)
-#' eikmeans_test(model, rbind(cluster(100, 0), cluster(100, 5)))
-#' eikmeans_test(model, rbind(cluster(100, 0), cluster(100, 5.8)))
+#' eikmeans_test(model, rbind(cluster(50, 0), cluster(50, 5)))
+#' eikmeans_test(model, rbind(cluster(50, 0), cluster(50, 5.8)))
 #' @export
 eikmeans <- function(training, n_test, k = 40, alpha = 0.05, min_points = 50, n_build = 2000,
                      thetas = seq(0, 0.95, by = 0.05)) {
@@ -102,8 +102,9 @@ eikmeans <- function(training, n_test, k = 40, alpha = 0.05, min_points = 50, n_
 #' (`drift`, `p_value < alpha`).
 #' @examples
 #' set.seed(1)
-#' model <- eikmeans(matrix(stats::rnorm(4000), ncol = 2), n_test = 200)
-#' eikmeans_test(model, matrix(stats::rnorm(400, 0.5), ncol = 2))
+#' model <- eikmeans(matrix(stats::rnorm(1000), ncol = 2), n_test = 100,
+#'                   k = 10, min_points = 20)
+#' eikmeans_test(model, matrix(stats::rnorm(200, 0.5), ncol = 2))
 #' @export
 eikmeans_test <- function(model, sample) {
   if (!inherits(model, "eikmeans")) {
@@ -375,12 +376,13 @@ print.eikmeans <- function(x, ...) {
 #' @examples
 #' library(daltoolbox)
 #' library(heimdall)
-#' # Two clusters; after 3000 rows the right one moves.
+#' # Two clusters; after 700 rows the right one moves.
 #' set.seed(1)
 #' cluster <- function(n, x) data.frame(x1 = stats::rnorm(n, x), x2 = stats::rnorm(n))
-#' stream <- rbind(cluster(1500, 0), cluster(1500, 5))[sample(3000), ]
-#' drifted <- rbind(cluster(500, 0), cluster(500, 6))[sample(1000), ]
-#' model <- fit(dfr_eikmeans(n_train = 2000, window_size = 200), rbind(stream, drifted))
+#' stream <- rbind(cluster(350, 0), cluster(350, 5))[sample(700), ]
+#' drifted <- rbind(cluster(150, 0), cluster(150, 6))[sample(300), ]
+#' model <- fit(dfr_eikmeans(n_train = 500, window_size = 100, k = 10, min_points = 20),
+#'              rbind(stream, drifted))
 #' which(model$drifter_output$p_value < 0.05)
 #' @export
 dfr_eikmeans <- function(target_feat = NULL, n_train = 2000, window_size = 200, ...) {

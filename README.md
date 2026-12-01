@@ -136,13 +136,31 @@ after a drift until the model is retrained).
 | `dfr_hddm()` | error-based | `estimation`: running error rate |
 | `dfr_ecdd()` | error-based | `Z`: exponentially weighted moving average of the errors |
 | `dfr_cusum()` | error-based | `g`: cumulative sum compared with `lambda` |
+| `dfr_fastlr()` | error-based | `score`, `change_point`: Bernoulli likelihood-ratio score and estimated change point |
 | `dfr_adwin()` | univariate | `width`: current length of the adaptive window |
+| `dfr_greedyks()` | univariate | `statistic`, `p_value`, `drift`: online one-sample KS statistic, p-value and alarm |
 | `dfr_page_hinkley()` | univariate | `ph_statistic`: Page-Hinkley statistic compared with `threshold` (the larger of the two directions when `direction = "both"`) |
 | `dfr_kswin()` | univariate | `D`: Kolmogorov-Smirnov statistic; `p`: its p-value |
 | `dfr_lbdd()` | univariate | `levene_p`: p-value of Levene’s test |
 | `dfr_mcdd()` | univariate | `old_shapiro_p`, `new_shapiro_p`: normality p-values of the reference and recent halves; `comparison_p`: p-value of the t-test or Wilcoxon test |
+| `dfr_onlinebcp()` | univariate | `prob`, `changepoint`: posterior probability and estimated change-point location |
 | `dfr_kldist()` | multivariate | `divergence`: divergence between the reference and recent halves, compared with `threshold` |
 | `dfr_aedd()` | multivariate | one column per feature: reconstruction error of the most recent row (encoder-decoder), or its encoding (encoder only) |
+| `dfr_cosine()` | multivariate | `score`, `window_score`: per-observation and window cosine similarity against the baseline |
+| `dfr_dde()` | multivariate | per-feature monitoring and domino drift scores |
+| `dfr_eikmeans()` | multivariate | `statistic`, `df`, `p_value`: chi-square test over equal-intensity k-means bins |
+| `dfr_iks()` | multivariate | `statistic`, `drift`: incremental two-sample KS statistic and alarm |
+| `dfr_llr2()` | multivariate | per-node log-likelihood ratio p-values and drift indicator |
+| `dfr_mcd()` | multivariate | `mcd`, `threshold`: Maximum Concept Discrepancy and learned quantile threshold |
+| `dfr_mmqt()` | multivariate | `statistic`, `threshold`, `modality`: QuantTree batch statistic, threshold and matched modality |
+| `dfr_padd()` | multivariate | `significant`: fraction of random-network activations with significant t-tests |
+| `dfr_psi()` | multivariate | `psi_<feature>`: Population Stability Index per monitored feature |
+| `dfr_qts()` | multivariate | `occupancy`, `derivative`: quadtree leaf occupancy and its change |
+| `dfr_indid()` | deep / sequence | `probability`: step-by-step change probability from the InDiD LSTM |
+| `dfr_proton()` | OOD / VLM | `score`, `base_score`, `proto_score`, `alpha`, `variance`, `calibrated`, `class`, `enqueued` |
+| `dfr_studd()` | student-teacher | `teacher`, `student`, `error`, `statistic`, `drift`: predictions, mimicking error and detector output |
+| `dfr_wwaggr()` | deep ensemble | `score`, `drift`: aggregated Wasserstein/MMD score across ensemble members |
+| `dfr_ensemble()` | combined | member detections and crisp/fuzzy ensemble vote |
 | `dfr_multi_criteria()` | combined | one logical column per drifter in `drifter_list`, with its decision on that observation |
 | `dfr_inactive()`, `dfr_passive()` | baseline | no columns: they monitor nothing |
 
@@ -153,9 +171,12 @@ after a drift until the model is retrained).
 Every distribution-based detector selects its input through
 `target_feat`:
 
-- univariate detectors (`dfr_adwin()`, `dfr_page_hinkley()`,
-  `dfr_kswin()`, `dfr_lbdd()`, `dfr_mcdd()`) take a single column name;
-- multivariate detectors (`dfr_kldist()`, `dfr_aedd()`) take one or more
+- univariate detectors (`dfr_adwin()`, `dfr_greedyks()`,
+  `dfr_page_hinkley()`, `dfr_kswin()`, `dfr_lbdd()`, `dfr_mcdd()`,
+  `dfr_onlinebcp()`) take a single column name;
+- multivariate detectors (`dfr_kldist()`, `dfr_aedd()`, `dfr_cosine()`,
+  `dfr_dde()`, `dfr_eikmeans()`, `dfr_iks()`, `dfr_llr2()`, `dfr_mcd()`,
+  `dfr_mmqt()`, `dfr_padd()`, `dfr_psi()`, `dfr_qts()`) take one or more
   column names, and monitor every numeric column when `target_feat` is
   `NULL`.
 
@@ -214,8 +235,8 @@ examples:
 - an **online prediction** example, where the detector is plugged into
   `stealthy()` to retrain a classifier whenever a drift is reported.
 
-Each example is available as a rendered walkthrough, an extracted R
-script and a Word document.
+Each example is available as a rendered walkthrough and an extracted R
+script.
 
 Recommended starting points:
 

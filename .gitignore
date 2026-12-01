@@ -4,6 +4,7 @@
 .RData
 .Ruserdata
 .ipynb_checkpoints
+Rplots.pdf
 
 # Build and pkgdown outputs
 docs

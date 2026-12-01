@@ -7,7 +7,7 @@
 ^data-real$
 ^development$
 ^examples$
-^Rmd$
+^notebooks$
 ^_pkgdown\.yml$
 ^docs$
 ^\.lintr$
@@ -16,3 +16,4 @@
 ^CONTRIBUTING\.md$
 ^\.githooks$
 ^\.gitattributes$
+^cran-comments\.md$

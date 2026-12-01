@@ -86,11 +86,11 @@ plain k-means clusters; so does this implementation.
 # Two clusters; the right one moves.
 set.seed(1)
 cluster <- function(n, x) cbind(stats::rnorm(n, x), stats::rnorm(n))
-training <- rbind(cluster(1000, 0), cluster(1000, 5))
-model <- eikmeans(training, n_test = 200)
+training <- rbind(cluster(250, 0), cluster(250, 5))
+model <- eikmeans(training, n_test = 100, k = 10, min_points = 20)
 nrow(model$centers)
-eikmeans_test(model, rbind(cluster(100, 0), cluster(100, 5)))
-eikmeans_test(model, rbind(cluster(100, 0), cluster(100, 5.8)))
+eikmeans_test(model, rbind(cluster(50, 0), cluster(50, 5)))
+eikmeans_test(model, rbind(cluster(50, 0), cluster(50, 5.8)))
 }
 \references{
 Liu, A., Lu, J. and Zhang, G. (2021). Concept drift detection

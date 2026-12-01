@@ -31,12 +31,12 @@ markers. The `repository-checks` workflow runs the same checks on every push.
 ## Examples
 
 Every drifter has a detection example and an online prediction example. The
-sources are the `.Rmd` files under `Rmd/examples/`; the files under
-`examples/` (`.md`, `doc/`, `fig/`, `r/`) are generated from them. Edit the
+sources are the `.Rmd` files under `notebooks/examples/`; the files under
+`examples/` (`.md`, `fig/`, `r/`) are generated from them. Edit the
 sources and regenerate everything with:
 
 ```sh
-Rscript Rmd/conversor.R
+Rscript notebooks/conversor.R
 ```
 
 The AEDD examples need the Python backend, so run the conversion in the

@@ -103,7 +103,7 @@ to drift in the last drift;
 \item \code{detections}: one entry per reported drift, with the observation,
 the drifting monitored features and the predicted scores.
 }
-The paper's code (\url{https://github.com/marcellnemeth/DominoDriftEffect})
+The paper's repository (\code{github.com/marcellnemeth/DominoDriftEffect})
 is not public, so the implementation follows the paper. The window tests
 use the definitions and default thresholds of the Evidently library.
 }
