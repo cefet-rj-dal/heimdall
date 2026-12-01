@@ -490,10 +490,22 @@
 </td>
 </tr>
 <tr>
+<td><code><a href="reference/dfr_fastlr.html">dfr_fastlr()</a></code></td>
+<td>error-based</td>
+<td>
+<code>score</code>, <code>change_point</code>: Bernoulli likelihood-ratio score and estimated change point</td>
+</tr>
+<tr>
 <td><code><a href="reference/dfr_adwin.html">dfr_adwin()</a></code></td>
 <td>univariate</td>
 <td>
 <code>width</code>: current length of the adaptive window</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_greedyks.html">dfr_greedyks()</a></code></td>
+<td>univariate</td>
+<td>
+<code>statistic</code>, <code>p_value</code>, <code>drift</code>: online one-sample KS statistic, p-value and alarm</td>
 </tr>
 <tr>
 <td><code><a href="reference/dfr_page_hinkley.html">dfr_page_hinkley()</a></code></td>
@@ -520,6 +532,12 @@
 <code>old_shapiro_p</code>, <code>new_shapiro_p</code>: normality p-values of the reference and recent halves; <code>comparison_p</code>: p-value of the t-test or Wilcoxon test</td>
 </tr>
 <tr>
+<td><code><a href="reference/dfr_onlinebcp.html">dfr_onlinebcp()</a></code></td>
+<td>univariate</td>
+<td>
+<code>prob</code>, <code>changepoint</code>: posterior probability and estimated change-point location</td>
+</tr>
+<tr>
 <td><code><a href="reference/dfr_kldist.html">dfr_kldist()</a></code></td>
 <td>multivariate</td>
 <td>
@@ -530,6 +548,94 @@
 <td><code><a href="reference/dfr_aedd.html">dfr_aedd()</a></code></td>
 <td>multivariate</td>
 <td>one column per feature: reconstruction error of the most recent row (encoder-decoder), or its encoding (encoder only)</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_cosine.html">dfr_cosine()</a></code></td>
+<td>multivariate</td>
+<td>
+<code>score</code>, <code>window_score</code>: per-observation and window cosine similarity against the baseline</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_dde.html">dfr_dde()</a></code></td>
+<td>multivariate</td>
+<td>per-feature monitoring and domino drift scores</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_eikmeans.html">dfr_eikmeans()</a></code></td>
+<td>multivariate</td>
+<td>
+<code>statistic</code>, <code>df</code>, <code>p_value</code>: chi-square test over equal-intensity k-means bins</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_iks.html">dfr_iks()</a></code></td>
+<td>multivariate</td>
+<td>
+<code>statistic</code>, <code>drift</code>: incremental two-sample KS statistic and alarm</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_llr2.html">dfr_llr2()</a></code></td>
+<td>multivariate</td>
+<td>per-node log-likelihood ratio p-values and drift indicator</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_mcd.html">dfr_mcd()</a></code></td>
+<td>multivariate</td>
+<td>
+<code>mcd</code>, <code>threshold</code>: Maximum Concept Discrepancy and learned quantile threshold</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_mmqt.html">dfr_mmqt()</a></code></td>
+<td>multivariate</td>
+<td>
+<code>statistic</code>, <code>threshold</code>, <code>modality</code>: QuantTree batch statistic, threshold and matched modality</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_padd.html">dfr_padd()</a></code></td>
+<td>multivariate</td>
+<td>
+<code>significant</code>: fraction of random-network activations with significant t-tests</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_psi.html">dfr_psi()</a></code></td>
+<td>multivariate</td>
+<td>
+<code>psi_&lt;feature&gt;</code>: Population Stability Index per monitored feature</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_qts.html">dfr_qts()</a></code></td>
+<td>multivariate</td>
+<td>
+<code>occupancy</code>, <code>derivative</code>: quadtree leaf occupancy and its change</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_indid.html">dfr_indid()</a></code></td>
+<td>deep / sequence</td>
+<td>
+<code>probability</code>: step-by-step change probability from the InDiD LSTM</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_proton.html">dfr_proton()</a></code></td>
+<td>OOD / VLM</td>
+<td>
+<code>score</code>, <code>base_score</code>, <code>proto_score</code>, <code>alpha</code>, <code>variance</code>, <code>calibrated</code>, <code>class</code>, <code>enqueued</code>
+</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_studd.html">dfr_studd()</a></code></td>
+<td>student-teacher</td>
+<td>
+<code>teacher</code>, <code>student</code>, <code>error</code>, <code>statistic</code>, <code>drift</code>: predictions, mimicking error and detector output</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_wwaggr.html">dfr_wwaggr()</a></code></td>
+<td>deep ensemble</td>
+<td>
+<code>score</code>, <code>drift</code>: aggregated Wasserstein/MMD score across ensemble members</td>
+</tr>
+<tr>
+<td><code><a href="reference/dfr_ensemble.html">dfr_ensemble()</a></code></td>
+<td>combined</td>
+<td>member detections and crisp/fuzzy ensemble vote</td>
 </tr>
 <tr>
 <td><code><a href="reference/dfr_multi_criteria.html">dfr_multi_criteria()</a></code></td>
@@ -552,8 +658,8 @@
 </h2>
 <p>Every distribution-based detector selects its input through <code>target_feat</code>:</p>
 <ul>
-<li>univariate detectors (<code><a href="reference/dfr_adwin.html">dfr_adwin()</a></code>, <code><a href="reference/dfr_page_hinkley.html">dfr_page_hinkley()</a></code>, <code><a href="reference/dfr_kswin.html">dfr_kswin()</a></code>, <code><a href="reference/dfr_lbdd.html">dfr_lbdd()</a></code>, <code><a href="reference/dfr_mcdd.html">dfr_mcdd()</a></code>) take a single column name;</li>
-<li>multivariate detectors (<code><a href="reference/dfr_kldist.html">dfr_kldist()</a></code>, <code><a href="reference/dfr_aedd.html">dfr_aedd()</a></code>) take one or more column names, and monitor every numeric column when <code>target_feat</code> is <code>NULL</code>.</li>
+<li>univariate detectors (<code><a href="reference/dfr_adwin.html">dfr_adwin()</a></code>, <code><a href="reference/dfr_greedyks.html">dfr_greedyks()</a></code>, <code><a href="reference/dfr_page_hinkley.html">dfr_page_hinkley()</a></code>, <code><a href="reference/dfr_kswin.html">dfr_kswin()</a></code>, <code><a href="reference/dfr_lbdd.html">dfr_lbdd()</a></code>, <code><a href="reference/dfr_mcdd.html">dfr_mcdd()</a></code>, <code><a href="reference/dfr_onlinebcp.html">dfr_onlinebcp()</a></code>) take a single column name;</li>
+<li>multivariate detectors (<code><a href="reference/dfr_kldist.html">dfr_kldist()</a></code>, <code><a href="reference/dfr_aedd.html">dfr_aedd()</a></code>, <code><a href="reference/dfr_cosine.html">dfr_cosine()</a></code>, <code><a href="reference/dfr_dde.html">dfr_dde()</a></code>, <code><a href="reference/dfr_eikmeans.html">dfr_eikmeans()</a></code>, <code><a href="reference/dfr_iks.html">dfr_iks()</a></code>, <code><a href="reference/dfr_llr2.html">dfr_llr2()</a></code>, <code><a href="reference/dfr_mcd.html">dfr_mcd()</a></code>, <code><a href="reference/dfr_mmqt.html">dfr_mmqt()</a></code>, <code><a href="reference/dfr_padd.html">dfr_padd()</a></code>, <code><a href="reference/dfr_psi.html">dfr_psi()</a></code>, <code><a href="reference/dfr_qts.html">dfr_qts()</a></code>) take one or more column names, and monitor every numeric column when <code>target_feat</code> is <code>NULL</code>.</li>
 </ul>
 <p>Inside <code><a href="reference/stealthy.html">stealthy()</a></code> and <code><a href="reference/dfr_multi_criteria.html">dfr_multi_criteria()</a></code>, a univariate detector without a <code>target_feat</code> receives the mean of each row. In <code><a href="reference/stealthy.html">stealthy()</a></code>, column names refer to the one-hot encoded, normalized columns, so numeric columns keep their names.</p>
 <hr>
@@ -653,7 +759,7 @@
 <li>a <strong>detection</strong> example, where the detector monitors a stream on its own through the <code><a href="reference/update_state.html">update_state()</a></code> loop;</li>
 <li>an <strong>online prediction</strong> example, where the detector is plugged into <code><a href="reference/stealthy.html">stealthy()</a></code> to retrain a classifier whenever a drift is reported.</li>
 </ul>
-<p>Each example is available as a rendered walkthrough, an extracted R script and a Word document.</p>
+<p>Each example is available as a rendered walkthrough and an extracted R script.</p>
 <p>Recommended starting points:</p>
 <ul>
 <li>

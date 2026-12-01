@@ -137,13 +137,31 @@ the model is retrained).
 | [`dfr_hddm()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_hddm.md) | error-based | `estimation`: running error rate |
 | [`dfr_ecdd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_ecdd.md) | error-based | `Z`: exponentially weighted moving average of the errors |
 | [`dfr_cusum()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_cusum.md) | error-based | `g`: cumulative sum compared with `lambda` |
+| [`dfr_fastlr()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_fastlr.md) | error-based | `score`, `change_point`: Bernoulli likelihood-ratio score and estimated change point |
 | [`dfr_adwin()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_adwin.md) | univariate | `width`: current length of the adaptive window |
+| [`dfr_greedyks()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_greedyks.md) | univariate | `statistic`, `p_value`, `drift`: online one-sample KS statistic, p-value and alarm |
 | [`dfr_page_hinkley()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_page_hinkley.md) | univariate | `ph_statistic`: Page-Hinkley statistic compared with `threshold` (the larger of the two directions when `direction = "both"`) |
 | [`dfr_kswin()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_kswin.md) | univariate | `D`: Kolmogorov-Smirnov statistic; `p`: its p-value |
 | [`dfr_lbdd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_lbdd.md) | univariate | `levene_p`: p-value of Levene’s test |
 | [`dfr_mcdd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mcdd.md) | univariate | `old_shapiro_p`, `new_shapiro_p`: normality p-values of the reference and recent halves; `comparison_p`: p-value of the t-test or Wilcoxon test |
+| [`dfr_onlinebcp()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_onlinebcp.md) | univariate | `prob`, `changepoint`: posterior probability and estimated change-point location |
 | [`dfr_kldist()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_kldist.md) | multivariate | `divergence`: divergence between the reference and recent halves, compared with `threshold` |
 | [`dfr_aedd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_aedd.md) | multivariate | one column per feature: reconstruction error of the most recent row (encoder-decoder), or its encoding (encoder only) |
+| [`dfr_cosine()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_cosine.md) | multivariate | `score`, `window_score`: per-observation and window cosine similarity against the baseline |
+| [`dfr_dde()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_dde.md) | multivariate | per-feature monitoring and domino drift scores |
+| [`dfr_eikmeans()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_eikmeans.md) | multivariate | `statistic`, `df`, `p_value`: chi-square test over equal-intensity k-means bins |
+| [`dfr_iks()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_iks.md) | multivariate | `statistic`, `drift`: incremental two-sample KS statistic and alarm |
+| [`dfr_llr2()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_llr2.md) | multivariate | per-node log-likelihood ratio p-values and drift indicator |
+| [`dfr_mcd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mcd.md) | multivariate | `mcd`, `threshold`: Maximum Concept Discrepancy and learned quantile threshold |
+| [`dfr_mmqt()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mmqt.md) | multivariate | `statistic`, `threshold`, `modality`: QuantTree batch statistic, threshold and matched modality |
+| [`dfr_padd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_padd.md) | multivariate | `significant`: fraction of random-network activations with significant t-tests |
+| [`dfr_psi()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_psi.md) | multivariate | `psi_<feature>`: Population Stability Index per monitored feature |
+| [`dfr_qts()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_qts.md) | multivariate | `occupancy`, `derivative`: quadtree leaf occupancy and its change |
+| [`dfr_indid()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_indid.md) | deep / sequence | `probability`: step-by-step change probability from the InDiD LSTM |
+| [`dfr_proton()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_proton.md) | OOD / VLM | `score`, `base_score`, `proto_score`, `alpha`, `variance`, `calibrated`, `class`, `enqueued` |
+| [`dfr_studd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_studd.md) | student-teacher | `teacher`, `student`, `error`, `statistic`, `drift`: predictions, mimicking error and detector output |
+| [`dfr_wwaggr()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_wwaggr.md) | deep ensemble | `score`, `drift`: aggregated Wasserstein/MMD score across ensemble members |
+| [`dfr_ensemble()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_ensemble.md) | combined | member detections and crisp/fuzzy ensemble vote |
 | [`dfr_multi_criteria()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_multi_criteria.md) | combined | one logical column per drifter in `drifter_list`, with its decision on that observation |
 | [`dfr_inactive()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_inactive.md), [`dfr_passive()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_passive.md) | baseline | no columns: they monitor nothing |
 
@@ -156,14 +174,26 @@ Every distribution-based detector selects its input through
 
 - univariate detectors
   ([`dfr_adwin()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_adwin.md),
+  [`dfr_greedyks()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_greedyks.md),
   [`dfr_page_hinkley()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_page_hinkley.md),
   [`dfr_kswin()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_kswin.md),
   [`dfr_lbdd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_lbdd.md),
-  [`dfr_mcdd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mcdd.md))
+  [`dfr_mcdd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mcdd.md),
+  [`dfr_onlinebcp()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_onlinebcp.md))
   take a single column name;
 - multivariate detectors
   ([`dfr_kldist()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_kldist.md),
-  [`dfr_aedd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_aedd.md))
+  [`dfr_aedd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_aedd.md),
+  [`dfr_cosine()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_cosine.md),
+  [`dfr_dde()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_dde.md),
+  [`dfr_eikmeans()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_eikmeans.md),
+  [`dfr_iks()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_iks.md),
+  [`dfr_llr2()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_llr2.md),
+  [`dfr_mcd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mcd.md),
+  [`dfr_mmqt()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mmqt.md),
+  [`dfr_padd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_padd.md),
+  [`dfr_psi()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_psi.md),
+  [`dfr_qts()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_qts.md))
   take one or more column names, and monitor every numeric column when
   `target_feat` is `NULL`.
 
@@ -236,8 +266,8 @@ examples:
   [`stealthy()`](https://cefet-rj-dal.github.io/heimdall/reference/stealthy.md)
   to retrain a classifier whenever a drift is reported.
 
-Each example is available as a rendered walkthrough, an extracted R
-script and a Word document.
+Each example is available as a rendered walkthrough and an extracted R
+script.
 
 Recommended starting points:
 

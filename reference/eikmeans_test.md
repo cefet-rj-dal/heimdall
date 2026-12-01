@@ -31,8 +31,9 @@ A data frame with the chi-square `statistic`, the degrees of freedom
 
 ``` r
 set.seed(1)
-model <- eikmeans(matrix(stats::rnorm(4000), ncol = 2), n_test = 200)
-eikmeans_test(model, matrix(stats::rnorm(400, 0.5), ncol = 2))
+model <- eikmeans(matrix(stats::rnorm(1000), ncol = 2), n_test = 100,
+                  k = 10, min_points = 20)
+eikmeans_test(model, matrix(stats::rnorm(200, 0.5), ncol = 2))
 #>   statistic df      p_value drift
-#> 1  85.09929 18 1.082198e-10  TRUE
+#> 1  27.96008  9 0.0009686265  TRUE
 ```

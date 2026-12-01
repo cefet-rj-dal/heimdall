@@ -135,8 +135,8 @@ The fitted object exposes:
 - `detections`: one entry per reported drift, with the observation, the
   drifting monitored features and the predicted scores.
 
-The paper's code (<https://github.com/marcellnemeth/DominoDriftEffect>)
-is not public, so the implementation follows the paper. The window tests
+The paper's repository (`github.com/marcellnemeth/DominoDriftEffect`) is
+not public, so the implementation follows the paper. The window tests
 use the definitions and default thresholds of the Evidently library.
 
 ## References

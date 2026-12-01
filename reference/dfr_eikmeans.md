@@ -61,12 +61,13 @@ Cybernetics*, 51(6), 3198-3211. <doi:10.1109/TCYB.2020.2983962>
 ``` r
 library(daltoolbox)
 library(heimdall)
-# Two clusters; after 3000 rows the right one moves.
+# Two clusters; after 700 rows the right one moves.
 set.seed(1)
 cluster <- function(n, x) data.frame(x1 = stats::rnorm(n, x), x2 = stats::rnorm(n))
-stream <- rbind(cluster(1500, 0), cluster(1500, 5))[sample(3000), ]
-drifted <- rbind(cluster(500, 0), cluster(500, 6))[sample(1000), ]
-model <- fit(dfr_eikmeans(n_train = 2000, window_size = 200), rbind(stream, drifted))
+stream <- rbind(cluster(350, 0), cluster(350, 5))[sample(700), ]
+drifted <- rbind(cluster(150, 0), cluster(150, 6))[sample(300), ]
+model <- fit(dfr_eikmeans(n_train = 500, window_size = 100, k = 10, min_points = 20),
+             rbind(stream, drifted))
 which(model$drifter_output$p_value < 0.05)
-#> [1] 3200 3400 3600 3800 4000
+#> [1]  800  900 1000
 ```

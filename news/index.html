@@ -209,7 +209,7 @@
 <div class="section level3">
 <h3 id="dependencies-1-4-0">Dependencies<a class="anchor" aria-label="anchor" href="#dependencies-1-4-0"></a></h3>
 <ul><li>
-<code>caret</code> and <code>Metrics</code> were dropped from <code>Imports</code>. One-hot encoding in <code><a href="../reference/stealthy.html">stealthy()</a></code> is now done internally with the same column names produced by <code><a href="https://rdrr.io/pkg/caret/man/dummyVars.html" class="external-link">caret::dummyVars()</a></code>, and precision and recall are computed internally.</li>
+<code>caret</code> and <code>Metrics</code> were dropped from <code>Imports</code>. One-hot encoding in <code><a href="../reference/stealthy.html">stealthy()</a></code> is now done internally with the same column names produced by <code>caret::dummyVars()</code>, and precision and recall are computed internally.</li>
 <li>The bundled <code>adwin.py</code> module was removed: <code><a href="../reference/dfr_adwin.html">dfr_adwin()</a></code> no longer needs Python. <code>reticulate</code> stays in <code>Suggests</code> only for the tests that check whether the Python backend of <code>daltoolboxdp</code> is available, and <code>daltoolboxdp</code> was added to <code>Suggests</code> for the default autoencoder of <code><a href="../reference/dfr_aedd.html">dfr_aedd()</a></code>.</li>
 </ul></div>
 <div class="section level3">
