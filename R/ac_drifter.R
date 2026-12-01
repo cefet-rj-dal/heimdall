@@ -92,6 +92,57 @@ fit.drifter <- function(obj, data, prediction = NULL, ...) {
   return(obj)
 }
 
+#' @title Drifter monitoring input
+#' @description Builds the signal a detector monitors from a prepared batch, so
+#' that model wrappers (such as [stealthy()] and [remind()]) feed every detector
+#' family the same way, without branching on the detector's class. Each family
+#' implements its own method; a new detector inherits the right behaviour by
+#' belonging to a family (`error_based`, `dist_based`, `mv_dist_based`,
+#' `multi_criteria`) or falls back to the default, which feeds the whole batch
+#' (this also covers the `dummy` baselines `dfr_passive()` and `dfr_inactive()`,
+#' whose own `update_state()` decides whether a drift is reported).
+#' @param obj Drifter object.
+#' @param ctx A list with the prepared batch and the prediction context:
+#' `features` (the one-hot encoded, normalized batch) and, for error-based
+#' detectors, `model`, `y` (labels) and `th` (threshold). A wrapper may set
+#' `target_uni = TRUE` so a univariate distance detector monitors the binary
+#' label instead of a feature.
+#' @return A list with `value`, the signal passed to `fit()`, and `rows`, the
+#' indices of the batch rows that `value` covers (every row, except error-based
+#' detectors, which skip rows without a prediction).
+#' @examples
+#' ctx <- list(features = data.frame(a = rnorm(10), b = rnorm(10)))
+#' drifter_input(dfr_inactive(), ctx)$rows
+#' @export
+drifter_input <- function(obj, ctx) {
+  UseMethod("drifter_input")
+}
+
+#' @export
+drifter_input.drifter <- function(obj, ctx) {
+  list(value = ctx$features, rows = seq_len(nrow(ctx$features)))
+}
+
+#' @export
+drifter_input.error_based <- function(obj, ctx) {
+  y_pred <- predict(ctx$model, ctx$features)[, 2] > ctx$th
+  err <- as.logical(ctx$y[, 1]) != y_pred
+  rows <- which(!is.na(err))
+  list(value = err[rows], rows = rows)
+}
+
+#' @export
+drifter_input.dist_based <- function(obj, ctx) {
+  if (is.null(obj$target_feat)) {
+    value <- rowMeans(ctx$features)
+  } else if (isTRUE(ctx$target_uni)) {
+    value <- as.numeric(.as_binary(ctx$y[, 1], "y"))
+  } else {
+    value <- ctx$features[, obj$target_feat]
+  }
+  list(value = value, rows = seq_len(nrow(ctx$features)))
+}
+
 #' @title Dummy Drifter sub-class
 #' @description Ancestor class for the baseline detectors that ignore the
 #' monitored signal, `dfr_inactive()` and `dfr_passive()`.

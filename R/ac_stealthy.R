@@ -104,7 +104,6 @@ update_state.stealthy <- function(obj, value, ...) {
 
 #' @export
 fit.stealthy <- function(obj, x, y, ...) {
-  fit_drifter_input <- NULL
   obj$drift_method$drifter_output <- NULL
   # Drifter diagnostics for the rows of x; NA while the drifter is not running.
   batch_output <- NULL
@@ -118,32 +117,13 @@ fit.stealthy <- function(obj, x, y, ...) {
     obj <- proj_batch_result[[1]]
     norm_batch <- proj_batch_result[[2]]
 
-    if ("error_based" %in% class(obj$drift_method)) {
-      predictions <- predict(obj$model, norm_batch)
-      y_pred <- predictions[, 2] > obj$th
-
-      model_result <- !(as.logical(y[, 1]) == y_pred)
-      evaluated_rows <- which(complete.cases(model_result))
-
-      fit_drifter_input <- model_result[evaluated_rows]
-      obj$drift_method <- fit(obj$drift_method, fit_drifter_input)
-      batch_output <- .stealthy_batch_output(obj$drift_method$drifter_output, nrow(x), evaluated_rows)
-    } else if ("dist_based" %in% class(obj$drift_method)) {
-      if (is.null(obj$drift_method$target_feat)) {
-        fit_drifter_input <- rowMeans(norm_batch)
-      } else if (obj$target_uni_drifter) {
-        fit_drifter_input <- as.numeric(.as_binary(y[, 1], "y"))
-      } else {
-        fit_drifter_input <- norm_batch[, obj$drift_method$target_feat]
-      }
-      obj$drift_method <- fit(obj$drift_method, fit_drifter_input)
-    } else if (any(c("mv_dist_based", "multi_criteria", "dummy") %in% class(obj$drift_method))) {
-      fit_drifter_input <- norm_batch
-      obj$drift_method <- fit(obj$drift_method, fit_drifter_input)
-    }
-    if (is.null(batch_output)) {
-      batch_output <- .stealthy_batch_output(obj$drift_method$drifter_output, nrow(x))
-    }
+    # The detector family decides what it monitors (see drifter_input()); no
+    # branching on the detector class here.
+    ctx <- list(features = norm_batch, model = obj$model, y = y, th = obj$th,
+                target_uni = obj$target_uni_drifter)
+    inp <- drifter_input(obj$drift_method, ctx)
+    obj$drift_method <- fit(obj$drift_method, inp$value)
+    batch_output <- .stealthy_batch_output(obj$drift_method$drifter_output, nrow(x), inp$rows)
 
     if (obj$drift_method$drifted) {
       if (obj$verbose) {

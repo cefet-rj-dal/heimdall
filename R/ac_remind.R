@@ -245,17 +245,8 @@ remind_drift <- function(obj, x, y) {
   norm_x_oh <- transform(concept$norm_model, x_oh)
   
   dm <- obj$drift_method
-  input <- if (inherits(dm, "error_based")) {
-    y_pred <- predict(concept$model, norm_x_oh)[, 2] > concept$th
-    errors <- as.logical(y[, 1]) != y_pred
-    errors[!is.na(errors)]
-  } else if (inherits(dm, "dist_based")) {
-    if (is.null(dm$target_feat)) rowMeans(norm_x_oh) else x_oh[, dm$target_feat]
-  } else if (inherits(dm, c("mv_dist_based", "multi_criteria"))) {
-    norm_x_oh
-  }
-  
-  if (!is.null(input)) obj$drift_method <- fit(dm, input)
+  ctx <- list(features = norm_x_oh, model = concept$model, y = y, th = concept$th)
+  obj$drift_method <- fit(dm, drifter_input(dm, ctx)$value)
   obj$time_drifter <- proc.time()[["elapsed"]] - start
   
   if (isTRUE(obj$drift_method$drifted)) {
