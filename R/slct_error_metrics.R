@@ -83,7 +83,7 @@ slct_error_values <- function(obj, concept, X, y) {
   th <- if (is.null(obj$th)) concept$th else obj$th
   
   metric_on <- function(x, target) {
-    pred <- predict(concept$model, project_concept(concept, x))[, 2] > th
+    pred <- predict(concept$model, project(concept, x))[, 2] > th
     truth <- if (is.factor(target)) as.character(target) == "TRUE" else target
     m <- evaluate(obj$metric, pred, truth)
     if (is.null(m) || is.na(m)) NA_real_ else as.numeric(m)

@@ -95,7 +95,7 @@ adp_recurrent <- function(method, drift_method, model_manager = concept_pool_ina
   
   obj$buffer <- list(x = NULL, y = NULL)   # most recent rows, used to train new concepts
   obj$n_created <- 0L
-  obj$act_concept <- remind_concept(memory)
+  obj$act_concept <- new_concept(memory)
   obj$fallback_concept <- NULL             # answers predict() while a new concept has no model
   
   obj$drifted <- obj$trained <- obj$postponed <- obj$dropped <- FALSE
@@ -106,13 +106,20 @@ adp_recurrent <- function(method, drift_method, model_manager = concept_pool_ina
   obj
 }
 
-#' @noRd
-#' @description Empty concept. `uid` is assigned at its first training; `slot` is the concept_pool slot
-#'  it came from (0 = new); `history` keeps the learned limits and `cache` the selector's state.
-remind_concept <- function(memory) {
-  list(model = NULL, uid = NA_integer_, memory = memory, qty = 0, slot = 0,
-       pipeline = NULL, history = list(), cache = list(),
-       version = list(data = 0, model = 0), th = 0.5, th_version = NULL)
+#' @title Concept
+#' @description A concept learned for one regime, created empty and filled at training. It holds the
+#'  `model`, its fitted preprocessing `pipeline`, the data `memory` window, the decision threshold
+#'  `th`, the learned limits (`history`) and the selectors' state (`cache`). `uid` is assigned at the
+#'  first training, `slot` is the pool slot it came from (0 = new) and `version` tracks data/model
+#'  changes. Projected into the model's input space with [project()].
+#' @param memory A [memory_manager()] prototype for the concept's data window.
+#' @return A `concept` object.
+#' @export
+new_concept <- function(memory) {
+  structure(list(model = NULL, uid = NA_integer_, memory = memory, qty = 0, slot = 0,
+                 pipeline = NULL, history = list(), cache = list(),
+                 version = list(data = 0, model = 0), th = 0.5, th_version = NULL),
+            class = "concept")
 }
 
 
@@ -223,7 +230,7 @@ predict.adp_recurrent <- function(object, data, type = c("prob", "class"), ...) 
     return(out)
   }
   
-  prob <- predict(concept$model, project_concept(concept, data))
+  prob <- predict(concept$model, project(concept, data))
   out <- if (type == "prob") prob else prob[, 2] > concept$th
   attr(out, "concept_uid") <- as.integer(concept$uid)
   attr(out, "check_ratio") <- ratio
@@ -245,7 +252,7 @@ remind_drift <- function(obj, x, y) {
   
   start <- proc.time()[["elapsed"]]
   dm <- obj$drift_method
-  ctx <- list(features = project_concept(concept, x), model = concept$model, y = y, th = concept$th)
+  ctx <- list(features = project(concept, x), model = concept$model, y = y, th = concept$th)
   obj$drift_method <- fit(dm, drifter_input(dm, ctx)$value)
   obj$time_drifter <- proc.time()[["elapsed"]] - start
   
@@ -274,7 +281,7 @@ remind_manage <- function(obj, x, y) {
     obj$model_manager <- add_concept(obj$model_manager, previous)
     res <- check_concept(obj$model_manager, x, y)
     obj$model_manager <- res$mm
-    obj$act_concept <- if (is.null(res$sc)) remind_concept(obj$memory) else res$sc
+    obj$act_concept <- if (is.null(res$sc)) new_concept(obj$memory) else res$sc
     if (is.null(obj$act_concept$model) && !is.null(previous$model))
       obj$fallback_concept <- previous
   }
@@ -324,7 +331,7 @@ remind_train <- function(obj, x, y, usable) {
     if (!usable) return(obj)
     model <- concept$model
     if (!is.null(obj$epochs_incremental)) model$epochs <- obj$epochs_incremental
-    concept$model <- fit(model, cbind(project_concept(concept, x), y))
+    concept$model <- fit(model, cbind(project(concept, x), y))
     concept$version$model <- concept$version$model + 1
     
   } else {
@@ -369,7 +376,7 @@ remind_train <- function(obj, x, y, usable) {
 #'  (`slct_error_metrics(init_blocks = TRUE)`). NULL when the balanced data has fewer rows than
 #'  `warmup_size`.
 remind_fit_concept <- function(obj, x, y) {
-  concept <- remind_concept(obj$memory)
+  concept <- new_concept(obj$memory)
   concept$memory <- fit(obj$memory, x, y)
   concept$pipeline <- fit(obj$preprocess, concept$memory$X)
   xp <- transform(concept$pipeline, concept$memory$X)
@@ -397,7 +404,7 @@ remind_threshold <- function(obj, concept) {
   truth <- as.logical(d$y[, 1])
   if (!any(truth, na.rm = TRUE)) return(concept)
   
-  score <- predict(concept$model, project_concept(concept, d$X))[, 2]
+  score <- predict(concept$model, project(concept, d$X))[, 2]
   grid <- seq(0.05, 0.95, by = 0.05)
   f1 <- sapply(grid, function(t) 2 * sum(score > t & truth) / (sum(score > t) + sum(truth)))
   concept$th <- grid[which.max(f1)]
@@ -410,10 +417,20 @@ remind_threshold <- function(obj, concept) {
 # Preprocessing
 # =============================================================================
 
-#' @noRd
+#' @title Project a batch through a concept
 #' @description Projects a batch into a concept's model input space with the concept's fitted
-#'  preprocessing pipeline (one-hot encoding then normalization, by default). Shared by the model,
-#'  the drift detector and the selectors, so none of them reaches into the concept's internals.
-project_concept <- function(concept, x) {
-  transform(concept$pipeline, x)
+#'  preprocessing pipeline (one-hot encoding then normalization, by default). Shared by the model, the
+#'  drift detector and the selectors, so none of them reaches into the concept's internals.
+#' @param concept A [new_concept()] object with a fitted `pipeline`.
+#' @param data Batch of features.
+#' @param ... Not used.
+#' @return The projected batch.
+#' @export
+project <- function(concept, data, ...) {
+  UseMethod("project")
+}
+
+#' @export
+project.concept <- function(concept, data, ...) {
+  transform(concept$pipeline, data)
 }
