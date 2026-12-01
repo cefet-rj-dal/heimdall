@@ -10,7 +10,7 @@ selector()
 A \code{selector} object.
 }
 \description{
-Base class of the selectors. The manager uses a selector in one of two roles:
+Base class of the selectors. The concept_pool uses a selector in one of two roles:
 \describe{
 \item{\code{model_selector}}{\code{select_model()} returns \code{list(cl = concept_list, sc = slot)}, with
 \code{sc = 0} when no stored concept fits the current batch (a new concept is created).}
@@ -19,5 +19,5 @@ Base class of the selectors. The manager uses a selector in one of two roles:
 A model selector accepts a stored concept when a statistic between the batch and the concept is
 within a limit. The limit is either fixed (a number given by the user) or learned: the quantile
 \code{tol_quantile} of the statistics recorded in the concept's history on the batches that belonged
-to it (see \code{update_concept()} and \code{manager()}).
+to it (see \code{update_concept()} and \code{concept_pool()}).
 }

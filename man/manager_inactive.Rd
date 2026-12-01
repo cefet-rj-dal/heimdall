@@ -2,13 +2,13 @@
 % Please edit documentation in R/ac_manager.R
 \name{manager_inactive}
 \alias{manager_inactive}
-\title{Inactive manager}
+\title{Inactive manager (deprecated name)}
 \usage{
 manager_inactive()
 }
 \value{
-A \code{manager_inactive} object.
+A \code{concept_pool_inactive} object.
 }
 \description{
-Never stores nor reuses concepts: every drift creates a new concept.
+Deprecated alias of \code{\link[=concept_pool_inactive]{concept_pool_inactive()}}.
 }

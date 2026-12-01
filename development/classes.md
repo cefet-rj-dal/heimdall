@@ -1,4 +1,4 @@
-# Classes do REMIND (model manager) no heimdall
+# Classes da família de modelos adaptáveis a desvio (ex-REMIND) no heimdall
 
 Mapa das classes incorporadas do REMIND e de como elas se encaixam na hierarquia de detectores do
 heimdall. Objetivo: servir de base para análise e refatoração de orientação a objetos. É um retrato
@@ -9,14 +9,14 @@ Todas as classes são S3 sobre `daltoolbox::dal_base()` e são construídas pelo
 
 ---
 
-## 1. Visão geral — composição do `remind`
+## 1. Visão geral — composição do `adp_recurrent`
 
 ```mermaid
 classDiagram
-    class remind {
+    class adp_recurrent {
       +method : classifier
       +drift_method : drifter
-      +model_manager : manager
+      +model_manager : concept_pool
       +memory : memory_manager
       +check : slct_psi|NULL
       +training_mode : static|retrain|incremental
@@ -35,7 +35,7 @@ classDiagram
       +th : threshold
       +uid / slot / qty / version
     }
-    class manager
+    class concept_pool
     class selector
     class memory_manager
     class drifter
@@ -43,19 +43,19 @@ classDiagram
       <<daltoolbox>>
     }
 
-    remind "1" o-- "1" manager : model_manager
-    remind "1" o-- "1" drifter : drift_method
-    remind "1" o-- "1" memory_manager : memory (protótipo)
-    remind "1" o-- "1" classifier : method (protótipo)
-    remind "1" o-- "0..1" selector : check (slct_psi)
-    remind "1" *-- "1" concept : act_concept
-    manager "1" *-- "N" concept : concept_storage (slots)
+    adp_recurrent "1" o-- "1" concept_pool : model_manager
+    adp_recurrent "1" o-- "1" drifter : drift_method
+    adp_recurrent "1" o-- "1" memory_manager : memory (protótipo)
+    adp_recurrent "1" o-- "1" classifier : method (protótipo)
+    adp_recurrent "1" o-- "0..1" selector : check (slct_psi)
+    adp_recurrent "1" *-- "1" concept : act_concept
+    concept_pool "1" *-- "N" concept : concept_storage (slots)
     concept "1" *-- "1" memory_manager : janela de dados
-    manager "1" o-- "1" selector : model_selector + model_deleter
+    concept_pool "1" o-- "1" selector : model_selector + model_deleter
 ```
 
 Fluxo em `fit()` (um lote rotulado): `remind_drift` (detector) → `remind_manage` (guardar/reusar/criar
-conceito via manager) → `remind_train` (treina o conceito ativo) → `remind_threshold` (limiar) →
+conceito via concept_pool) → `remind_train` (treina o conceito ativo) → `remind_threshold` (limiar) →
 atualiza a história do `check`. `predict()` responde com o conceito ativo ou, com `check`, com o
 conceito escolhido só pelos atributos.
 
@@ -66,11 +66,11 @@ conceito escolhido só pelos atributos.
 
 ---
 
-## 2. Gestão de conceitos — `manager` e `selector`
+## 2. Gestão de conceitos — `concept_pool` e `selector`
 
 ```mermaid
 classDiagram
-    class manager {
+    class concept_pool {
       +model_selector : selector
       +model_deleter : selector
       +n_slots
@@ -82,11 +82,11 @@ classDiagram
       +update_concept(concept, X, y, stage)
       +init_history(concept, block_size)
     }
-    class manager_inactive {
+    class concept_pool_inactive {
       +add_concept() : no-op
       +check_concept() : sem reuso
     }
-    manager <|-- manager_inactive
+    concept_pool <|-- concept_pool_inactive
 
     class selector {
       <<abstrata>>
@@ -117,8 +117,8 @@ classDiagram
       +psi : slct_psi
       +among
     }
-    class slct_less_used
-    class slct_redundant {
+    class evt_least_used
+    class evt_redundant {
       +numerical_cols / n_tiles / min_qty
     }
 
@@ -128,20 +128,20 @@ classDiagram
     selector <|-- slct_error_metrics
     selector <|-- slct_psi_then_error
     selector <|-- slct_psi_then_best
-    selector <|-- slct_less_used
-    selector <|-- slct_redundant
+    selector <|-- evt_least_used
+    selector <|-- evt_redundant
     slct_psi_then_error *-- slct_psi
     slct_psi_then_error *-- slct_error_metrics
     slct_psi_then_best *-- slct_psi
 
-    manager o-- selector : usa em 2 papéis
+    concept_pool o-- selector : usa em 2 papéis
 ```
 
 **Dois papéis do `selector`** (mesma classe base, contratos diferentes de `select_model()`):
 - **`model_selector`** — escolhe, entre os conceitos guardados, um que sirva ao lote atual
   (`select_model` devolve `list(cl, sc)`, com `sc = 0` quando nenhum serve → cria conceito novo).
 - **`model_deleter`** — escolhe o slot a substituir quando todos estão ocupados
-  (`select_model` devolve o índice do slot). Usado por `slct_less_used` e `slct_redundant`.
+  (`select_model` devolve o índice do slot). Usado por `evt_least_used` e `evt_redundant`.
 
 **Limites aprendidos (compartilhados):** `slct_history_add()` / `slct_history_limit()` em
 `ac_selector.R` guardam, por conceito, a estatística dos lotes que lhe pertenceram e devolvem o
@@ -179,7 +179,7 @@ classDiagram
 
 ---
 
-## 4. Integração com os detectores — `drifter`, `drifter_input` e `stealthy`
+## 4. Integração com os detectores — `drifter`, `drifter_input` e `adp_retrain`
 
 ```mermaid
 classDiagram
@@ -209,15 +209,15 @@ classDiagram
     drifter <|-- multi_criteria
     drifter <|-- dummy
 
-    class stealthy {
+    class adp_retrain {
       +model / drift_method / norm_model
       +fit(x, y) / predict(data)
     }
-    remind ..> drifter : alimenta via drifter_input()
-    stealthy ..> drifter : alimenta via drifter_input()
+    adp_recurrent ..> drifter : alimenta via drifter_input()
+    adp_retrain ..> drifter : alimenta via drifter_input()
 ```
 
-**`drifter_input(obj, ctx)`** (generic novo, em `ac_drifter.R`) é a costura que `remind` e `stealthy`
+**`drifter_input(obj, ctx)`** (generic novo, em `ac_drifter.R`) é a costura que `adp_recurrent` e `adp_retrain`
 usam para alimentar qualquer detector **sem `if (inherits(...))`**. Cada família implementa o seu
 método; `dummy` (passive/inactive) cai no default da classe base e é alimentado como os demais — o
 que fez o `dfr_passive` voltar a sinalizar desvio sob o REMIND no heimdall 1.4.0+.
@@ -238,9 +238,9 @@ que fez o `dfr_passive` voltar a sinalizar desvio sob o REMIND no heimdall 1.4.0
 
 | Classe | Arquivo | Papel |
 |---|---|---|
-| `remind` | `ac_remind.R` | Classificador adaptável a desvio com gestão de conceitos. Orquestra detector, gestor, memória e treino, lote a lote. |
-| `manager` | `ac_manager.R` | Guarda conceitos em slots; no desvio, pede ao seletor um conceito que sirva. Decide quando/como a história dos limites é alimentada. |
-| `manager_inactive` | `ac_manager.R` | Nunca guarda nem reusa: todo desvio cria conceito novo (configurações de referência). |
+| `adp_recurrent` | `ac_remind.R` | Classificador adaptável a desvio com gestão de conceitos. Orquestra detector, gestor, memória e treino, lote a lote. |
+| `concept_pool` | `ac_manager.R` | Guarda conceitos em slots; no desvio, pede ao seletor um conceito que sirva. Decide quando/como a história dos limites é alimentada. |
+| `concept_pool_inactive` | `ac_manager.R` | Nunca guarda nem reusa: todo desvio cria conceito novo (configurações de referência). |
 | `selector` | `ac_selector.R` | Base dos seletores; `select_model()` nos papéis de *selector* e *deleter*; infraestrutura dos limites aprendidos. |
 | `slct_inactive` | `ac_selector.R` | Sempre reativa o conceito do slot 1. |
 | `slct_psi` | `slct_psi.R` | Aceita conceito cujo PSI médio (atributos) está no limite; também usado pelo *check*. |
@@ -248,8 +248,8 @@ que fez o `dfr_passive` voltar a sinalizar desvio sob o REMIND no heimdall 1.4.0
 | `slct_error_metrics` | `slct_error_metrics.R` | Aceita conceito cujo erro no lote está dentro da tolerância do erro na própria memória. |
 | `slct_psi_then_error` | `slct_psi_then_error.R` | Híbrido (HYB): estágio PSI e depois estágio de erro. Compõe `slct_psi` + `slct_error_metrics`. |
 | `slct_psi_then_best` | `slct_psi_then_best.R` | PSI decide se o repositório cobre o lote; escolhe por maior F1 (PSI-best). |
-| `slct_less_used` | `slct_less_used.R` | *Deleter*: descarta o conceito menos usado. |
-| `slct_redundant` | `slct_redundant.R` | *Deleter*: descarta o menos usado do par de conceitos mais parecidos (PSI). |
+| `evt_least_used` | `evt_least_used.R` | *Deleter*: descarta o conceito menos usado. |
+| `evt_redundant` | `evt_redundant.R` | *Deleter*: descarta o menos usado do par de conceitos mais parecidos (PSI). |
 | `memory_manager` | `ac_memory_manager.R` | Janela de dados do conceito + contrato de balanceamento. |
 | `memory_basic` / `memory_undersampling` / `memory_oversampling` | idem / `memory_*.R` | Sem balanceamento / undersampling / SMOTE. |
 | `mt_f1`, `cm_metrics`, `f1_aggregate` | `metrics.R` | Métricas de F1 (`f1_agregado` = alias depreciado). |
@@ -261,11 +261,11 @@ que fez o `dfr_passive` voltar a sinalizar desvio sob o REMIND no heimdall 1.4.0
 
 | Genérico | Definido por | Métodos |
 |---|---|---|
-| `fit`, `predict`, `transform`, `evaluate` | daltoolbox | `fit.remind`, `predict.remind`, `fit.memory_manager`, `evaluate.mt_f1` |
+| `fit`, `predict`, `transform`, `evaluate` | daltoolbox | `fit.adp_recurrent`, `predict.adp_recurrent`, `fit.memory_manager`, `evaluate.mt_f1` |
 | `select_model` | REMIND | 8 seletores (`slct_*`) |
-| `add_concept`, `check_concept` | REMIND | `manager`, `manager_inactive` |
-| `update_concept` | REMIND | `default`, `manager`, `slct_psi/ae/error_metrics/psi_then_error/psi_then_best` |
-| `init_history` | REMIND | `default`, `manager`, `slct_psi/ae/error_metrics/psi_then_error/psi_then_best` |
+| `add_concept`, `check_concept` | REMIND | `concept_pool`, `concept_pool_inactive` |
+| `update_concept` | REMIND | `default`, `concept_pool`, `slct_psi/ae/error_metrics/psi_then_error/psi_then_best` |
+| `init_history` | REMIND | `default`, `concept_pool`, `slct_psi/ae/error_metrics/psi_then_error/psi_then_best` |
 | `memory_balance` | REMIND | `memory_manager`, `memory_undersampling`, `memory_oversampling` |
 | `drifter_input` | heimdall | `drifter` (default), `error_based`, `dist_based` |
 
@@ -274,14 +274,14 @@ que fez o `dfr_passive` voltar a sinalizar desvio sob o REMIND no heimdall 1.4.0
 ## 8. Pontos que podem guiar a refatoração (observações, não decisões)
 
 - **`concept` é uma `list` sem tipo.** É a estrutura mais central e manipulada por quase todas as
-  classes (manager, selectors, remind). Promovê-la a classe S3 com construtor/acessadores
+  classes (concept_pool, selectors, adp_recurrent). Promovê-la a classe S3 com construtor/acessadores
   encapsularia `version`, `history`, `cache`, `th` e os pré-processadores.
 - **`selector` com dois papéis** (`model_selector` × `model_deleter`) sobrecarrega `select_model()`
   com duas assinaturas e dois tipos de retorno. Separar em dois genéricos (ou duas classes base)
   deixaria o contrato explícito.
-- **Pré-processamento espalhado.** `remind_preprocess()` (one-hot + normalização) vive no `remind`,
+- **Pré-processamento espalhado.** `remind_preprocess()` (one-hot + normalização) vive no `adp_recurrent`,
   mas `slct_psi_then_best` e `slct_ae` também chamam `remind_preprocess()` — acoplamento do seletor ao
-  interno do remind. O `stealthy` tem `.stealthy_project_batch()` com o mesmo papel: candidato a um
+  interno do adp_recurrent. O `adp_retrain` tem `.stealthy_project_batch()` com o mesmo papel: candidato a um
   componente de projeção compartilhado.
 - ~~**Dependência não declarada:** `memory_oversampling` usa `smotefamily::SMOTE`.~~ **Resolvido:** passou
   a usar `daltoolbox::bal_oversampling()` (SMOTE do próprio daltoolbox), sem dependência nova.

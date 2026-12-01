@@ -223,12 +223,25 @@ os experimentos do `msc-rodrigo`.
 Só o **heimdall** foi tocado. O `msc-rodrigo/R` (cópia da dissertação) e o `vendor_heimdall/` seguem
 congelados de propósito, para não quebrar a reprodutibilidade antes da re-validação deliberada.
 
+### Feito — E7 (renomeação de família), com aliases depreciados
+
+Nomes decididos e aplicados (os antigos seguem como alias depreciado, nada quebra):
+
+| Antigo | Novo |
+|---|---|
+| `remind` | **`adp_recurrent`** |
+| `stealthy` | **`adp_retrain`** |
+| `manager` / `manager_inactive` | **`concept_pool`** / **`concept_pool_inactive`** |
+| `slct_less_used` / `slct_redundant` | **`evt_least_used`** / **`evt_redundant`** |
+
+Classe-base ancestral decidida: **`adaptive_model`** (ainda a *criar* em E5). Validação: `load_all`,
+`test-stealthy` (54/54), e exemplo mínimo cria 2 conceitos tanto com os nomes novos quanto pelos
+aliases. Helpers internos (`remind_*`, `.stealthy_*`) e o campo `model_manager` foram mantidos por ora.
+
 ### Pendente — precisa de decisão sua
 
-- **E7 (nomes/prefixos), incl. o novo nome de `remind`** — reservado a você (D-nomes). É a fase 5 do
-  plano (renome com aliases) e não foi iniciada.
-- **E5 (fundir `stealthy` na base comum)** — você marcou como "agora ou depois"; não toquei no
-  `stealthy` além do refino já feito do `drifter_input`.
+- **E5 (criar a base `adaptive_model` e fundir `adp_retrain`+`adp_recurrent` nela)** — você marcou como
+  "agora ou depois"; o nome da base já está escolhido (`adaptive_model`).
 
 ### Pendente — próximas fases (sem decisão travando, mas mexem em API/resultado)
 

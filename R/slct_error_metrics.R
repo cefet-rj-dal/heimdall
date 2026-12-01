@@ -8,7 +8,7 @@
 #' @param tol_quantile Quantile of the learned tolerance.
 #' @param th Classification threshold. `NULL` (default): the threshold of each concept.
 #' @param metric Metric object (e.g. `mt_accuracy()`).
-#' @param init_blocks With `history_init = "blocks"` in the manager, start the learned tolerance of
+#' @param init_blocks With `history_init = "blocks"` in the concept pool, start the learned tolerance of
 #'  a new concept by leave-one-block-out: one model per block, trained on the rest of the training
 #'  window. `FALSE` (default): the history starts empty.
 #' @return A `slct_error_metrics` object.

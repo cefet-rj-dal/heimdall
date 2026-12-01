@@ -7,7 +7,7 @@
 init_history(obj, concept, block_size, ...)
 }
 \arguments{
-\item{obj}{A manager or selector object.}
+\item{obj}{A concept_pool or selector object.}
 
 \item{concept}{The newly trained concept.}
 

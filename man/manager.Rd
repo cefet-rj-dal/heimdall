@@ -2,7 +2,7 @@
 % Please edit documentation in R/ac_manager.R
 \name{manager}
 \alias{manager}
-\title{Manager}
+\title{Manager (deprecated name)}
 \usage{
 manager(
   model_selector,
@@ -19,26 +19,13 @@ manager(
 
 \item{n_slots}{Number of slots.}
 
-\item{history_order}{\code{"before"} (default): the active concept records the batch before the drift
-decision. \code{"after"}: the decision uses the previous batches only; the batch is then recorded in
-the concept that stays active (if it already has a model). Requires \code{history_init = "blocks"}
-(the learned limits must start with values from the training window).}
+\item{history_order}{See \code{\link[=concept_pool]{concept_pool()}}.}
 
-\item{history_init}{\code{"none"} (default): the history of a new concept starts empty. \code{"blocks"}: it
-starts with the PSI of each batch-sized block of the concept's training window against the
-rest of the window. Applies to the PSI limits of the selector and of the REMIND check, and
-requires a REMIND \code{train_size} of at least two batches. The error tolerance of
-\code{slct_error_metrics()} (alone or inside \code{slct_psi_then_error()}) also starts by blocks only
-when the selector is created with \code{init_blocks = TRUE} (one model per block; see
-\code{init_history.slct_error_metrics}).}
+\item{history_init}{See \code{\link[=concept_pool]{concept_pool()}}.}
 }
 \value{
-A \code{manager} object.
+A \code{concept_pool} object.
 }
 \description{
-Stores concepts in slots and, on drift, asks its selector for a stored concept that
-fits the current batch (\code{check_concept()}). It also decides when the selector records the
-current batch in the learned limits of the active concept (\code{history_order}) and how the
-limits of a new concept start (\code{history_init}). Both only apply to learned limits: with a fixed
-limit (e.g. \code{slct_psi(max_psi = 0.25)}) the selector keeps no history.
+Deprecated alias of \code{\link[=concept_pool]{concept_pool()}}.
 }

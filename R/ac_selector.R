@@ -1,5 +1,5 @@
 #' @title Selector
-#' @description Base class of the selectors. The manager uses a selector in one of two roles:
+#' @description Base class of the selectors. The concept_pool uses a selector in one of two roles:
 #'  \describe{
 #'    \item{`model_selector`}{`select_model()` returns `list(cl = concept_list, sc = slot)`, with
 #'      `sc = 0` when no stored concept fits the current batch (a new concept is created).}
@@ -8,7 +8,7 @@
 #'  A model selector accepts a stored concept when a statistic between the batch and the concept is
 #'  within a limit. The limit is either fixed (a number given by the user) or learned: the quantile
 #'  `tol_quantile` of the statistics recorded in the concept's history on the batches that belonged
-#'  to it (see `update_concept()` and `manager()`).
+#'  to it (see `update_concept()` and `concept_pool()`).
 #' @return A `selector` object.
 #' @import daltoolbox
 #' @export
@@ -19,7 +19,7 @@ selector <- function() {
 }
 
 #' @title Select a concept
-#' @description Generic called by the manager, implemented by each selector with its own evidence.
+#' @description Generic called by the concept_pool, implemented by each selector with its own evidence.
 #'  In the `model_selector` role it chooses, among the stored concepts, the one that fits the
 #'  current batch. In the `model_deleter` role it chooses the slot to be replaced, and is called
 #'  with `concept_list` only.

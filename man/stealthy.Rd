@@ -2,83 +2,17 @@
 % Please edit documentation in R/ac_stealthy.R
 \name{stealthy}
 \alias{stealthy}
-\title{Stealthy}
+\title{Stealthy (deprecated name)}
 \usage{
-stealthy(
-  model,
-  drift_method,
-  norm_class = daltoolbox::zscore(),
-  warmup_size = 100,
-  th = 0.5,
-  target_uni_drifter = FALSE,
-  incremental_memory = FALSE,
-  active_warmup = FALSE,
-  class_balance = "inactive",
-  obsolete_model = "null",
-  reporting = FALSE,
-  history_size = NULL,
-  verbose = FALSE
-)
+stealthy(...)
 }
 \arguments{
-\item{model}{The algorithm object to be used for predictions}
-
-\item{drift_method}{The algorithm object to detect drifts}
-
-\item{norm_class}{Class used to perform normalization}
-
-\item{warmup_size}{Number of rows used to warmup the drifter. No drift will be detected during this phase}
-
-\item{th}{The threshold to be used with classification algorithms}
-
-\item{target_uni_drifter}{Passes the prediction target to the drifts as the target feat when the drifter is univariate and dist_based. The target must be binary (logical, 0/1 or a factor with those labels).}
-
-\item{incremental_memory}{If true, the model will retrain with all available data whenever the fit is called. If false, it only retrains when a drift is detected.}
-
-\item{active_warmup}{If true, the models will be retrained for each batch while the number of rows for the warmup_size is not met.}
-
-\item{class_balance}{Class balancing strategy. \code{"buffer"} sets a buffer with the last \code{warmup_size/2} rows for each class. \code{"inactive"} does nothing.}
-
-\item{obsolete_model}{Strategy used by \code{predict()} while no model is fitted. One of \code{"null"} (default, returns all \code{FALSE}), \code{"majority"} (majority class of the data the previous model was trained on) or \code{"last_model"} (keeps using the previous model).}
-
-\item{reporting}{If TRUE, every batch given to \code{fit()} (\code{x} and \code{y}) is accumulated in \code{drifter_input}.}
-
-\item{history_size}{Maximum number of rows kept in \code{drifter_output} and
-\code{drifter_input}; the oldest rows are dropped first. \code{NULL} (the default) keeps
-the whole stream, so set it on long streams to bound memory.}
-
-\item{verbose}{if TRUE shows drift messages}
+\item{...}{Arguments passed to \code{\link[=adp_retrain]{adp_retrain()}}.}
 }
 \value{
-Stealthy object
+An \code{adp_retrain} object.
 }
 \description{
-Ancestor class for drift adaptive models. It wraps a predictive
-model and a drift detector, retraining the model whenever a drift is
-reported.
-}
-\details{
-The drifter decides what it monitors through its own \code{target_feat},
-given in terms of the one-hot encoded and normalized columns: a univariate
-drifter with a \code{target_feat} receives that column, a univariate drifter
-without one receives the row mean of every column, and multivariate,
-multi-criteria and dummy drifters receive the selected columns (every column
-when their \code{target_feat} is \code{NULL}).
-
-The batch is evaluated before the model is updated: error-based
-detectors see prequential residuals, computed with the model as it was at the
-beginning of the call, and the detector is fed the incoming batch exactly
-once per call.
-
-\code{obj$drifter_output} holds the diagnostics reported by the drifter (for
-example the window width of ADWIN or the p-values of KSWIN; see the
-\code{drifter_output} of each detector), with one row per row of \code{x} across every
-call to \code{fit()}. Rows are \code{NA} while the drifter is not monitoring (during the
-warmup, or after a drift until the model is retrained) and for observations
-it skipped, such as error-based rows without a prediction.
-}
-\examples{
-# See ?dfr_ddm for a drift detector that can be plugged here, and the
-# online prediction walkthroughs at
-# https://github.com/cefet-rj-dal/heimdall/tree/main/examples/2_online_prediction
+Deprecated alias of \code{\link[=adp_retrain]{adp_retrain()}}. \code{stealthy} was the name used in the paper; use
+\code{\link[=adp_retrain]{adp_retrain()}} instead.
 }

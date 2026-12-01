@@ -37,7 +37,7 @@ quantile of the PSI of the batches that belonged to it.}
 
 \item{n_tiles}{Number of quantile bins of the PSI.}
 
-\item{init_blocks}{With \code{history_init = "blocks"} in the manager, start the learned limit of a new
+\item{init_blocks}{With \code{history_init = "blocks"} in the concept pool, start the learned limit of a new
 concept by leave-one-block-out: one autoencoder per block, trained on the rest of the training
 window. \code{FALSE} (default): the history starts empty.}
 }

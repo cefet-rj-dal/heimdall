@@ -72,7 +72,7 @@ slct_psi_rank <- function(obj, concept_list, valid_indices, X) {
 
 
 # =============================================================================
-# PSI (also used by slct_redundant, slct_ae and the REMIND check)
+# PSI (also used by evt_redundant, slct_ae and the REMIND check)
 # =============================================================================
 
 # Symmetric PSI between two distributions, with additive smoothing.

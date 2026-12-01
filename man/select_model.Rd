@@ -24,7 +24,7 @@ In the \code{model_selector} role, \code{list(cl = concept_list, sc = slot)}, wi
 stored concept fits. In the \code{model_deleter} role, the slot to be replaced.
 }
 \description{
-Generic called by the manager, implemented by each selector with its own evidence.
+Generic called by the concept_pool, implemented by each selector with its own evidence.
 In the \code{model_selector} role it chooses, among the stored concepts, the one that fits the
 current batch. In the \code{model_deleter} role it chooses the slot to be replaced, and is called
 with \code{concept_list} only.

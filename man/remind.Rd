@@ -2,102 +2,17 @@
 % Please edit documentation in R/ac_remind.R
 \name{remind}
 \alias{remind}
-\title{REMIND}
+\title{REMIND (deprecated name)}
 \usage{
-remind(
-  method,
-  drift_method,
-  model_manager = manager_inactive(),
-  memory = memory_basic(),
-  training_mode = c("static", "retrain", "incremental"),
-  train_size,
-  epochs_incremental = NULL,
-  th = NULL,
-  check = NULL,
-  warmup_size = 100,
-  rare_batches = c("keep", "drop"),
-  history_rule = c("no_drift", "always"),
-  check_rank = c("ratio", "psi"),
-  norm_class = daltoolbox::zscore(),
-  verbose = FALSE
-)
+remind(...)
 }
 \arguments{
-\item{method}{Classifier used by every concept (e.g. \code{torch_cla_mlp}).}
-
-\item{drift_method}{Drift detector.}
-
-\item{model_manager}{Concept manager: \code{manager()} stores and reuses concepts;
-\code{manager_inactive()} never reuses them (every drift creates a new concept).}
-
-\item{memory}{Memory prototype: stores the data window of each concept and balances the
-training data of every full training (first training and retrain).}
-
-\item{training_mode}{How a concept's model evolves after its first (full) training:
-\describe{
-\item{\code{"static"}}{never updated; the concept memory is frozen.}
-\item{\code{"retrain"}}{retrained from scratch on the concept memory at every batch.}
-\item{\code{"incremental"}}{updated with the current batch only, keeping weights and preprocessors.}
-}}
-
-\item{train_size}{Number of rows needed to train a new concept. It is also the size of the
-sliding windows: the buffer of recent rows and the memory of each concept.}
-
-\item{epochs_incremental}{Epochs of each incremental update. \code{NULL} keeps the model's \code{epochs}.}
-
-\item{th}{Decision threshold. \code{NULL} (default): each concept uses the threshold in
-{0.05, ..., 0.95} with the highest F1 on its own memory, recomputed when its model or data
-change. A number fixes the threshold for every concept.}
-
-\item{check}{\code{NULL} (default) disables the check. A \code{slct_psi()} object enables it: \code{predict()}
-picks, from the batch features only, the concept with the smallest ratio between its PSI and its
-limit; \code{fit()} records the PSI of each labeled batch in the check history of the active concept.
-The limit is the fixed \code{max_psi} of the object or, when \code{NULL}, learned from the check history
-(quantile \code{tol_quantile}). Uses also the \code{n_tiles} and \code{numerical_cols} of the object.}
-
-\item{warmup_size}{Minimum number of rows to train a model, to run the drift detector and to
-apply the check.}
-
-\item{rare_batches}{Labeled batches with < 1\% positives. \code{"keep"}: used, only the drift
-adaptation is postponed. \code{"drop"}: ignored (\code{fit()} returns the object unchanged).}
-
-\item{history_rule}{Which labeled batches enter the learned limits. \code{"no_drift"} (default): every batch when the detector is passive, otherwise only the batches without
-drift. \code{"always"} (used in the experiments): every batch that reaches the manager, whatever the detector.}
-
-\item{check_rank}{How the check picks the concept: \code{"ratio"} (default; smallest PSI/limit) or
-\code{"psi"} (smallest PSI). Both pick a concept even above its limit (no new concept at predict time).}
-
-\item{norm_class}{Normalization prototype.}
-
-\item{verbose}{If \code{TRUE}, prints drift messages.}
+\item{...}{Arguments passed to \code{\link[=adp_recurrent]{adp_recurrent()}}.}
 }
 \value{
-A \code{remind} object. After each \code{fit()} it exposes \code{drifted}, \code{trained}, \code{postponed},
-\code{dropped}, \code{act_concept} and the times \code{time_drifter}, \code{time_adaptation}, \code{time_training},
-\code{time_threshold} and \code{total_time}.
+An \code{adp_recurrent} object.
 }
 \description{
-Drift-adaptive classifier with concept management. A concept holds a model, its
-preprocessors (one-hot and normalization), a data memory and a decision threshold.
-At every labeled batch, \code{fit()} runs the drift detector, lets the manager keep, reuse or create
-a concept, and trains the active concept. \code{predict()} answers with the active concept or, with
-\code{check}, with the concept chosen from the batch features alone.
-
-A batch is usable when at least 1\% of its rows are positive. A drift on a non-usable batch
-postpones the adaptation: the batch only enters the data windows.
-}
-\examples{
-\dontrun{
-library(daltoolboxdp)
-model <- remind(
- method = torch_cla_mlp("class", c("FALSE", "TRUE"), input_size = 10, hidden_sizes = 32L),
- drift_method = dfr_passive(),
- model_manager = manager(slct_psi(n_tiles = 5), slct_less_used(), n_slots = 20),
- memory = memory_undersampling(),
- training_mode = "incremental",
- train_size = 5000,
- epochs_incremental = 5,
- check = slct_psi(n_tiles = 5, tol_quantile = 0.8)
-)
-}
+Deprecated alias of \code{\link[=adp_recurrent]{adp_recurrent()}}. \code{remind} was the dissertation name of the
+recurrent-concept adaptive model; use \code{\link[=adp_recurrent]{adp_recurrent()}} instead.
 }

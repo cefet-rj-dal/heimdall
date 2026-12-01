@@ -7,7 +7,7 @@
 update_concept(obj, concept, X, y, ...)
 }
 \arguments{
-\item{obj}{A manager or selector object.}
+\item{obj}{A concept_pool or selector object.}
 
 \item{concept}{The active concept.}
 
@@ -15,7 +15,7 @@ update_concept(obj, concept, X, y, ...)
 
 \item{y}{Current batch (target).}
 
-\item{...}{\code{stage}, \code{record} and \code{training_mode} (manager); \code{phase}, \code{record} and
+\item{...}{\code{stage}, \code{record} and \code{training_mode} (concept_pool); \code{phase}, \code{record} and
 \code{training_mode} (selector).}
 }
 \value{

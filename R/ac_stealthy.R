@@ -1,7 +1,7 @@
-#' @title Stealthy
-#' @description Ancestor class for drift adaptive models. It wraps a predictive
+#' @title Retrain-on-drift adaptive model
+#' @description Drift-adaptive model (formerly named `stealthy`). It wraps a predictive
 #' model and a drift detector, retraining the model whenever a drift is
-#' reported.
+#' reported. For reuse of recurrent concepts, see [adp_recurrent()].
 #' @param model The algorithm object to be used for predictions
 #' @param drift_method The algorithm object to detect drifts
 #' @param norm_class Class used to perform normalization
@@ -43,7 +43,7 @@
 #' @import daltoolbox
 #' @import stats
 #' @export
-stealthy <- function(model, drift_method, norm_class = daltoolbox::zscore(), warmup_size = 100, th = 0.5, target_uni_drifter = FALSE, incremental_memory = FALSE, active_warmup = FALSE, class_balance = "inactive", obsolete_model = "null", reporting = FALSE, history_size = NULL, verbose = FALSE) {
+adp_retrain <- function(model, drift_method, norm_class = daltoolbox::zscore(), warmup_size = 100, th = 0.5, target_uni_drifter = FALSE, incremental_memory = FALSE, active_warmup = FALSE, class_balance = "inactive", obsolete_model = "null", reporting = FALSE, history_size = NULL, verbose = FALSE) {
   class_balance <- match.arg(class_balance, c("inactive", "buffer"))
   obsolete_model <- match.arg(obsolete_model, c("null", "majority", "last_model"))
   .check_positive_integer(warmup_size, "warmup_size", min_value = 1L)
@@ -77,12 +77,22 @@ stealthy <- function(model, drift_method, norm_class = daltoolbox::zscore(), war
     )
   }
   obj$verbose <- verbose
-  attr(obj, "class") <- "stealthy"
+  attr(obj, "class") <- "adp_retrain"
   return(obj)
 }
 
+#' @title Stealthy (deprecated name)
+#' @description Deprecated alias of [adp_retrain()]. `stealthy` was the name used in the paper; use
+#'  [adp_retrain()] instead.
+#' @param ... Arguments passed to [adp_retrain()].
+#' @return An `adp_retrain` object.
 #' @export
-update_state.stealthy <- function(obj, value, ...) {
+stealthy <- function(...) {
+  adp_retrain(...)
+}
+
+#' @export
+update_state.adp_retrain <- function(obj, value, ...) {
   output <- update_state(obj$drift_method, value)
   obj$drift_method <- output$obj
   if (output$drift) {
@@ -103,7 +113,7 @@ update_state.stealthy <- function(obj, value, ...) {
 }
 
 #' @export
-fit.stealthy <- function(obj, x, y, ...) {
+fit.adp_retrain <- function(obj, x, y, ...) {
   obj$drift_method$drifter_output <- NULL
   # Drifter diagnostics for the rows of x; NA while the drifter is not running.
   batch_output <- NULL
@@ -222,7 +232,7 @@ fit.stealthy <- function(obj, x, y, ...) {
 }
 
 #' @export
-predict.stealthy <- function(object, data, ...) {
+predict.adp_retrain <- function(object, data, ...) {
   if (!object$fitted) {
     if (object$obsolete_model == "null") {
       output <- c()
@@ -234,7 +244,7 @@ predict.stealthy <- function(object, data, ...) {
       return(output)
     }
     if (is.null(object$dummy)) {
-      stop("predict.stealthy: no model has been fitted yet, so 'obsolete_model' cannot fall back to a previous one.", call. = FALSE)
+      stop("predict.adp_retrain: no model has been fitted yet, so 'obsolete_model' cannot fall back to a previous one.", call. = FALSE)
     }
   }
   prediction_model <- object$model

@@ -2,14 +2,13 @@
 % Please edit documentation in R/slct_less_used.R
 \name{slct_less_used}
 \alias{slct_less_used}
-\title{Less used deleter}
+\title{Less used deleter (deprecated name)}
 \usage{
 slct_less_used()
 }
 \value{
-A \code{slct_less_used} object.
+A \code{evt_least_used} object.
 }
 \description{
-Used as \code{model_deleter}: returns the slot of the stored concept that was active for
-the fewest batches (\code{qty}).
+Deprecated alias of \code{\link[=evt_least_used]{evt_least_used()}}.
 }

@@ -23,7 +23,7 @@ belonged to it.}
 
 \item{metric}{Metric object (e.g. \code{mt_accuracy()}).}
 
-\item{init_blocks}{With \code{history_init = "blocks"} in the manager, start the learned tolerance of
+\item{init_blocks}{With \code{history_init = "blocks"} in the concept pool, start the learned tolerance of
 a new concept by leave-one-block-out: one model per block, trained on the rest of the training
 window. \code{FALSE} (default): the history starts empty.}
 }

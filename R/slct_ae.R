@@ -14,7 +14,7 @@
 #'  quantile of the PSI of the batches that belonged to it.
 #' @param tol_quantile Quantile of the learned limit.
 #' @param n_tiles Number of quantile bins of the PSI.
-#' @param init_blocks With `history_init = "blocks"` in the manager, start the learned limit of a new
+#' @param init_blocks With `history_init = "blocks"` in the concept pool, start the learned limit of a new
 #'  concept by leave-one-block-out: one autoencoder per block, trained on the rest of the training
 #'  window. `FALSE` (default): the history starts empty.
 #' @return A `slct_ae` object.

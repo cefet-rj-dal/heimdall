@@ -1,7 +1,8 @@
-#' @title REMIND
-#' @description Drift-adaptive classifier with concept management. A concept holds a model, its
+#' @title Recurrent-concept adaptive model
+#' @description Drift-adaptive classifier with concept management (the model formerly named REMIND).
+#'  A concept holds a model, its
 #'  preprocessors (one-hot and normalization), a data memory and a decision threshold.
-#'  At every labeled batch, `fit()` runs the drift detector, lets the manager keep, reuse or create
+#'  At every labeled batch, `fit()` runs the drift detector, lets the concept_pool keep, reuse or create
 #'  a concept, and trains the active concept. `predict()` answers with the active concept or, with
 #'  `check`, with the concept chosen from the batch features alone.
 #'
@@ -9,8 +10,8 @@
 #'  postpones the adaptation: the batch only enters the data windows.
 #' @param method Classifier used by every concept (e.g. `torch_cla_mlp`).
 #' @param drift_method Drift detector.
-#' @param model_manager Concept manager: `manager()` stores and reuses concepts;
-#'  `manager_inactive()` never reuses them (every drift creates a new concept).
+#' @param model_manager Concept concept_pool: `concept_pool()` stores and reuses concepts;
+#'  `concept_pool_inactive()` never reuses them (every drift creates a new concept).
 #' @param memory Memory prototype: stores the data window of each concept and balances the
 #'  training data of every full training (first training and retrain).
 #' @param training_mode How a concept's model evolves after its first (full) training:
@@ -33,23 +34,23 @@
 #' @param warmup_size Minimum number of rows to train a model, to run the drift detector and to
 #'  apply the check.
 #' @param history_rule Which labeled batches enter the learned limits. `"no_drift"` (default): every batch when the detector is passive, otherwise only the batches without
-#'  drift. `"always"` (used in the experiments): every batch that reaches the manager, whatever the detector.
+#'  drift. `"always"` (used in the experiments): every batch that reaches the concept_pool, whatever the detector.
 #' @param check_rank How the check picks the concept: `"ratio"` (default; smallest PSI/limit) or
 #'  `"psi"` (smallest PSI). Both pick a concept even above its limit (no new concept at predict time).
 #' @param rare_batches Labeled batches with < 1% positives. `"keep"`: used, only the drift
 #'  adaptation is postponed. `"drop"`: ignored (`fit()` returns the object unchanged).
 #' @param norm_class Normalization prototype.
 #' @param verbose If `TRUE`, prints drift messages.
-#' @return A `remind` object. After each `fit()` it exposes `drifted`, `trained`, `postponed`,
+#' @return A `adp_recurrent` object. After each `fit()` it exposes `drifted`, `trained`, `postponed`,
 #'  `dropped`, `act_concept` and the times `time_drifter`, `time_adaptation`, `time_training`,
 #'  `time_threshold` and `total_time`.
 #' @examples
 #' \dontrun{
 #' library(daltoolboxdp)
-#' model <- remind(
+#' model <- adp_recurrent(
 #'  method = torch_cla_mlp("class", c("FALSE", "TRUE"), input_size = 10, hidden_sizes = 32L),
 #'  drift_method = dfr_passive(),
-#'  model_manager = manager(slct_psi(n_tiles = 5), slct_less_used(), n_slots = 20),
+#'  model_manager = concept_pool(slct_psi(n_tiles = 5), evt_least_used(), n_slots = 20),
 #'  memory = memory_undersampling(),
 #'  training_mode = "incremental",
 #'  train_size = 5000,
@@ -61,7 +62,7 @@
 #' @import stats
 #' @importFrom caret dummyVars
 #' @export
-remind <- function(method, drift_method, model_manager = manager_inactive(),
+adp_recurrent <- function(method, drift_method, model_manager = concept_pool_inactive(),
                    memory = memory_basic(),
                    training_mode = c("static", "retrain", "incremental"),
                    train_size, epochs_incremental = NULL, th = NULL, check = NULL,
@@ -99,12 +100,22 @@ remind <- function(method, drift_method, model_manager = manager_inactive(),
   obj$time_drifter <- obj$time_adaptation <- obj$time_training <- obj$time_threshold <-
     obj$total_time <- NA_real_
   
-  class(obj) <- "remind"
+  class(obj) <- "adp_recurrent"
   obj
 }
 
+#' @title REMIND (deprecated name)
+#' @description Deprecated alias of [adp_recurrent()]. `remind` was the dissertation name of the
+#'  recurrent-concept adaptive model; use [adp_recurrent()] instead.
+#' @param ... Arguments passed to [adp_recurrent()].
+#' @return An `adp_recurrent` object.
+#' @export
+remind <- function(...) {
+  adp_recurrent(...)
+}
+
 #' @noRd
-#' @description Empty concept. `uid` is assigned at its first training; `slot` is the manager slot
+#' @description Empty concept. `uid` is assigned at its first training; `slot` is the concept_pool slot
 #'  it came from (0 = new); `history` keeps the learned limits and `cache` the selector's state.
 remind_concept <- function(memory) {
   list(model = NULL, uid = NA_integer_, memory = memory, qty = 0, slot = 0,
@@ -118,7 +129,7 @@ remind_concept <- function(memory) {
 # =============================================================================
 
 #' @export
-fit.remind <- function(obj, x, y, ...) {
+fit.adp_recurrent <- function(obj, x, y, ...) {
   start <- proc.time()[["elapsed"]]
   obj$time_drifter <- obj$time_adaptation <- obj$time_training <- obj$time_threshold <- NA_real_
   obj$drifted <- obj$trained <- obj$postponed <- obj$dropped <- FALSE
@@ -164,7 +175,7 @@ fit.remind <- function(obj, x, y, ...) {
 }
 
 #' @title Predict with REMIND
-#' @param object A `remind` object.
+#' @param object A `adp_recurrent` object.
 #' @param data Batch of features.
 #' @param ... Not used.
 #' @param type `"prob"` (default): class probabilities. `"class"`: logical vector with the
@@ -172,7 +183,7 @@ fit.remind <- function(obj, x, y, ...) {
 #' @return Predictions with the attributes `concept_uid` (concept that answered) and `check_ratio`
 #'  (its PSI/limit ratio when chosen by the check, `NA` otherwise).
 #' @export
-predict.remind <- function(object, data, type = c("prob", "class"), ...) {
+predict.adp_recurrent <- function(object, data, type = c("prob", "class"), ...) {
   type <- match.arg(type)
   concept <- object$act_concept
   ratio <- NA_real_
@@ -257,11 +268,11 @@ remind_drift <- function(obj, x, y) {
 }
 
 #' @noRd
-#' @description Called at every batch. On drift, stores the active concept and asks the manager for
+#' @description Called at every batch. On drift, stores the active concept and asks the concept_pool for
 #'  a stored concept similar to the batch (or starts a new one). Before and after this decision,
-#'  the manager updates the learned limits of the active concept (see `history_order` in
-#'  `manager()`). With `history_rule = "no_drift"`, a batch flagged by a real detector never enters
-#'  these histories; with `"always"`, every batch that reaches the manager does.
+#'  the concept_pool updates the learned limits of the active concept (see `history_order` in
+#'  `concept_pool()`). With `history_rule = "no_drift"`, a batch flagged by a real detector never enters
+#'  these histories; with `"always"`, every batch that reaches the concept_pool does.
 remind_manage <- function(obj, x, y) {
   record <- identical(obj$history_rule, "always") ||
     !(obj$drifted && !inherits(obj$drift_method, "dfr_passive"))

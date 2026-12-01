@@ -22,7 +22,7 @@ detectors, which skip rows without a prediction).
 }
 \description{
 Builds the signal a detector monitors from a prepared batch, so
-that model wrappers (such as \code{\link[=stealthy]{stealthy()}} and \code{\link[=remind]{remind()}}) feed every detector
+that model wrappers (such as \code{\link[=adp_retrain]{adp_retrain()}} and \code{\link[=adp_recurrent]{adp_recurrent()}}) feed every detector
 family the same way, without branching on the detector's class. Each family
 implements its own method; a new detector inherits the right behaviour by
 belonging to a family (\code{error_based}, \code{dist_based}, \code{mv_dist_based},

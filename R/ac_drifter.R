@@ -94,7 +94,7 @@ fit.drifter <- function(obj, data, prediction = NULL, ...) {
 
 #' @title Drifter monitoring input
 #' @description Builds the signal a detector monitors from a prepared batch, so
-#' that model wrappers (such as [stealthy()] and [remind()]) feed every detector
+#' that model wrappers (such as [adp_retrain()] and [adp_recurrent()]) feed every detector
 #' family the same way, without branching on the detector's class. Each family
 #' implements its own method; a new detector inherits the right behaviour by
 #' belonging to a family (`error_based`, `dist_based`, `mv_dist_based`,
