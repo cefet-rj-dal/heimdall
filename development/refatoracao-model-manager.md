@@ -251,11 +251,27 @@ novos (os antigos não existem mais). Helpers internos `remind_*` (do `adp_recur
 - **E5 (criar a base `adaptive_model` e fundir `adp_retrain`+`adp_recurrent` nela)** — você marcou como
   "agora ou depois"; o nome da base já está escolhido (`adaptive_model`).
 
-### Pendente — próximas fases (sem decisão travando, mas mexem em API/resultado)
+### Feito — E1 (pré-processamento como pipeline de transformações)
 
-- **E1** (pré-processamento como pipeline de `dal_transform`, trocar `caret`→`categ_mapping`): precisa
-  validar o one-hot do daltoolbox para categorias não vistas antes de trocar; deixei para a próxima
-  rodada por ser mudança de API do construtor + resultado.
+- Novos `dal_transform`: **`one_hot()`** (one-hot *fit-ável*, colunas consistentes, categoria não vista
+  → ignorada, ausente → 0; envolve os helpers `.one_hot_*` de `utils.R`, já usados pelo `adp_retrain`)
+  e **`trans_pipeline(steps)`** (encadeia transforms: `fit` em sequência, `transform` em sequência).
+- O `adp_recurrent` recebe `preprocess` (default `trans_pipeline(list(one_hot(), zscore()))`) no lugar
+  do `norm_class`; o conceito guarda a **pipeline ajustada** (não mais `oh_model`+`norm_model`).
+- `project_concept(concept, x)` é o único ponto de projeção (modelo, detector e seletores usam) —
+  acabou o acoplamento dos seletores ao interno do `adp_recurrent`.
+- **`caret` removido** dos Imports (o one-hot agora é do heimdall/daltoolbox).
+- Mudança de comportamento: o balanceamento passou a ocorrer **depois** da projeção (sobre os dados
+  normalizados) e o normalizador é ajustado na janela **não balanceada**. Com `memory_basic` (sem
+  balanceamento) o resultado é **idêntico** ao anterior — validado: e2e reproduz os mesmos conceitos e
+  F1; com `undersampling`/`oversampling` os números podem mudar (re-rodar as grades).
+- Validação: `load_all`, `one_hot` com categoria não vista, `trans_pipeline`, e2e `memory_basic`
+  idêntico, `undersampling` roda, `test-adp_retrain` 54/54, `test-validation` 20/20.
+- Pendente de E5: fazer o `adp_retrain` usar a mesma `trans_pipeline`/`project` (hoje ainda usa
+  `.one_hot_*` + `norm_model` próprios).
+
+### Pendente — próximas fases
+
 - **E3** (`concept` como classe + `learned_limit`), **E4** (separar selector/evictor), **E6** (linhas
   de experimento). São refactors maiores; melhor fazer com você acompanhando os primeiros passos.
 - **mt_f1 × mt_fscore** (D1): mantive `mt_f1`; convergir muda o comportamento dos seletores ERR/HYB.

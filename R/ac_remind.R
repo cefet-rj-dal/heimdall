@@ -39,7 +39,10 @@
 #'  `"psi"` (smallest PSI). Both pick a concept even above its limit (no new concept at predict time).
 #' @param rare_batches Labeled batches with < 1% positives. `"keep"`: used, only the drift
 #'  adaptation is postponed. `"drop"`: ignored (`fit()` returns the object unchanged).
-#' @param norm_class Normalization prototype.
+#' @param preprocess Preprocessing of each concept: a [trans_pipeline()] (or any fitted-able
+#'  `dal_transform`) applied to the features before the model. `NULL` (default) uses
+#'  `trans_pipeline(list(one_hot(), zscore()))` (one-hot encoding then z-score normalization). Pass
+#'  another sequence to change or drop steps.
 #' @param verbose If `TRUE`, prints drift messages.
 #' @return A `adp_recurrent` object. After each `fit()` it exposes `drifted`, `trained`, `postponed`,
 #'  `dropped`, `act_concept` and the times `time_drifter`, `time_adaptation`, `time_training`,
@@ -60,7 +63,6 @@
 #' }
 #' @import daltoolbox
 #' @import stats
-#' @importFrom caret dummyVars
 #' @export
 adp_recurrent <- function(method, drift_method, model_manager = concept_pool_inactive(),
                    memory = memory_basic(),
@@ -68,7 +70,7 @@ adp_recurrent <- function(method, drift_method, model_manager = concept_pool_ina
                    train_size, epochs_incremental = NULL, th = NULL, check = NULL,
                    warmup_size = 100, rare_batches = c("keep", "drop"),
                    history_rule = c("no_drift", "always"), check_rank = c("ratio", "psi"),
-                   norm_class = daltoolbox::zscore(), verbose = FALSE) {
+                   preprocess = NULL, verbose = FALSE) {
   stopifnot(is.numeric(train_size), length(train_size) == 1, train_size > 0)
   if (!is.null(check) && !inherits(check, "slct_psi"))
     stop("check must be NULL or a slct_psi() object")
@@ -88,7 +90,7 @@ adp_recurrent <- function(method, drift_method, model_manager = concept_pool_ina
   obj$rare_batches <- match.arg(rare_batches)
   obj$history_rule <- match.arg(history_rule)
   obj$rank_check <- match.arg(check_rank)   # not "check_*": obj$check (NULL) would partially match it
-  obj$norm_model <- norm_class
+  obj$preprocess <- if (is.null(preprocess)) trans_pipeline(list(one_hot(), zscore())) else preprocess
   obj$verbose <- verbose
   
   obj$buffer <- list(x = NULL, y = NULL)   # most recent rows, used to train new concepts
@@ -109,7 +111,7 @@ adp_recurrent <- function(method, drift_method, model_manager = concept_pool_ina
 #'  it came from (0 = new); `history` keeps the learned limits and `cache` the selector's state.
 remind_concept <- function(memory) {
   list(model = NULL, uid = NA_integer_, memory = memory, qty = 0, slot = 0,
-       oh_model = NULL, norm_model = NULL, history = list(), cache = list(),
+       pipeline = NULL, history = list(), cache = list(),
        version = list(data = 0, model = 0), th = 0.5, th_version = NULL)
 }
 
@@ -221,7 +223,7 @@ predict.adp_recurrent <- function(object, data, type = c("prob", "class"), ...) 
     return(out)
   }
   
-  prob <- predict(concept$model, remind_preprocess(concept, data))
+  prob <- predict(concept$model, project_concept(concept, data))
   out <- if (type == "prob") prob else prob[, 2] > concept$th
   attr(out, "concept_uid") <- as.integer(concept$uid)
   attr(out, "check_ratio") <- ratio
@@ -242,11 +244,8 @@ remind_drift <- function(obj, x, y) {
   if (is.null(concept$model) || NROW(concept$memory$X) < obj$warmup_size) return(obj)
   
   start <- proc.time()[["elapsed"]]
-  x_oh <- remind_preprocess(concept, x, normalize = FALSE)
-  norm_x_oh <- transform(concept$norm_model, x_oh)
-  
   dm <- obj$drift_method
-  ctx <- list(features = norm_x_oh, model = concept$model, y = y, th = concept$th)
+  ctx <- list(features = project_concept(concept, x), model = concept$model, y = y, th = concept$th)
   obj$drift_method <- fit(dm, drifter_input(dm, ctx)$value)
   obj$time_drifter <- proc.time()[["elapsed"]] - start
   
@@ -325,7 +324,7 @@ remind_train <- function(obj, x, y, usable) {
     if (!usable) return(obj)
     model <- concept$model
     if (!is.null(obj$epochs_incremental)) model$epochs <- obj$epochs_incremental
-    concept$model <- fit(model, cbind(remind_preprocess(concept, x), y))
+    concept$model <- fit(model, cbind(project_concept(concept, x), y))
     concept$version$model <- concept$version$model + 1
     
   } else {
@@ -333,13 +332,11 @@ remind_train <- function(obj, x, y, usable) {
     if (is_new && identical(obj$model_manager$history_init, "blocks") && obj$train_size < 2 * NROW(x))
       stop("history_init = 'blocks' requires train_size >= 2 x batch size")
     mem <- if (is_new) fit(obj$memory, obj$buffer$x, obj$buffer$y) else concept$memory
-    concept$oh_model <- caret::dummyVars(" ~ .", data = mem$X)
-    x_oh <- data.frame(predict(concept$oh_model, newdata = mem$X))
-    concept$oh_model$feat_names <- names(x_oh)
-    train <- memory_balance(obj$memory, x_oh, mem$y)   # balanced after one-hot: numeric only
+    concept$pipeline <- fit(obj$preprocess, mem$X)
+    xp <- transform(concept$pipeline, mem$X)
+    train <- memory_balance(obj$memory, xp, mem$y)   # balance on the projected (numeric) features
     if (nrow(train$X) < obj$warmup_size) return(obj)
-    concept$norm_model <- fit(obj$norm_model, train$X)
-    concept$model <- fit(obj$method, cbind(transform(concept$norm_model, train$X), train$y))
+    concept$model <- fit(obj$method, cbind(train$X, train$y))
     
     if (is_new) {
       concept$memory <- mem
@@ -367,20 +364,18 @@ remind_train <- function(obj, x, y, usable) {
 
 #' @noRd
 #' @description Trains a stand-alone concept on (x, y) with the same steps as a new concept in
-#'  `remind_train()`: memory, one-hot, balancing, normalization, model and decision threshold.
+#'  `remind_train()`: memory, preprocessing pipeline, balancing, model and decision threshold.
 #'  Used only by the leave-one-block-out start of the error tolerance
 #'  (`slct_error_metrics(init_blocks = TRUE)`). NULL when the balanced data has fewer rows than
 #'  `warmup_size`.
 remind_fit_concept <- function(obj, x, y) {
   concept <- remind_concept(obj$memory)
   concept$memory <- fit(obj$memory, x, y)
-  concept$oh_model <- caret::dummyVars(" ~ .", data = concept$memory$X)
-  x_oh <- data.frame(predict(concept$oh_model, newdata = concept$memory$X))
-  concept$oh_model$feat_names <- names(x_oh)
-  train <- memory_balance(obj$memory, x_oh, concept$memory$y)
+  concept$pipeline <- fit(obj$preprocess, concept$memory$X)
+  xp <- transform(concept$pipeline, concept$memory$X)
+  train <- memory_balance(obj$memory, xp, concept$memory$y)
   if (nrow(train$X) < obj$warmup_size) return(NULL)
-  concept$norm_model <- fit(obj$norm_model, train$X)
-  concept$model <- fit(obj$method, cbind(transform(concept$norm_model, train$X), train$y))
+  concept$model <- fit(obj$method, cbind(train$X, train$y))
   remind_threshold(obj, concept)
 }
 
@@ -402,7 +397,7 @@ remind_threshold <- function(obj, concept) {
   truth <- as.logical(d$y[, 1])
   if (!any(truth, na.rm = TRUE)) return(concept)
   
-  score <- predict(concept$model, remind_preprocess(concept, d$X))[, 2]
+  score <- predict(concept$model, project_concept(concept, d$X))[, 2]
   grid <- seq(0.05, 0.95, by = 0.05)
   f1 <- sapply(grid, function(t) 2 * sum(score > t & truth) / (sum(score > t) + sum(truth)))
   concept$th <- grid[which.max(f1)]
@@ -416,13 +411,9 @@ remind_threshold <- function(obj, concept) {
 # =============================================================================
 
 #' @noRd
-#' @description Applies the concept's one-hot encoder (categories absent from `x` become zero
-#'  columns) and, optionally, its normalization.
-remind_preprocess <- function(concept, x, normalize = TRUE) {
-  feats <- concept$oh_model$feat_names
-  x_oh <- data.frame(predict(concept$oh_model, newdata = x))
-  missing <- setdiff(feats, names(x_oh))
-  if (length(missing) > 0) x_oh[missing] <- 0
-  x_oh <- x_oh[, feats, drop = FALSE]
-  if (normalize) transform(concept$norm_model, x_oh) else x_oh
+#' @description Projects a batch into a concept's model input space with the concept's fitted
+#'  preprocessing pipeline (one-hot encoding then normalization, by default). Shared by the model,
+#'  the drift detector and the selectors, so none of them reaches into the concept's internals.
+project_concept <- function(concept, x) {
+  transform(concept$pipeline, x)
 }

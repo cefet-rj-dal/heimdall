@@ -33,7 +33,7 @@ select_model.slct_psi_then_best <- function(obj, concept_list, valid_indices, X,
   for (k in seq_along(cand)) {
     cn <- concept_list[[cand[k]]]
     if (is.null(cn$model)) next
-    pred <- predict(cn$model, remind_preprocess(cn, X))[, 2] > cn$th
+    pred <- predict(cn$model, project_concept(cn, X))[, 2] > cn$th
     TP <- sum(pred & truth); FP <- sum(pred & !truth); FN <- sum(!pred & truth)
     f1[k] <- if (2 * TP + FP + FN > 0) 2 * TP / (2 * TP + FP + FN) else -1
     err[k] <- FP + FN

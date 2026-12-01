@@ -18,7 +18,7 @@ adp_recurrent(
   rare_batches = c("keep", "drop"),
   history_rule = c("no_drift", "always"),
   check_rank = c("ratio", "psi"),
-  norm_class = daltoolbox::zscore(),
+  preprocess = NULL,
   verbose = FALSE
 )
 }
@@ -67,7 +67,10 @@ drift. \code{"always"} (used in the experiments): every batch that reaches the c
 \item{check_rank}{How the check picks the concept: \code{"ratio"} (default; smallest PSI/limit) or
 \code{"psi"} (smallest PSI). Both pick a concept even above its limit (no new concept at predict time).}
 
-\item{norm_class}{Normalization prototype.}
+\item{preprocess}{Preprocessing of each concept: a \code{\link[=trans_pipeline]{trans_pipeline()}} (or any fitted-able
+\code{dal_transform}) applied to the features before the model. \code{NULL} (default) uses
+\code{trans_pipeline(list(one_hot(), zscore()))} (one-hot encoding then z-score normalization). Pass
+another sequence to change or drop steps.}
 
 \item{verbose}{If \code{TRUE}, prints drift messages.}
 }

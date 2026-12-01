@@ -46,12 +46,12 @@ select_model.slct_ae <- function(obj, concept_list, valid_indices, X, y) {
     st <- concept$cache$slct_ae
     # The reference markers are recomputed when the concept's data changed since the last time.
     if (is.null(st) || !isTRUE(st$data_v == concept$version$data)) {
-      if (NROW(concept$memory$X) == 0 || is.null(concept$oh_model)) next
-      reusable <- !is.null(st$ae_model) && identical(st$norm_model, concept$norm_model)
+      if (NROW(concept$memory$X) == 0 || is.null(concept$pipeline)) next
+      reusable <- !is.null(st$ae_model) && identical(st$pipeline, concept$pipeline)
       st <- slct_ae_state(obj, concept, if (reusable) st)
       concept_list[[i]]$cache$slct_ae <- st
     }
-    psi <- slct_psi_numerical(slct_ae_marker(st$ae_model, slct_ae_input(concept, X, feat_names = st$feat_names)),
+    psi <- slct_psi_numerical(slct_ae_marker(st$ae_model, slct_ae_input(st$pipeline, X)),
                               st$ref_row, obj$n_tiles)
     limit <- slct_history_limit(concept_list, i, "slct_ae", obj$max_psi, obj$tol_quantile)
     if (!is.na(psi) && psi <= limit && psi < min_psi) {
@@ -74,17 +74,17 @@ update_concept.slct_ae <- function(obj, concept, X, y, phase = "observe", record
       concept$cache$slct_ae <- st
     }
     if (!record) return(concept)
-    # Computed in the autoencoder's own input space (after a retrain the concept's normalizer is newer).
-    x_ref <- slct_ae_input(concept, concept$memory$X, st$norm_model, st$feat_names)
-    x_new <- slct_ae_input(concept, X, st$norm_model, st$feat_names)
+    # Computed in the autoencoder's own input space (after a retrain the concept's pipeline is newer).
+    x_ref <- slct_ae_input(st$pipeline, concept$memory$X)
+    x_new <- slct_ae_input(st$pipeline, X)
     psi <- slct_psi_numerical(slct_ae_marker(st$ae_model, x_new), slct_ae_marker(st$ae_model, x_ref), obj$n_tiles)
     return(slct_history_add(concept, "slct_ae", psi))
   }
-  
+
   # phase "adapt": only the incremental mode keeps the autoencoder input space.
   if (training_mode != "incremental" || is.null(st$ae_model) ||
-      !identical(st$norm_model, concept$norm_model)) return(concept)
-  x_new <- slct_ae_input(concept, X, feat_names = st$feat_names)
+      !identical(st$pipeline, concept$pipeline)) return(concept)
+  x_new <- slct_ae_input(st$pipeline, X)
   ae_model <- st$ae_model
   epochs <- if (is.null(obj$num_epochs_incremental)) obj$num_epochs else obj$num_epochs_incremental
   ae_model$epochs <- ae_model$num_epochs <- epochs
@@ -97,22 +97,18 @@ update_concept.slct_ae <- function(obj, concept, X, y, phase = "observe", record
 # Autoencoder state of a concept: the autoencoder (`reuse$ae_model` when its input space is
 # unchanged, otherwise a new one trained on the concept's memory) and its reference markers.
 slct_ae_state <- function(obj, concept, reuse = NULL) {
-  x_ref <- slct_ae_input(concept, concept$memory$X)
+  x_ref <- slct_ae_input(concept$pipeline, concept$memory$X)
   ae_model <- if (!is.null(reuse) && identical(reuse$feat_names, names(x_ref))) reuse$ae_model else
     fit(obj$ae_class(input_size = ncol(x_ref), encoding_size = obj$encoding_size,
                      batch_size = obj$batch_size, num_epochs = obj$num_epochs,
                      learning_rate = obj$learning_rate), x_ref)
   list(ae_model = ae_model, feat_names = names(x_ref), ref_row = slct_ae_marker(ae_model, x_ref),
-       data_v = concept$version$data, norm_model = concept$norm_model)
+       data_v = concept$version$data, pipeline = concept$pipeline)
 }
 
-# Autoencoder input: the concept's one-hot (aligned to `feat_names`) and normalization.
-slct_ae_input <- function(concept, X, norm_model = concept$norm_model,
-                          feat_names = concept$oh_model$feat_names) {
-  x <- data.frame(predict(concept$oh_model, newdata = X))
-  missing <- setdiff(feat_names, names(x))
-  if (length(missing) > 0) x[missing] <- 0
-  x <- as.data.frame(transform(norm_model, x[, feat_names, drop = FALSE]))
+# Autoencoder input: the concept's fitted preprocessing pipeline applied to `X`, coerced to numeric.
+slct_ae_input <- function(pipeline, X) {
+  x <- as.data.frame(transform(pipeline, X))
   x[] <- lapply(x, as.numeric)
   x[is.na(x)] <- 0
   x
@@ -150,8 +146,7 @@ init_history.slct_ae <- function(obj, concept, block_size, trainer = NULL, ...) 
     } else trainer(x[-idx, , drop = FALSE], y[-idx, , drop = FALSE])
     if (is.null(rest)) return(NA_real_)
     st <- slct_ae_state(obj, rest)
-    slct_psi_numerical(slct_ae_marker(st$ae_model, slct_ae_input(rest, x[idx, , drop = FALSE],
-                                                                 feat_names = st$feat_names)),
+    slct_psi_numerical(slct_ae_marker(st$ae_model, slct_ae_input(st$pipeline, x[idx, , drop = FALSE])),
                        st$ref_row, obj$n_tiles)
   }, numeric(1))
   h <- h[!is.na(h)]

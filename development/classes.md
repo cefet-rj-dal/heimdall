@@ -29,8 +29,7 @@ classDiagram
       <<list, não é classe S3>>
       +model
       +memory : memory_manager
-      +oh_model (one-hot)
-      +norm_model
+      +pipeline : trans_pipeline (one-hot + norm)
       +history / cache
       +th : threshold
       +uid / slot / qty / version
@@ -279,8 +278,11 @@ que fez o `dfr_passive` voltar a sinalizar desvio sob o REMIND no heimdall 1.4.0
 - **`selector` com dois papéis** (`model_selector` × `model_deleter`) sobrecarrega `select_model()`
   com duas assinaturas e dois tipos de retorno. Separar em dois genéricos (ou duas classes base)
   deixaria o contrato explícito.
-- **Pré-processamento espalhado.** `remind_preprocess()` (one-hot + normalização) vive no `adp_recurrent`,
-  mas `slct_psi_then_best` e `slct_ae` também chamam `remind_preprocess()` — acoplamento do seletor ao
+- ~~**Pré-processamento espalhado.**~~ **Resolvido (E1):** agora é uma `trans_pipeline` configurável
+  (`one_hot()` + `zscore()` por default) guardada ajustada no conceito; `project_concept()` é o único
+  ponto de projeção, usado por modelo, detector e seletores. `caret` saiu dos Imports. *(texto antigo
+  abaixo, para referência.)* `remind_preprocess()` (one-hot + normalização) vivia no `adp_recurrent`,
+  mas `slct_psi_then_best` e `slct_ae` também chamavam `remind_preprocess()` — acoplamento do seletor ao
   interno do adp_recurrent. O `adp_retrain` tem `.stealthy_project_batch()` com o mesmo papel: candidato a um
   componente de projeção compartilhado.
 - ~~**Dependência não declarada:** `memory_oversampling` usa `smotefamily::SMOTE`.~~ **Resolvido:** passou

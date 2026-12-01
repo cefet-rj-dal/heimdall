@@ -28,8 +28,7 @@ Imports:
   stats,
   utils,
   daltoolbox,
-  pROC,
-  caret
+  pROC
 Suggests:
   daltoolboxdp,
   randomForest,
