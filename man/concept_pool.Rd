@@ -15,7 +15,7 @@ concept_pool(
 \arguments{
 \item{model_selector}{Selector that chooses the stored concept to reuse.}
 
-\item{model_deleter}{Selector that chooses the slot to replace when every slot is used.}
+\item{model_deleter}{Evictor that chooses the slot to replace when every slot is used.}
 
 \item{n_slots}{Number of slots.}
 

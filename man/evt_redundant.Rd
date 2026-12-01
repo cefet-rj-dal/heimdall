@@ -2,7 +2,7 @@
 % Please edit documentation in R/slct_redundant.R
 \name{evt_redundant}
 \alias{evt_redundant}
-\title{Redundant deleter}
+\title{Redundant evictor}
 \usage{
 evt_redundant(numerical_cols = NULL, n_tiles = 10, min_qty = 5)
 }
@@ -17,8 +17,8 @@ evt_redundant(numerical_cols = NULL, n_tiles = 10, min_qty = 5)
 A \code{evt_redundant} object.
 }
 \description{
-Used as \code{model_deleter}: finds the pair of stored concepts whose memories are the
-most similar (smallest PSI) and returns the slot of the less used of the two, so the repository
-keeps one representative of each regime. Concepts active for fewer than \code{min_qty} batches are
-protected. With fewer than two eligible concepts, behaves as \code{\link[=evt_least_used]{evt_least_used()}}.
+Used as the concept pool's \code{model_deleter}: finds the pair of stored concepts whose
+memories are the most similar (smallest PSI) and returns the slot of the less used of the two, so
+the repository keeps one representative of each regime. Concepts active for fewer than \code{min_qty}
+batches are protected. With fewer than two eligible concepts, behaves as \code{\link[=evt_least_used]{evt_least_used()}}.
 }

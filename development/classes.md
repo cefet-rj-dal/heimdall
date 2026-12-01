@@ -115,6 +115,10 @@ classDiagram
       +psi : slct_psi
       +among
     }
+    class evictor {
+      <<abstrata>>
+      +evict(concept_list)
+    }
     class evt_least_used
     class evt_redundant {
       +numerical_cols / n_tiles / min_qty
@@ -126,20 +130,21 @@ classDiagram
     selector <|-- slct_error_metrics
     selector <|-- slct_psi_then_error
     selector <|-- slct_psi_then_best
-    selector <|-- evt_least_used
-    selector <|-- evt_redundant
+    evictor <|-- evt_least_used
+    evictor <|-- evt_redundant
     slct_psi_then_error *-- slct_psi
     slct_psi_then_error *-- slct_error_metrics
     slct_psi_then_best *-- slct_psi
 
-    concept_pool o-- selector : usa em 2 papéis
+    concept_pool o-- selector : model_selector
+    concept_pool o-- evictor : model_deleter
 ```
 
-**Dois papéis do `selector`** (mesma classe base, contratos diferentes de `select_model()`):
-- **`model_selector`** — escolhe, entre os conceitos guardados, um que sirva ao lote atual
-  (`select_model` devolve `list(cl, sc)`, com `sc = 0` quando nenhum serve → cria conceito novo).
-- **`model_deleter`** — escolhe o slot a substituir quando todos estão ocupados
-  (`select_model` devolve o índice do slot). Usado por `evt_least_used` e `evt_redundant`.
+**Dois papéis, dois contratos** (E4): não é mais um `selector` sobrecarregado.
+- **`model_selector`** (classe `selector`) — escolhe, entre os conceitos guardados, um que sirva ao
+  lote atual: `select_model()` devolve `list(cl, sc)`, com `sc = 0` quando nenhum serve → cria novo.
+- **`model_deleter`** (classe `evictor`) — escolhe o slot a substituir quando todos estão ocupados:
+  `evict()` devolve o índice do slot. Implementado por `evt_least_used` e `evt_redundant`.
 
 **Limites aprendidos (compartilhados):** cada seletor compõe um **`learned_limit`** (`ac_selector.R`)
 que encapsula o limite: fixo (ex. `slct_psi(max_psi=0.25)`) ou aprendido como o quantil
@@ -241,15 +246,17 @@ que fez o `dfr_passive` voltar a sinalizar desvio sob o REMIND no heimdall 1.4.0
 | `adp_recurrent` | `ac_remind.R` | Classificador adaptável a desvio com gestão de conceitos. Orquestra detector, gestor, memória e treino, lote a lote. |
 | `concept_pool` | `ac_manager.R` | Guarda conceitos em slots; no desvio, pede ao seletor um conceito que sirva. Decide quando/como a história dos limites é alimentada. |
 | `concept_pool_inactive` | `ac_manager.R` | Nunca guarda nem reusa: todo desvio cria conceito novo (configurações de referência). |
-| `selector` | `ac_selector.R` | Base dos seletores; `select_model()` nos papéis de *selector* e *deleter*; infraestrutura dos limites aprendidos. |
+| `selector` | `ac_selector.R` | Base dos seletores; `select_model()` escolhe o conceito a reusar. |
+| `learned_limit` | `ac_selector.R` | Limite de aceitação (fixo ou quantil) que cada seletor compõe. |
 | `slct_inactive` | `ac_selector.R` | Sempre reativa o conceito do slot 1. |
 | `slct_psi` | `slct_psi.R` | Aceita conceito cujo PSI médio (atributos) está no limite; também usado pelo *check*. |
 | `slct_ae` | `slct_ae.R` | PSI sobre o erro de reconstrução de um autoencoder por conceito. |
 | `slct_error_metrics` | `slct_error_metrics.R` | Aceita conceito cujo erro no lote está dentro da tolerância do erro na própria memória. |
 | `slct_psi_then_error` | `slct_psi_then_error.R` | Híbrido (HYB): estágio PSI e depois estágio de erro. Compõe `slct_psi` + `slct_error_metrics`. |
 | `slct_psi_then_best` | `slct_psi_then_best.R` | PSI decide se o repositório cobre o lote; escolhe por maior F1 (PSI-best). |
-| `evt_least_used` | `evt_least_used.R` | *Deleter*: descarta o conceito menos usado. |
-| `evt_redundant` | `evt_redundant.R` | *Deleter*: descarta o menos usado do par de conceitos mais parecidos (PSI). |
+| `evictor` | `ac_selector.R` | Base dos descartadores; `evict()` escolhe o slot a substituir. |
+| `evt_least_used` | `slct_less_used.R` | *Evictor*: descarta o conceito menos usado. |
+| `evt_redundant` | `slct_redundant.R` | *Evictor*: descarta o menos usado do par de conceitos mais parecidos (PSI). |
 | `memory_manager` | `ac_memory_manager.R` | Janela de dados do conceito + contrato de balanceamento. |
 | `memory_basic` / `memory_undersampling` / `memory_oversampling` | idem / `memory_*.R` | Sem balanceamento / undersampling / SMOTE. |
 | `mt_f1`, `cm_metrics`, `f1_aggregate` | `metrics.R` | Métricas de F1 (`f1_agregado` = alias depreciado). |
@@ -262,7 +269,9 @@ que fez o `dfr_passive` voltar a sinalizar desvio sob o REMIND no heimdall 1.4.0
 | Genérico | Definido por | Métodos |
 |---|---|---|
 | `fit`, `predict`, `transform`, `evaluate` | daltoolbox | `fit.adp_recurrent`, `predict.adp_recurrent`, `fit.memory_manager`, `evaluate.mt_f1` |
-| `select_model` | REMIND | 8 seletores (`slct_*`) |
+| `select_model` | REMIND | `slct_inactive/psi/ae/error_metrics/psi_then_error/psi_then_best` |
+| `evict` | REMIND | `evt_least_used`, `evt_redundant` |
+| `project` | REMIND | `concept` |
 | `add_concept`, `check_concept` | REMIND | `concept_pool`, `concept_pool_inactive` |
 | `update_concept` | REMIND | `default`, `concept_pool`, `slct_psi/ae/error_metrics/psi_then_error/psi_then_best` |
 | `init_history` | REMIND | `default`, `concept_pool`, `slct_psi/ae/error_metrics/psi_then_error/psi_then_best` |
@@ -275,9 +284,9 @@ que fez o `dfr_passive` voltar a sinalizar desvio sob o REMIND no heimdall 1.4.0
 
 - ~~**`concept` é uma `list` sem tipo.**~~ **Resolvido (E3):** virou classe S3 `new_concept()`, com
   `project()` como método. (`history`/`cache` seguem como campos; ver item dos limites abaixo.)
-- **`selector` com dois papéis** (`model_selector` × `model_deleter`) sobrecarrega `select_model()`
-  com duas assinaturas e dois tipos de retorno. Separar em dois genéricos (ou duas classes base)
-  deixaria o contrato explícito.
+- ~~**`selector` com dois papéis**~~ **Resolvido (E4):** dois contratos — `select_model()` na base
+  `selector` e `evict()` na nova base `evictor` (os `evt_*` migraram para ela). O `concept_pool` usa
+  um `model_selector` (`selector`) e um `model_deleter` (`evictor`).
 - ~~**Pré-processamento espalhado.**~~ **Resolvido (E1):** agora é uma `trans_pipeline` configurável
   (`one_hot()` + `zscore()` por default) guardada ajustada no conceito; `project_concept()` é o único
   ponto de projeção, usado por modelo, detector e seletores. `caret` saiu dos Imports. *(texto antigo

@@ -1,15 +1,15 @@
-#' @title Redundant deleter
-#' @description Used as `model_deleter`: finds the pair of stored concepts whose memories are the
-#'  most similar (smallest PSI) and returns the slot of the less used of the two, so the repository
-#'  keeps one representative of each regime. Concepts active for fewer than `min_qty` batches are
-#'  protected. With fewer than two eligible concepts, behaves as [evt_least_used()].
+#' @title Redundant evictor
+#' @description Used as the concept pool's `model_deleter`: finds the pair of stored concepts whose
+#'  memories are the most similar (smallest PSI) and returns the slot of the less used of the two, so
+#'  the repository keeps one representative of each regime. Concepts active for fewer than `min_qty`
+#'  batches are protected. With fewer than two eligible concepts, behaves as [evt_least_used()].
 #' @param numerical_cols Names of the numerical features (see [slct_psi()]).
 #' @param n_tiles Number of quantile bins of the numerical PSI.
 #' @param min_qty Minimum number of active batches for a concept to be eligible for removal.
 #' @return A `evt_redundant` object.
 #' @export
 evt_redundant <- function(numerical_cols = NULL, n_tiles = 10, min_qty = 5) {
-  obj <- selector()
+  obj <- evictor()
   obj$numerical_cols <- numerical_cols
   obj$n_tiles <- n_tiles
   obj$min_qty <- min_qty
@@ -18,11 +18,11 @@ evt_redundant <- function(numerical_cols = NULL, n_tiles = 10, min_qty = 5) {
 }
 
 #' @export
-select_model.evt_redundant <- function(obj, concept_list, valid_indices = NULL, X = NULL, y = NULL) {
+evict.evt_redundant <- function(obj, concept_list) {
   qtys <- vapply(concept_list, function(cn) cn$qty, numeric(1))
   elig <- which(qtys >= obj$min_qty & vapply(concept_list, function(cn) NROW(cn$memory$X) > 0, logical(1)))
-  
-  if (length(elig) < 2) return(select_model(evt_least_used(), concept_list))
+
+  if (length(elig) < 2) return(evict(evt_least_used(), concept_list))
   
   best_psi <- Inf
   pair <- NULL
@@ -37,6 +37,6 @@ select_model.evt_redundant <- function(obj, concept_list, valid_indices = NULL, 
     }
   }
   
-  if (is.null(pair)) return(select_model(evt_least_used(), concept_list))
+  if (is.null(pair)) return(evict(evt_least_used(), concept_list))
   pair[which.min(qtys[pair])]
 }

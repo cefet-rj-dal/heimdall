@@ -11,21 +11,17 @@ select_model(obj, concept_list, valid_indices, X, y)
 
 \item{concept_list}{The stored concepts.}
 
-\item{valid_indices}{Indices of \code{concept_list} eligible in this call. Missing in the deleter role.}
+\item{valid_indices}{Indices of \code{concept_list} eligible in this call.}
 
-\item{X}{Features of the current batch. Missing in the deleter role.}
+\item{X}{Features of the current batch.}
 
 \item{y}{Labels of the current batch, \code{NULL} when no label is available yet (the \code{check}, before
-the prediction). Selectors that use the feature distribution alone ignore it. Missing in the
-deleter role.}
+the prediction). Selectors that use the feature distribution alone ignore it.}
 }
 \value{
-In the \code{model_selector} role, \code{list(cl = concept_list, sc = slot)}, with \code{sc = 0} when no
-stored concept fits. In the \code{model_deleter} role, the slot to be replaced.
+\code{list(cl = concept_list, sc = slot)}, with \code{sc = 0} when no stored concept fits.
 }
 \description{
-Generic called by the concept_pool, implemented by each selector with its own evidence.
-In the \code{model_selector} role it chooses, among the stored concepts, the one that fits the
-current batch. In the \code{model_deleter} role it chooses the slot to be replaced, and is called
-with \code{concept_list} only.
+Generic called by the concept pool, implemented by each selector with its own evidence:
+among the stored concepts, choose the one that fits the current batch.
 }

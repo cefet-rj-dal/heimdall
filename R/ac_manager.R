@@ -5,7 +5,7 @@
 #'  limits of a new concept start (`history_init`). Both only apply to learned limits: with a fixed
 #'  limit (e.g. `slct_psi(max_psi = 0.25)`) the selector keeps no history.
 #' @param model_selector Selector that chooses the stored concept to reuse.
-#' @param model_deleter Selector that chooses the slot to replace when every slot is used.
+#' @param model_deleter Evictor that chooses the slot to replace when every slot is used.
 #' @param n_slots Number of slots.
 #' @param history_order `"before"` (default): the active concept records the batch before the drift
 #'  decision. `"after"`: the decision uses the previous batches only; the batch is then recorded in
@@ -94,7 +94,7 @@ add_concept.concept_pool <- function(obj, concept) {
   slot <- concept$slot
   if (slot == 0) {
     empty <- which(vapply(obj$concept_storage, function(cn) cn$qty == 0, logical(1)))
-    slot <- if (length(empty) > 0) empty[1] else select_model(obj$model_deleter, obj$concept_storage)
+    slot <- if (length(empty) > 0) empty[1] else evict(obj$model_deleter, obj$concept_storage)
   }
   concept$slot <- 0
   obj$concept_storage[[slot]] <- concept

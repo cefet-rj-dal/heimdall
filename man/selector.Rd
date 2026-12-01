@@ -10,14 +10,11 @@ selector()
 A \code{selector} object.
 }
 \description{
-Base class of the selectors. The concept_pool uses a selector in one of two roles:
-\describe{
-\item{\code{model_selector}}{\code{select_model()} returns \code{list(cl = concept_list, sc = slot)}, with
-\code{sc = 0} when no stored concept fits the current batch (a new concept is created).}
-\item{\code{model_deleter}}{\code{select_model()} returns the slot to be replaced.}
-}
-A model selector accepts a stored concept when a statistic between the batch and the concept is
-within a limit. The limit is either fixed (a number given by the user) or learned: the quantile
-\code{tol_quantile} of the statistics recorded in the concept's history on the batches that belonged
-to it (see \code{update_concept()} and \code{concept_pool()}).
+Base class of the selectors, the concept pool's \code{model_selector}: on drift, a selector
+chooses, among the stored concepts, the one that fits the current batch (or none, so a new concept
+is created). A selector accepts a stored concept when a statistic between the batch and the concept
+is within a limit (see \code{\link[=learned_limit]{learned_limit()}}): either fixed, or the \code{tol_quantile} quantile of the
+statistics recorded on the batches that belonged to the concept (see \code{update_concept()} and
+\code{concept_pool()}). Choosing the slot to \emph{replace} when the pool is full is a different role, the
+\code{\link[=evictor]{evictor()}}.
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/slct_less_used.R
 \name{evt_least_used}
 \alias{evt_least_used}
-\title{Less used deleter}
+\title{Least used evictor}
 \usage{
 evt_least_used()
 }
@@ -10,6 +10,6 @@ evt_least_used()
 A \code{evt_least_used} object.
 }
 \description{
-Used as \code{model_deleter}: returns the slot of the stored concept that was active for
-the fewest batches (\code{qty}).
+Used as the concept pool's \code{model_deleter}: returns the slot of the stored concept
+that was active for the fewest batches (\code{qty}).
 }

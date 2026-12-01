@@ -282,8 +282,16 @@ novos (os antigos não existem mais). Helpers internos `remind_*` (do `adp_recur
   aprendido** (`max_psi=NULL`, `history_init="blocks"`, check aprendido) roda criando conceitos,
   `test-adp_retrain` 54/54, `test-validation` 20/20.
 
+### Feito — E4 (separar selector × evictor)
+
+- Dois contratos: `select_model()` na base `selector` (escolher conceito) e um novo generic `evict()`
+  na nova base `evictor` (escolher o slot a substituir). `evt_least_used`/`evt_redundant` migraram de
+  `selector` para `evictor` e implementam `evict()`. O `concept_pool` usa `evict(model_deleter, ...)`.
+- Validação: `load_all`, e2e `n_slots=4` idêntico, e2e `n_slots=1` (pool cheio → `evict` exercitado)
+  com `evt_least_used` e `evt_redundant`, `test-adp_retrain` 54/54, `test-validation` 20/20.
+
 ### Pendente — próximas fases
 
-- **E4** (separar selector/evictor com base `evictor`), **E6** (linhas de experimento). **E5** (base
-  `adaptive_model` + `adp_retrain` adotando a `trans_pipeline`).
+- **E5** (base `adaptive_model` + `adp_retrain` adotando a `trans_pipeline`/`project`), **E6** (linhas
+  de experimento).
 - **mt_f1 × mt_fscore** (D1): mantive `mt_f1`; convergir muda o comportamento dos seletores ERR/HYB.

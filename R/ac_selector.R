@@ -1,14 +1,11 @@
 #' @title Selector
-#' @description Base class of the selectors. The concept_pool uses a selector in one of two roles:
-#'  \describe{
-#'    \item{`model_selector`}{`select_model()` returns `list(cl = concept_list, sc = slot)`, with
-#'      `sc = 0` when no stored concept fits the current batch (a new concept is created).}
-#'    \item{`model_deleter`}{`select_model()` returns the slot to be replaced.}
-#'  }
-#'  A model selector accepts a stored concept when a statistic between the batch and the concept is
-#'  within a limit. The limit is either fixed (a number given by the user) or learned: the quantile
-#'  `tol_quantile` of the statistics recorded in the concept's history on the batches that belonged
-#'  to it (see `update_concept()` and `concept_pool()`).
+#' @description Base class of the selectors, the concept pool's `model_selector`: on drift, a selector
+#'  chooses, among the stored concepts, the one that fits the current batch (or none, so a new concept
+#'  is created). A selector accepts a stored concept when a statistic between the batch and the concept
+#'  is within a limit (see [learned_limit()]): either fixed, or the `tol_quantile` quantile of the
+#'  statistics recorded on the batches that belonged to the concept (see `update_concept()` and
+#'  `concept_pool()`). Choosing the slot to *replace* when the pool is full is a different role, the
+#'  [evictor()].
 #' @return A `selector` object.
 #' @import daltoolbox
 #' @export
@@ -19,22 +16,41 @@ selector <- function() {
 }
 
 #' @title Select a concept
-#' @description Generic called by the concept_pool, implemented by each selector with its own evidence.
-#'  In the `model_selector` role it chooses, among the stored concepts, the one that fits the
-#'  current batch. In the `model_deleter` role it chooses the slot to be replaced, and is called
-#'  with `concept_list` only.
+#' @description Generic called by the concept pool, implemented by each selector with its own evidence:
+#'  among the stored concepts, choose the one that fits the current batch.
 #' @param obj A `selector` object.
 #' @param concept_list The stored concepts.
-#' @param valid_indices Indices of `concept_list` eligible in this call. Missing in the deleter role.
-#' @param X Features of the current batch. Missing in the deleter role.
+#' @param valid_indices Indices of `concept_list` eligible in this call.
+#' @param X Features of the current batch.
 #' @param y Labels of the current batch, `NULL` when no label is available yet (the `check`, before
-#'  the prediction). Selectors that use the feature distribution alone ignore it. Missing in the
-#'  deleter role.
-#' @return In the `model_selector` role, `list(cl = concept_list, sc = slot)`, with `sc = 0` when no
-#'  stored concept fits. In the `model_deleter` role, the slot to be replaced.
+#'  the prediction). Selectors that use the feature distribution alone ignore it.
+#' @return `list(cl = concept_list, sc = slot)`, with `sc = 0` when no stored concept fits.
 #' @export
 select_model <- function(obj, concept_list, valid_indices, X, y) {
   UseMethod("select_model")
+}
+
+#' @title Evictor
+#' @description Base class of the evictors, the concept pool's `model_deleter`: when every slot is
+#'  used and a new concept must be stored, an evictor chooses the slot to replace.
+#' @return An `evictor` object.
+#' @import daltoolbox
+#' @export
+evictor <- function() {
+  obj <- dal_base()
+  class(obj) <- append("evictor", class(obj))
+  obj
+}
+
+#' @title Evict a concept
+#' @description Generic called by the concept pool to choose the slot to replace, implemented by each
+#'  evictor.
+#' @param obj An `evictor` object.
+#' @param concept_list The stored concepts.
+#' @return The index of the slot to be replaced.
+#' @export
+evict <- function(obj, concept_list) {
+  UseMethod("evict")
 }
 
 
