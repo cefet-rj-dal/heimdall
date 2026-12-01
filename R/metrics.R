@@ -30,11 +30,24 @@ cm_metrics <- function(TP, FP, TN, FN) {
 #' @param FN False negatives, one value per batch.
 #' @return The aggregate F1, or `NA` when no batch has a positive, real or predicted.
 #' @examples
+#' f1_aggregate(TP = c(8, 6), FP = c(2, 3), FN = c(5, 4))
+#' @export
+f1_aggregate <- function(TP, FP, FN) {
+  den <- 2 * sum(TP) + sum(FP) + sum(FN)
+  if (den > 0) 2 * sum(TP) / den else NA_real_
+}
+
+#' @title Aggregate F1 (deprecated name)
+#' @description Deprecated alias of [f1_aggregate()], kept for backward compatibility.
+#' @param TP True positives, one value per batch.
+#' @param FP False positives, one value per batch.
+#' @param FN False negatives, one value per batch.
+#' @return See [f1_aggregate()].
+#' @examples
 #' f1_agregado(TP = c(8, 6), FP = c(2, 3), FN = c(5, 4))
 #' @export
 f1_agregado <- function(TP, FP, FN) {
-  den <- 2 * sum(TP) + sum(FP) + sum(FN)
-  if (den > 0) 2 * sum(TP) / den else NA_real_
+  f1_aggregate(TP, FP, FN)
 }
 
 #' @title F1 Calculator

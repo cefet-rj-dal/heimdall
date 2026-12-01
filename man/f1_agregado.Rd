@@ -2,7 +2,7 @@
 % Please edit documentation in R/metrics.R
 \name{f1_agregado}
 \alias{f1_agregado}
-\title{Aggregate F1}
+\title{Aggregate F1 (deprecated name)}
 \usage{
 f1_agregado(TP, FP, FN)
 }
@@ -14,12 +14,10 @@ f1_agregado(TP, FP, FN)
 \item{FN}{False negatives, one value per batch.}
 }
 \value{
-The aggregate F1, or \code{NA} when no batch has a positive, real or predicted.
+See \code{\link[=f1_aggregate]{f1_aggregate()}}.
 }
 \description{
-Sums the confusion matrices of several batches and computes the F1 once. Batches
-therefore weigh by their number of positives, not equally, which is how the F1 of a scenario is
-reported.
+Deprecated alias of \code{\link[=f1_aggregate]{f1_aggregate()}}, kept for backward compatibility.
 }
 \examples{
 f1_agregado(TP = c(8, 6), FP = c(2, 3), FN = c(5, 4))
