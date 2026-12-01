@@ -1,6 +1,6 @@
 Package: heimdall
 Title: Drift Adaptable Models
-Version: 1.4.0
+Version: 1.5.0
 Authors@R: 
   c(
     person(given = "Lucas", family = "Tavares", role = c("aut"), email = "lucas.giusti@eic.cefet-rj.br"),
@@ -24,11 +24,12 @@ Encoding: UTF-8
 Depends:
   R (>= 3.5.0)
 Roxygen: list(markdown = TRUE)
-Imports: 
+Imports:
   stats,
   utils,
   daltoolbox,
-  pROC
+  pROC,
+  caret
 Suggests:
   daltoolboxdp,
   randomForest,
