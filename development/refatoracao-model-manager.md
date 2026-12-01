@@ -290,8 +290,24 @@ novos (os antigos não existem mais). Helpers internos `remind_*` (do `adp_recur
 - Validação: `load_all`, e2e `n_slots=4` idêntico, e2e `n_slots=1` (pool cheio → `evict` exercitado)
   com `evt_least_used` e `evt_redundant`, `test-adp_retrain` 54/54, `test-validation` 20/20.
 
+### Feito — E5 (base comum `adaptive_model`)
+
+- Classe-base **`adaptive_model`** (em `ac_adaptive.R`): ancestral de `adp_retrain` (ex-stealthy) e
+  `adp_recurrent` (ex-remind), com o estado comum (`drift_method`, `warmup_size`, `verbose`, `drifted`).
+  Ambos agora são `c("adp_*", "adaptive_model")` e `inherits(x, "adaptive_model")` vale.
+- Passo de drift compartilhado **`adaptive_detect()`**: alimenta o detector (`drifter_input`), lê o
+  desvio e reseta — captura o `drifter_output` antes do reset (o `adp_retrain` usa para diagnóstico).
+  `remind_drift()` e `fit.adp_retrain()` passaram a usá-lo.
+- **NÃO** unifiquei o pré-processamento do `adp_retrain` na `trans_pipeline`: ele suporta normalizador
+  online (`nrm_memory`, acumulado por lote), que a `trans_pipeline` atual não modela (não re-ajusta no
+  `transform`). É uma diferença legítima; unificar exigiria uma pipeline com normalizador online — fica
+  como decisão futura, não duplicação a eliminar.
+- Validação: `load_all`, `inherits` nos dois, e2e `adp_recurrent` idêntico, `test-adp_retrain` 54/54
+  (cobre fit/drift/reporting), `test-validation` 20/20.
+
 ### Pendente — próximas fases
 
-- **E5** (base `adaptive_model` + `adp_retrain` adotando a `trans_pipeline`/`project`), **E6** (linhas
-  de experimento).
+- **E6** (linhas de experimento: estratégias plugáveis no lugar de flags — `training_mode`,
+  `history_rule`, `check_rank`, `rare_batches`, presets das referências).
 - **mt_f1 × mt_fscore** (D1): mantive `mt_f1`; convergir muda o comportamento dos seletores ERR/HYB.
+- **adp_retrain na trans_pipeline** (depende de uma pipeline com normalizador online — ver E5).

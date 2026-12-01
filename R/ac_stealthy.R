@@ -51,17 +51,14 @@ adp_retrain <- function(model, drift_method, norm_class = daltoolbox::zscore(), 
   if (!is.null(history_size)) {
     .check_positive_integer(history_size, "history_size", min_value = 1L)
   }
-  obj <- dal_base()
+  obj <- adaptive_model(drift_method, warmup_size, verbose)
   obj$dummy <- NULL
   obj$model <- model
   obj$fitted <- FALSE
-  obj$drift_method <- drift_method
-  obj$drifted <- FALSE
   obj$x_train <- data.frame()
   obj$y_train <- data.frame()
   obj$th <- th
   obj$norm_model <- norm_class
-  obj$warmup_size <- warmup_size
   obj$target_uni_drifter <- target_uni_drifter
   obj$incremental_memory <- incremental_memory
   obj$active_warmup <- active_warmup
@@ -76,8 +73,7 @@ adp_retrain <- function(model, drift_method, norm_class = daltoolbox::zscore(), 
       false = list(x = NULL, y = NULL)
     )
   }
-  obj$verbose <- verbose
-  attr(obj, "class") <- "adp_retrain"
+  class(obj) <- c("adp_retrain", class(obj))
   return(obj)
 }
 
@@ -117,21 +113,20 @@ fit.adp_retrain <- function(obj, x, y, ...) {
     obj <- proj_batch_result[[1]]
     norm_batch <- proj_batch_result[[2]]
 
-    # The detector family decides what it monitors (see drifter_input()); no
-    # branching on the detector class here.
+    # The detector family decides what it monitors (see drifter_input()); the shared
+    # adaptive_detect() feeds the detector and resets it on a drift.
     ctx <- list(features = norm_batch, model = obj$model, y = y, th = obj$th,
                 target_uni = obj$target_uni_drifter)
-    inp <- drifter_input(obj$drift_method, ctx)
-    obj$drift_method <- fit(obj$drift_method, inp$value)
-    batch_output <- .adp_retrain_batch_output(obj$drift_method$drifter_output, nrow(x), inp$rows)
+    res <- adaptive_detect(obj$drift_method, ctx)
+    obj$drift_method <- res$drift_method
+    batch_output <- .adp_retrain_batch_output(res$drifter_output, nrow(x), res$rows)
 
-    if (obj$drift_method$drifted) {
+    if (res$drifted) {
       if (obj$verbose) {
         message("adp_retrain detected a drift, discarding old data")
       }
       obj$x_train <- data.frame()
       obj$y_train <- data.frame()
-      obj$drift_method <- reset_state(obj$drift_method)
       obj$drifted <- TRUE
       obj$fitted <- FALSE
     }

@@ -75,9 +75,8 @@ adp_recurrent <- function(method, drift_method, model_manager = concept_pool_ina
   if (!is.null(check) && !inherits(check, "slct_psi"))
     stop("check must be NULL or a slct_psi() object")
   
-  obj <- dal_base()
+  obj <- adaptive_model(drift_method, warmup_size, verbose)
   obj$method <- method
-  obj$drift_method <- drift_method
   obj$model_manager <- model_manager
   obj$memory <- memory
   obj$training_mode <- match.arg(training_mode)
@@ -86,23 +85,21 @@ adp_recurrent <- function(method, drift_method, model_manager = concept_pool_ina
   obj$th <- th
   if (!is.null(check)) check$limit$key <- "check_psi"   # own history, independent of the selector
   obj$check <- check
-  obj$warmup_size <- warmup_size
   obj$rare_batches <- match.arg(rare_batches)
   obj$history_rule <- match.arg(history_rule)
   obj$rank_check <- match.arg(check_rank)   # not "check_*": obj$check (NULL) would partially match it
   obj$preprocess <- if (is.null(preprocess)) trans_pipeline(list(one_hot(), zscore())) else preprocess
-  obj$verbose <- verbose
-  
+
   obj$buffer <- list(x = NULL, y = NULL)   # most recent rows, used to train new concepts
   obj$n_created <- 0L
   obj$act_concept <- new_concept(memory)
   obj$fallback_concept <- NULL             # answers predict() while a new concept has no model
-  
-  obj$drifted <- obj$trained <- obj$postponed <- obj$dropped <- FALSE
+
+  obj$trained <- obj$postponed <- obj$dropped <- FALSE
   obj$time_drifter <- obj$time_adaptation <- obj$time_training <- obj$time_threshold <-
     obj$total_time <- NA_real_
   
-  class(obj) <- "adp_recurrent"
+  class(obj) <- c("adp_recurrent", class(obj))
   obj
 }
 
@@ -251,15 +248,11 @@ remind_drift <- function(obj, x, y) {
   if (is.null(concept$model) || NROW(concept$memory$X) < obj$warmup_size) return(obj)
   
   start <- proc.time()[["elapsed"]]
-  dm <- obj$drift_method
   ctx <- list(features = project(concept, x), model = concept$model, y = y, th = concept$th)
-  obj$drift_method <- fit(dm, drifter_input(dm, ctx)$value)
+  res <- adaptive_detect(obj$drift_method, ctx)
+  obj$drift_method <- res$drift_method
   obj$time_drifter <- proc.time()[["elapsed"]] - start
-  
-  if (isTRUE(obj$drift_method$drifted)) {
-    obj$drift_method <- reset_state(obj$drift_method)
-    obj$drifted <- TRUE
-  }
+  if (res$drifted) obj$drifted <- TRUE
   obj
 }
 

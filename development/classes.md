@@ -184,7 +184,7 @@ classDiagram
 
 ---
 
-## 4. Integração com os detectores — `drifter`, `drifter_input` e `adp_retrain`
+## 4. Modelos adaptáveis e integração com os detectores
 
 ```mermaid
 classDiagram
@@ -214,18 +214,35 @@ classDiagram
     drifter <|-- multi_criteria
     drifter <|-- dummy
 
+    class adaptive_model {
+      <<abstrata>>
+      +drift_method / warmup_size / verbose / drifted
+    }
     class adp_retrain {
-      +model / drift_method / norm_model
+      +model / norm_model (normalizador, inclui nrm_memory online)
       +fit(x, y) / predict(data)
     }
-    adp_recurrent ..> drifter : alimenta via drifter_input()
-    adp_retrain ..> drifter : alimenta via drifter_input()
+    class adp_recurrent {
+      +method / model_manager / preprocess ...
+      +fit(x, y) / predict(data)
+    }
+    adaptive_model <|-- adp_retrain
+    adaptive_model <|-- adp_recurrent
+    adaptive_model ..> drifter : alimenta via adaptive_detect() + drifter_input()
 ```
 
-**`drifter_input(obj, ctx)`** (generic novo, em `ac_drifter.R`) é a costura que `adp_recurrent` e `adp_retrain`
-usam para alimentar qualquer detector **sem `if (inherits(...))`**. Cada família implementa o seu
-método; `dummy` (passive/inactive) cai no default da classe base e é alimentado como os demais — o
-que fez o `dfr_passive` voltar a sinalizar desvio sob o REMIND no heimdall 1.4.0+.
+**Base comum (E5):** `adaptive_model` é o ancestral de `adp_retrain` (modelo único, retraina no desvio;
+ex-`stealthy`) e `adp_recurrent` (repositório de conceitos recorrentes; ex-`remind`). Detém o estado
+compartilhado (`drift_method`, `warmup_size`, `verbose`, `drifted`) e o passo de drift
+**`adaptive_detect()`** — que ambos usam para alimentar o detector e resetá-lo no desvio.
+
+**`drifter_input(obj, ctx)`** (em `ac_drifter.R`) é a costura que escolhe o sinal monitorado por
+família de detector, **sem `if (inherits(...))`**; `dummy` (passive/inactive) cai no default.
+
+> **Por que o pré-processamento NÃO foi unificado nos dois:** o `adp_recurrent` guarda uma
+> `trans_pipeline` ajustada e congelada por conceito; o `adp_retrain` suporta um normalizador **online**
+> (`nrm_memory`, acumulado a cada lote), que não encaixa na `trans_pipeline` atual (que não re-ajusta no
+> `transform`). É uma diferença legítima — unificar exigiria uma pipeline com normalizador online.
 
 ---
 
@@ -235,7 +252,7 @@ que fez o `dfr_passive` voltar a sinalizar desvio sob o REMIND no heimdall 1.4.0
 |---|---|
 | `mt_f1()` | Classe de métrica (`metric` do daltoolbox); `evaluate.mt_f1` dá o F1 de um lote. É o que os seletores ERR/HYB usam. |
 | `cm_metrics()` | Accuracy/precision/recall/F1 a partir das contagens da matriz de confusão (vetorizado). |
-| `f1_aggregate()` | F1 agregado (soma as matrizes de confusão de vários lotes e calcula o F1 uma vez). `f1_agregado()` segue como alias depreciado. |
+| `f1_aggregate()` | F1 agregado (soma as matrizes de confusão de vários lotes e calcula o F1 uma vez). |
 
 ---
 
@@ -243,7 +260,9 @@ que fez o `dfr_passive` voltar a sinalizar desvio sob o REMIND no heimdall 1.4.0
 
 | Classe | Arquivo | Papel |
 |---|---|---|
-| `adp_recurrent` | `ac_remind.R` | Classificador adaptável a desvio com gestão de conceitos. Orquestra detector, gestor, memória e treino, lote a lote. |
+| `adaptive_model` | `ac_adaptive.R` | Base dos modelos adaptáveis a desvio: estado comum (`drift_method`, `warmup_size`, `verbose`, `drifted`) e o passo `adaptive_detect()`. |
+| `adp_retrain` | `ac_stealthy.R` | Modelo único, retraina no desvio (ex-`stealthy`). |
+| `adp_recurrent` | `ac_remind.R` | Classificador adaptável a desvio com gestão de conceitos (ex-`remind`). Orquestra detector, gestor, memória e treino, lote a lote. |
 | `concept_pool` | `ac_manager.R` | Guarda conceitos em slots; no desvio, pede ao seletor um conceito que sirva. Decide quando/como a história dos limites é alimentada. |
 | `concept_pool_inactive` | `ac_manager.R` | Nunca guarda nem reusa: todo desvio cria conceito novo (configurações de referência). |
 | `selector` | `ac_selector.R` | Base dos seletores; `select_model()` escolhe o conceito a reusar. |
@@ -287,19 +306,18 @@ que fez o `dfr_passive` voltar a sinalizar desvio sob o REMIND no heimdall 1.4.0
 - ~~**`selector` com dois papéis**~~ **Resolvido (E4):** dois contratos — `select_model()` na base
   `selector` e `evict()` na nova base `evictor` (os `evt_*` migraram para ela). O `concept_pool` usa
   um `model_selector` (`selector`) e um `model_deleter` (`evictor`).
-- ~~**Pré-processamento espalhado.**~~ **Resolvido (E1):** agora é uma `trans_pipeline` configurável
-  (`one_hot()` + `zscore()` por default) guardada ajustada no conceito; `project_concept()` é o único
-  ponto de projeção, usado por modelo, detector e seletores. `caret` saiu dos Imports. *(texto antigo
-  abaixo, para referência.)* `remind_preprocess()` (one-hot + normalização) vivia no `adp_recurrent`,
-  mas `slct_psi_then_best` e `slct_ae` também chamavam `remind_preprocess()` — acoplamento do seletor ao
-  interno do adp_recurrent. O `adp_retrain` tem `.stealthy_project_batch()` com o mesmo papel: candidato a um
-  componente de projeção compartilhado.
-- ~~**Dependência não declarada:** `memory_oversampling` usa `smotefamily::SMOTE`.~~ **Resolvido:** passou
-  a usar `daltoolbox::bal_oversampling()` (SMOTE do próprio daltoolbox), sem dependência nova.
-- ~~**Nome em português:** `f1_agregado`.~~ **Resolvido:** renomeado para `f1_aggregate`, com
-  `f1_agregado` como alias depreciado.
+- ~~**Pré-processamento espalhado.**~~ **Resolvido (E1):** no `adp_recurrent` é uma `trans_pipeline`
+  configurável (`one_hot()` + `zscore()` por default) ajustada por conceito; `project()` é o único
+  ponto de projeção (modelo, detector, seletores). `caret` saiu dos Imports. O `adp_retrain` mantém o
+  seu pré-processamento próprio **de propósito** (normalizador online `nrm_memory`; ver §4).
+- ~~**`adp_retrain` × `adp_recurrent` (relação confusa).**~~ **Resolvido (E5):** base comum
+  `adaptive_model` + passo compartilhado `adaptive_detect()`; a diferença é a gestão de conceitos.
+- ~~**Dependência não declarada:** `memory_oversampling` usa `smotefamily::SMOTE`.~~ **Resolvido (E2):**
+  passou a usar `daltoolbox::bal_oversampling()` (SMOTE do próprio daltoolbox), sem dependência nova.
+- ~~**Nome em português:** `f1_agregado`.~~ **Resolvido (E7/E8):** renomeado para `f1_aggregate` (sem
+  alias — nomes antigos foram removidos de propósito).
 - **`mt_f1` × `mt_fscore`:** o heimdall já tem `mt_fscore`; avaliar se `mt_f1` deve coexistir ou ser
-  substituído (decisão D1).
+  substituído (decisão D1 — em aberto).
 - ~~**lógica de limites aprendidos solta (`slct_history_*`).**~~ **Resolvido (E3):** encapsulada no
   componente **`learned_limit`** (fixo ou quantil) que cada seletor compõe; `history`/`cache` seguem
   como dicionários no conceito (o `history` precisa continuar lá para o *pooling* entre conceitos).
