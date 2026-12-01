@@ -50,7 +50,7 @@ abline(h = model$state$alpha, col = "red", lty = 2)
 abline(v = 300, col = "blue", lty = 2)
 ```
 
-The column names of each detector are listed in the README. `stealthy()`
+The column names of each detector are listed in the README. `adp_retrain()`
 exposes the output of its drifter in the same way, with one row per row of the
 data it received.
 
@@ -139,5 +139,5 @@ system.time(every_tenth <- fit(dfr_lbdd(monitoring_step = 10), long_stream))[["e
 ```
 
 The detection is delayed by at most `monitoring_step` observations. On long
-streams, also bound the memory of `stealthy()` with `history_size` and of
+streams, also bound the memory of `adp_retrain()` with `history_size` and of
 `nrm_memory()` with `max_size`.

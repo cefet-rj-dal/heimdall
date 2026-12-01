@@ -6,17 +6,17 @@ output:
 ---
 # LLR2 Online Prediction Example
 
-`dfr_llr2()` monitors a semiparametric Bayesian network log-likelihood ratio between a sliding and a reference window. In this online prediction workflow, `dfr_llr2()` is plugged into `stealthy()` to monitor **virtual concept drift (multivariate)** and retrain the classifier whenever a drift is reported.
+`dfr_llr2()` monitors a semiparametric Bayesian network log-likelihood ratio between a sliding and a reference window. In this online prediction workflow, `dfr_llr2()` is plugged into `adp_retrain()` to monitor **virtual concept drift (multivariate)** and retrain the classifier whenever a drift is reported.
 
 Reference: Sojo, L., Bielza, C., and Larrañaga, P. (2027). *LLR2: Unsupervised concept drift detection with semiparametric Bayesian networks*. Expert Systems with Applications.
 
 ## Learning goal
 
-This example shows how to plug `dfr_llr2()` into `stealthy()` for adaptive online classification:
+This example shows how to plug `dfr_llr2()` into `adp_retrain()` for adaptive online classification:
 
 1. load the built-in stream `st_drift_examples$mv_vct_real_drift`;
 2. split the stream into sequential batches;
-3. wrap a decision tree classifier and `dfr_llr2()` inside `stealthy()`;
+3. wrap a decision tree classifier and `dfr_llr2()` inside `adp_retrain()`;
 4. evaluate prequential classification metrics and visualize the batches where drift triggered retraining.
 
 
@@ -52,7 +52,7 @@ df <- head(df, n_batches * batch_size)
 df$batch_index <- rep(seq_len(n_batches), each = batch_size)
 ordered_batches <- sort(unique(df$batch_index))
 
-model <- stealthy(
+model <- adp_retrain(
   model = daltoolbox::cla_dtree(target, slevels),
   drift_method = dfr_llr2(n_baseline = 100, window_size = 50, step = 25, alpha = 0.05),
   norm_class = nrm_memory(norm_class = daltoolbox::minmax()),
@@ -106,7 +106,7 @@ for (batch in ordered_batches[-1]) {
 ```
 
 ```
-## Stealthy detected a drift, discarding old data
+## adp_retrain detected a drift, discarding old data
 ```
 
 ``` r

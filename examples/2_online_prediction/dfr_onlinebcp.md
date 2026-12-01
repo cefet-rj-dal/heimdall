@@ -6,17 +6,17 @@ output:
 ---
 # onlineBcp Online Prediction Example
 
-`dfr_onlinebcp()` maintains the online Bayesian posterior of the last change point on the monitored feature stream. In this online prediction workflow, `dfr_onlinebcp()` is plugged into `stealthy()` to monitor **virtual concept drift (univariate)** and retrain the classifier whenever a drift is reported.
+`dfr_onlinebcp()` maintains the online Bayesian posterior of the last change point on the monitored feature stream. In this online prediction workflow, `dfr_onlinebcp()` is plugged into `adp_retrain()` to monitor **virtual concept drift (univariate)** and retrain the classifier whenever a drift is reported.
 
 Reference: Xu, J., Yigiter, A., and Chen, J. (2022). *onlineBcp: An R package for online Bayesian change point detection*. SoftwareX, 18, 101040. <doi:10.1016/j.softx.2022.101040>
 
 ## Learning goal
 
-This example shows how to plug `dfr_onlinebcp()` into `stealthy()` for adaptive online classification:
+This example shows how to plug `dfr_onlinebcp()` into `adp_retrain()` for adaptive online classification:
 
 1. load the built-in stream `st_drift_examples$uv_vct_real_drift`;
 2. split the stream into sequential batches;
-3. wrap a decision tree classifier and `dfr_onlinebcp()` inside `stealthy()`;
+3. wrap a decision tree classifier and `dfr_onlinebcp()` inside `adp_retrain()`;
 4. evaluate prequential classification metrics and visualize the batches where drift triggered retraining.
 
 
@@ -52,7 +52,7 @@ df <- head(df, n_batches * batch_size)
 df$batch_index <- rep(seq_len(n_batches), each = batch_size)
 ordered_batches <- sort(unique(df$batch_index))
 
-model <- stealthy(
+model <- adp_retrain(
   model = daltoolbox::cla_dtree(target, slevels),
   drift_method = dfr_onlinebcp(target_feat = 'serie', theta = 0.95, threshold = 0.5),
   norm_class = nrm_memory(norm_class = daltoolbox::minmax()),

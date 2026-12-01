@@ -20,7 +20,7 @@ df <- head(df, n_batches * batch_size)
 df$batch_index <- rep(seq_len(n_batches), each = batch_size)
 ordered_batches <- sort(unique(df$batch_index))
 
-model <- stealthy(
+model <- adp_retrain(
   model = daltoolbox::cla_dtree(target, slevels),
   drift_method = dfr_mcd(window_size = 100, n_sub = 5, m = 10, k = 4, hidden_size = 12, output_size = 12, epochs = 1, seed = 1),
   norm_class = nrm_memory(norm_class = daltoolbox::minmax()),

@@ -17,7 +17,7 @@
 #' `drifter_input`; the oldest rows are dropped first. `NULL` (the default) keeps
 #' the whole stream, so set it on long streams to bound memory.
 #' @param verbose if TRUE shows drift messages
-#' @return Stealthy object
+#' @return An `adp_retrain` object
 #' @details The drifter decides what it monitors through its own `target_feat`,
 #' given in terms of the one-hot encoded and normalized columns: a univariate
 #' drifter with a `target_feat` receives that column, a univariate drifter
@@ -81,16 +81,6 @@ adp_retrain <- function(model, drift_method, norm_class = daltoolbox::zscore(), 
   return(obj)
 }
 
-#' @title Stealthy (deprecated name)
-#' @description Deprecated alias of [adp_retrain()]. `stealthy` was the name used in the paper; use
-#'  [adp_retrain()] instead.
-#' @param ... Arguments passed to [adp_retrain()].
-#' @return An `adp_retrain` object.
-#' @export
-stealthy <- function(...) {
-  adp_retrain(...)
-}
-
 #' @export
 update_state.adp_retrain <- function(obj, value, ...) {
   output <- update_state(obj$drift_method, value)
@@ -104,7 +94,7 @@ update_state.adp_retrain <- function(obj, value, ...) {
 # One-hot encodes and normalizes an incoming batch using the encoders that were
 # fitted on the training data.
 #' @noRd
-.stealthy_project_batch <- function(obj, x) {
+.adp_retrain_project_batch <- function(obj, x) {
   x_oh <- .one_hot_apply(obj$dummy, x)
   if ("nrm_memory" %in% class(obj$norm_model)) {
     obj$norm_model$data <- .keep_last_rows(rbind(obj$norm_model$data, x_oh), obj$norm_model$max_size)
@@ -123,7 +113,7 @@ fit.adp_retrain <- function(obj, x, y, ...) {
   # Drift check. It always runs before the models are updated, so that
   # error-based detectors observe prequential residuals.
   if (obj$fitted && (nrow(obj$x_train) >= obj$warmup_size)) {
-    proj_batch_result <- .stealthy_project_batch(obj, x)
+    proj_batch_result <- .adp_retrain_project_batch(obj, x)
     obj <- proj_batch_result[[1]]
     norm_batch <- proj_batch_result[[2]]
 
@@ -133,11 +123,11 @@ fit.adp_retrain <- function(obj, x, y, ...) {
                 target_uni = obj$target_uni_drifter)
     inp <- drifter_input(obj$drift_method, ctx)
     obj$drift_method <- fit(obj$drift_method, inp$value)
-    batch_output <- .stealthy_batch_output(obj$drift_method$drifter_output, nrow(x), inp$rows)
+    batch_output <- .adp_retrain_batch_output(obj$drift_method$drifter_output, nrow(x), inp$rows)
 
     if (obj$drift_method$drifted) {
       if (obj$verbose) {
-        message("Stealthy detected a drift, discarding old data")
+        message("adp_retrain detected a drift, discarding old data")
       }
       obj$x_train <- data.frame()
       obj$y_train <- data.frame()
@@ -217,7 +207,7 @@ fit.adp_retrain <- function(obj, x, y, ...) {
 # Places the diagnostics of the observations fed to the drifter on the rows of
 # the batch they come from; the other rows are NA.
 #' @noRd
-.stealthy_batch_output <- function(drifter_output, n_rows, rows = seq_len(n_rows)) {
+.adp_retrain_batch_output <- function(drifter_output, n_rows, rows = seq_len(n_rows)) {
   if (is.null(drifter_output) || (ncol(drifter_output) == 0L)) {
     return(data.frame(row.names = seq_len(n_rows)))
   }

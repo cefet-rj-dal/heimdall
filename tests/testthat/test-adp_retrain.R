@@ -1,5 +1,5 @@
 # A deterministic classifier that predicts TRUE whenever the first feature is
-# positive. It keeps the stealthy tests independent of any learning package.
+# positive. It keeps the adp_retrain tests independent of any learning package.
 sign_classifier <- function() {
   obj <- daltoolbox::dal_base()
   obj$slevels <- c("FALSE", "TRUE")
@@ -27,8 +27,8 @@ labels_for <- function(x, flip = FALSE) {
   data.frame(y = if (flip) !y else y)
 }
 
-test_that("stealthy returns an empty prediction before the warmup", {
-  model <- stealthy(sign_classifier(), dfr_inactive(), warmup_size = 100)
+test_that("adp_retrain returns an empty prediction before the warmup", {
+  model <- adp_retrain(sign_classifier(), dfr_inactive(), warmup_size = 100)
   x <- batch(50, 0, 1)
   model <- fit(model, x, labels_for(x))
   expect_false(model$fitted)
@@ -38,8 +38,8 @@ test_that("stealthy returns an empty prediction before the warmup", {
   expect_equal(names(prediction), c("FALSE", "TRUE"))
 })
 
-test_that("stealthy trains once the warmup is reached", {
-  model <- stealthy(sign_classifier(), dfr_inactive(), warmup_size = 100)
+test_that("adp_retrain trains once the warmup is reached", {
+  model <- adp_retrain(sign_classifier(), dfr_inactive(), warmup_size = 100)
   for (seed in 1:2) {
     x <- batch(50, 0, seed)
     model <- fit(model, x, labels_for(x))
@@ -50,7 +50,7 @@ test_that("stealthy trains once the warmup is reached", {
 })
 
 test_that("a distribution drift discards the old data and retrains", {
-  model <- stealthy(sign_classifier(), dfr_page_hinkley(target_feat = "x"), warmup_size = 100)
+  model <- adp_retrain(sign_classifier(), dfr_page_hinkley(target_feat = "x"), warmup_size = 100)
   drifted <- logical(0)
   for (i in 1:6) {
     x <- batch(50, if (i <= 4) 0 else 10, i)
@@ -63,7 +63,7 @@ test_that("a distribution drift discards the old data and retrains", {
 })
 
 test_that("an error-based drift is driven by the model mistakes", {
-  model <- stealthy(sign_classifier(), dfr_ddm(), warmup_size = 100, incremental_memory = FALSE)
+  model <- adp_retrain(sign_classifier(), dfr_ddm(), warmup_size = 100, incremental_memory = FALSE)
   drifted <- logical(0)
   for (i in 1:8) {
     x <- batch(50, 0, i)
@@ -74,13 +74,13 @@ test_that("an error-based drift is driven by the model mistakes", {
   expect_true(any(drifted[5:8]))
 })
 
-test_that("stealthy one-hot encodes categorical features and tolerates new levels", {
+test_that("adp_retrain one-hot encodes categorical features and tolerates new levels", {
   set.seed(5)
   x <- data.frame(
     x = stats::rnorm(120),
     colour = factor(sample(c("red", "blue"), 120, TRUE))
   )
-  model <- fit(stealthy(sign_classifier(), dfr_inactive(), warmup_size = 100), x, labels_for(x))
+  model <- fit(adp_retrain(sign_classifier(), dfr_inactive(), warmup_size = 100), x, labels_for(x))
   expect_true(model$fitted)
   expect_equal(model$dummy$feat_names, c("x", "colour.blue", "colour.red"))
 
@@ -88,15 +88,15 @@ test_that("stealthy one-hot encodes categorical features and tolerates new level
   expect_equal(nrow(predict(model, unseen)), 2)
 })
 
-test_that("update_state on stealthy follows the obj/drift contract", {
-  model <- stealthy(sign_classifier(), dfr_passive())
+test_that("update_state on adp_retrain follows the obj/drift contract", {
+  model <- adp_retrain(sign_classifier(), dfr_passive())
   output <- update_state(model, 1)
   expect_true(output$drift)
   expect_true(output$obj$drifted)
 })
 
 test_that("reporting accumulates the drifter inputs", {
-  model <- stealthy(sign_classifier(), dfr_page_hinkley(target_feat = "x"), warmup_size = 100, reporting = TRUE)
+  model <- adp_retrain(sign_classifier(), dfr_page_hinkley(target_feat = "x"), warmup_size = 100, reporting = TRUE)
   for (i in 1:3) {
     x <- batch(50, 0, i)
     model <- fit(model, x, labels_for(x))
@@ -114,7 +114,7 @@ test_that("drifter_output is exposed for every kind of drifter", {
     dummy = dfr_inactive()
   )
   for (name in names(drifters)) {
-    model <- stealthy(sign_classifier(), drifters[[name]], warmup_size = 100)
+    model <- adp_retrain(sign_classifier(), drifters[[name]], warmup_size = 100)
     for (i in 1:4) {
       x <- batch(50, 0, i)
       model <- fit(model, x, labels_for(x))
@@ -131,7 +131,7 @@ test_that("drifter_output is exposed for every kind of drifter", {
 })
 
 test_that("error-based drifter_output stays aligned with the rows of x", {
-  model <- stealthy(sign_classifier(), dfr_ddm(), warmup_size = 100)
+  model <- adp_retrain(sign_classifier(), dfr_ddm(), warmup_size = 100)
   for (i in 1:2) {
     x <- batch(50, 0, i)
     model <- fit(model, x, labels_for(x))
@@ -145,7 +145,7 @@ test_that("error-based drifter_output stays aligned with the rows of x", {
 })
 
 test_that("target_uni_drifter works with a factor target", {
-  model <- stealthy(sign_classifier(), dfr_page_hinkley(target_feat = "x"),
+  model <- adp_retrain(sign_classifier(), dfr_page_hinkley(target_feat = "x"),
     target_uni_drifter = TRUE,
     warmup_size = 100
   )
@@ -160,7 +160,7 @@ test_that("target_uni_drifter works with a factor target", {
 test_that("a multivariate drifter monitors only its target_feat columns", {
   run <- function(target_feat) {
     set.seed(8)
-    model <- stealthy(sign_classifier(), dfr_kldist(target_feat = target_feat, window_size = 40), warmup_size = 100)
+    model <- adp_retrain(sign_classifier(), dfr_kldist(target_feat = target_feat, window_size = 40), warmup_size = 100)
     for (i in 1:3) {
       x <- data.frame(a = stats::rnorm(50), b = stats::rnorm(50))
       model <- fit(model, x, data.frame(y = x$a > 0))
@@ -172,7 +172,7 @@ test_that("a multivariate drifter monitors only its target_feat columns", {
 })
 
 test_that("a missing target_feat column is reported", {
-  model <- stealthy(sign_classifier(), dfr_kldist(target_feat = "nope", window_size = 20), warmup_size = 50)
+  model <- adp_retrain(sign_classifier(), dfr_kldist(target_feat = "nope", window_size = 20), warmup_size = 50)
   expect_error(
     for (i in 1:3) {
       x <- batch(50, 0, i)
@@ -183,7 +183,7 @@ test_that("a missing target_feat column is reported", {
 })
 
 test_that("history_size bounds drifter_output and drifter_input", {
-  model <- stealthy(sign_classifier(), dfr_page_hinkley(target_feat = "x"),
+  model <- adp_retrain(sign_classifier(), dfr_page_hinkley(target_feat = "x"),
     warmup_size = 100,
     reporting = TRUE, history_size = 120
   )
@@ -193,11 +193,11 @@ test_that("history_size bounds drifter_output and drifter_input", {
   }
   expect_equal(nrow(model$drifter_output), 120)
   expect_equal(nrow(model$drifter_input), 120)
-  expect_error(stealthy(sign_classifier(), dfr_inactive(), history_size = 0), "greater than or equal to 1")
+  expect_error(adp_retrain(sign_classifier(), dfr_inactive(), history_size = 0), "greater than or equal to 1")
 })
 
 test_that("obsolete_model = 'majority' predicts the majority class after a drift", {
-  model <- stealthy(sign_classifier(), dfr_passive(), warmup_size = 100, obsolete_model = "majority")
+  model <- adp_retrain(sign_classifier(), dfr_passive(), warmup_size = 100, obsolete_model = "majority")
   # Mostly positive labels, so TRUE is the majority class.
   for (i in 1:3) {
     x <- batch(50, 1, i)

@@ -6,17 +6,17 @@ output:
 ---
 # FastLR Online Prediction Example
 
-`dfr_fastlr()` monitors the binary error stream of the classifier using the best two-segment Bernoulli likelihood-ratio split over border indices. In this online prediction workflow, `dfr_fastlr()` is plugged into `stealthy()` to monitor **real concept drift (error-based)** and retrain the classifier whenever a drift is reported.
+`dfr_fastlr()` monitors the binary error stream of the classifier using the best two-segment Bernoulli likelihood-ratio split over border indices. In this online prediction workflow, `dfr_fastlr()` is plugged into `adp_retrain()` to monitor **real concept drift (error-based)** and retrain the classifier whenever a drift is reported.
 
 Reference: Tatti, N. (2019). *Fast Algorithm for Finding the Best Change Point in Binary Streams*. ECML PKDD. <doi:10.1007/978-3-030-10925-7_38>
 
 ## Learning goal
 
-This example shows how to plug `dfr_fastlr()` into `stealthy()` for adaptive online classification:
+This example shows how to plug `dfr_fastlr()` into `adp_retrain()` for adaptive online classification:
 
 1. load the built-in stream `st_drift_examples$uv_vct_real_drift`;
 2. split the stream into sequential batches;
-3. wrap a decision tree classifier and `dfr_fastlr()` inside `stealthy()`;
+3. wrap a decision tree classifier and `dfr_fastlr()` inside `adp_retrain()`;
 4. evaluate prequential classification metrics and visualize the batches where drift triggered retraining.
 
 
@@ -66,7 +66,7 @@ df <- head(df, n_batches * batch_size)
 df$batch_index <- rep(seq_len(n_batches), each = batch_size)
 ordered_batches <- sort(unique(df$batch_index))
 
-model <- stealthy(
+model <- adp_retrain(
   model = daltoolbox::cla_dtree(target, slevels),
   drift_method = dfr_fastlr(tau = 4, eps = 0.1),
   norm_class = nrm_memory(norm_class = daltoolbox::minmax()),
@@ -120,7 +120,7 @@ for (batch in ordered_batches[-1]) {
 ```
 
 ```
-## Stealthy detected a drift, discarding old data
+## adp_retrain detected a drift, discarding old data
 ```
 
 ``` r

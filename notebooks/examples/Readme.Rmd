@@ -15,7 +15,7 @@ Concept drift detectors are often presented only as formulas or as constructor a
 ## Folder structure
 
 - `1_detection/`: each detector monitoring a stream on its own, through the `update_state()` loop.
-- `2_online_prediction/`: each detector plugged into `stealthy()`, which retrains a classifier whenever a drift is reported.
+- `2_online_prediction/`: each detector plugged into `adp_retrain()`, which retrains a classifier whenever a drift is reported.
 
 Inside each folder:
 
@@ -27,7 +27,7 @@ The sources are the `.Rmd` files under `notebooks/examples/`; `notebooks/convers
 
 ## Examples by drifter
 
-Every drifter has a detection example; detectors compatible with `stealthy()` also have an online prediction example.
+Every drifter has a detection example; detectors compatible with `adp_retrain()` also have an online prediction example.
 
 | Drifter | Kind | Detection | Online prediction | What it shows |
 |---|---|---|---|---|

@@ -42,7 +42,7 @@ website](https://cefet-rj-dal.github.io/heimdall/):
 - `vignette("heimdall")` introduces the streaming workflow shared by
   every detector and shows how to monitor real and virtual concept
   drift;
-- `vignette("adaptive-models")` shows how `stealthy()` retrains a model
+- `vignette("adaptive-models")` shows how `adp_retrain()` retrains a model
   automatically when a drift is detected;
 - `vignette("configuring-detectors")` shows how to read
   `drifter_output`, calibrate a threshold for your data, and choose
@@ -124,7 +124,7 @@ the last observation processed by `update_state()`. Rows are `NA` when
 the detector reported nothing for that observation, for example while
 its window is still filling or when it skipped a missing value.
 
-`stealthy()` exposes the output of its drifter in `obj$drifter_output`
+`adp_retrain()` exposes the output of its drifter in `obj$drifter_output`
 as well, with one row per row of `x` across every call to `fit()`. Rows
 are `NA` while the drifter is not monitoring (during the warmup, or
 after a drift until the model is retrained).
@@ -180,8 +180,8 @@ Every distribution-based detector selects its input through
   column names, and monitor every numeric column when `target_feat` is
   `NULL`.
 
-Inside `stealthy()` and `dfr_multi_criteria()`, a univariate detector
-without a `target_feat` receives the mean of each row. In `stealthy()`,
+Inside `adp_retrain()` and `dfr_multi_criteria()`, a univariate detector
+without a `target_feat` receives the mean of each row. In `adp_retrain()`,
 column names refer to the one-hot encoded, normalized columns, so
 numeric columns keep their names.
 
@@ -217,7 +217,7 @@ that degrades the predictions.
   `dfr_kldist()`, `dfr_aedd()`) run a statistical test or a comparison
   at every evaluation. `monitoring_step` is the main speed control: with
   `monitoring_step = 10`, the test runs once every ten observations.
-- `stealthy(history_size = )` bounds the rows kept in `drifter_output`
+- `adp_retrain(history_size = )` bounds the rows kept in `drifter_output`
   and `drifter_input`.
 - `nrm_memory(max_size = )` bounds the history used to estimate the
   normalization.
@@ -233,7 +233,7 @@ examples:
 - a **detection** example, where the detector monitors a stream on its
   own through the `update_state()` loop;
 - an **online prediction** example, where the detector is plugged into
-  `stealthy()` to retrain a classifier whenever a drift is reported.
+  `adp_retrain()` to retrain a classifier whenever a drift is reported.
 
 Each example is available as a rendered walkthrough and an extracted R
 script.

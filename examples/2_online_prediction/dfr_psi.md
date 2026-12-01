@@ -6,17 +6,17 @@ output:
 ---
 # Population Stability Index (PSI) Online Prediction Example
 
-`dfr_psi()` monitors the Population Stability Index per feature over quantile bins of a baseline reference window. In this online prediction workflow, `dfr_psi()` is plugged into `stealthy()` to monitor **virtual concept drift (multivariate)** and retrain the classifier whenever a drift is reported.
+`dfr_psi()` monitors the Population Stability Index per feature over quantile bins of a baseline reference window. In this online prediction workflow, `dfr_psi()` is plugged into `adp_retrain()` to monitor **virtual concept drift (multivariate)** and retrain the classifier whenever a drift is reported.
 
 Reference: Kurian, F., and Allali, J. (2024). *Population Stability Index for monitoring model inputs*. Journal of Data, Information and Management.
 
 ## Learning goal
 
-This example shows how to plug `dfr_psi()` into `stealthy()` for adaptive online classification:
+This example shows how to plug `dfr_psi()` into `adp_retrain()` for adaptive online classification:
 
 1. load the built-in stream `st_drift_examples$mv_vct_real_drift`;
 2. split the stream into sequential batches;
-3. wrap a decision tree classifier and `dfr_psi()` inside `stealthy()`;
+3. wrap a decision tree classifier and `dfr_psi()` inside `adp_retrain()`;
 4. evaluate prequential classification metrics and visualize the batches where drift triggered retraining.
 
 
@@ -52,7 +52,7 @@ df <- head(df, n_batches * batch_size)
 df$batch_index <- rep(seq_len(n_batches), each = batch_size)
 ordered_batches <- sort(unique(df$batch_index))
 
-model <- stealthy(
+model <- adp_retrain(
   model = daltoolbox::cla_dtree(target, slevels),
   drift_method = dfr_psi(n_reference = 100, window_size = 50, bins = 5, threshold = 0.1),
   norm_class = nrm_memory(norm_class = daltoolbox::minmax()),
@@ -106,8 +106,8 @@ for (batch in ordered_batches[-1]) {
 ```
 
 ```
-## Stealthy detected a drift, discarding old data
-## Stealthy detected a drift, discarding old data
+## adp_retrain detected a drift, discarding old data
+## adp_retrain detected a drift, discarding old data
 ```
 
 ``` r

@@ -43,8 +43,8 @@ old_start_batch <- ordered_batches[1]
 # Simulation parameters
 warmup_size <- batch_size * 2 # 
 monitoring_step <- batch_size # Process data in batch_size frequency
-# Define the stealthy model
-model <- stealthy(
+# Define the adp_retrain model
+model <- adp_retrain(
   model=daltoolbox::cla_dtree(target, slevels), # Naive Bayes Classifier
   drift_method=dfr_page_hinkley(target_feat='serie'), # Using Page_Hinkley
   norm_class=nrm_memory(norm_class = daltoolbox::minmax()), # Normalization with MinMax

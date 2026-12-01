@@ -50,7 +50,7 @@ the whole stream, so set it on long streams to bound memory.}
 \item{verbose}{if TRUE shows drift messages}
 }
 \value{
-Stealthy object
+An \code{adp_retrain} object
 }
 \description{
 Drift-adaptive model (formerly named \code{stealthy}). It wraps a predictive

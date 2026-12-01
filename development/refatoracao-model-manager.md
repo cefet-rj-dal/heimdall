@@ -223,9 +223,14 @@ os experimentos do `msc-rodrigo`.
 Só o **heimdall** foi tocado. O `msc-rodrigo/R` (cópia da dissertação) e o `vendor_heimdall/` seguem
 congelados de propósito, para não quebrar a reprodutibilidade antes da re-validação deliberada.
 
-### Feito — E7 (renomeação de família), com aliases depreciados
+### Feito — E7 (renomeação de família), **sem** aliases (quebra proposital)
 
-Nomes decididos e aplicados (os antigos seguem como alias depreciado, nada quebra):
+Por decisão do autor, os nomes antigos foram **removidos** (sem alias depreciado): o código que ainda
+usa os nomes velhos quebra de imediato, para ser corrigido agora. O rename foi propagado em todo o
+repositório (código, mensagens, descrições, vignettes, README, notebooks e exemplos). Mantidas apenas
+notas "(formerly named ...)" nas descrições, como registro da mudança.
+
+Nomes decididos e aplicados:
 
 | Antigo | Novo |
 |---|---|
@@ -233,10 +238,13 @@ Nomes decididos e aplicados (os antigos seguem como alias depreciado, nada quebr
 | `stealthy` | **`adp_retrain`** |
 | `manager` / `manager_inactive` | **`concept_pool`** / **`concept_pool_inactive`** |
 | `slct_less_used` / `slct_redundant` | **`evt_least_used`** / **`evt_redundant`** |
+| `f1_agregado` | **`f1_aggregate`** |
 
 Classe-base ancestral decidida: **`adaptive_model`** (ainda a *criar* em E5). Validação: `load_all`,
-`test-stealthy` (54/54), e exemplo mínimo cria 2 conceitos tanto com os nomes novos quanto pelos
-aliases. Helpers internos (`remind_*`, `.stealthy_*`) e o campo `model_manager` foram mantidos por ora.
+`test-adp_retrain` (54/54), `test-validation` (20/20) e exemplo mínimo cria 2 conceitos com os nomes
+novos (os antigos não existem mais). Helpers internos `remind_*` (do `adp_recurrent`) e o campo
+`model_manager` foram mantidos por ora; os helpers do `adp_retrain` foram renomeados para
+`.adp_retrain_*`.
 
 ### Pendente — precisa de decisão sua
 

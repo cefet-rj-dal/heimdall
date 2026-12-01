@@ -16,7 +16,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-Detecting a drift is only useful if the model reacts to it. `stealthy()` wraps
+Detecting a drift is only useful if the model reacts to it. `adp_retrain()` wraps
 a classifier and a drift detector: at every call to `fit()` it checks the new
 batch for drift and, when one is found, discards the old training data and
 retrains the model on the new concept.
@@ -53,7 +53,7 @@ model with it. The classifier is a naive Bayes model from `daltoolbox`.
 
 ```{r}
 run_stream <- function(detector) {
-  model <- stealthy(cla_nb("target", c("FALSE", "TRUE")), detector, warmup_size = 100)
+  model <- adp_retrain(cla_nb("target", c("FALSE", "TRUE")), detector, warmup_size = 100)
   results <- NULL
   for (b in 2:max(batch)) {
     train <- batch == (b - 1)
@@ -107,7 +107,7 @@ c(
 
 ## Choosing the detector
 
-`stealthy()` decides what to feed the detector from its class:
+`adp_retrain()` decides what to feed the detector from its class:
 
 - error-based detectors (such as `dfr_ddm()`) receive the mistakes of the model
   on the new batch, so they react to **real** concept drift;

@@ -37,19 +37,6 @@ f1_aggregate <- function(TP, FP, FN) {
   if (den > 0) 2 * sum(TP) / den else NA_real_
 }
 
-#' @title Aggregate F1 (deprecated name)
-#' @description Deprecated alias of [f1_aggregate()], kept for backward compatibility.
-#' @param TP True positives, one value per batch.
-#' @param FP False positives, one value per batch.
-#' @param FN False negatives, one value per batch.
-#' @return See [f1_aggregate()].
-#' @examples
-#' f1_agregado(TP = c(8, 6), FP = c(2, 3), FN = c(5, 4))
-#' @export
-f1_agregado <- function(TP, FP, FN) {
-  f1_aggregate(TP, FP, FN)
-}
-
 #' @title F1 Calculator
 #' @description Class for the F1 of one batch, `2TP / (2TP + FP + FN)`. It is the metric the
 #' `slct_error_metrics()` and `slct_psi_then_error()` selectors use to measure how a stored concept

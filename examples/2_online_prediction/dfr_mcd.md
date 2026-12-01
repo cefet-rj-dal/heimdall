@@ -6,17 +6,17 @@ output:
 ---
 # Maximum Concept Discrepancy (MCD-DD) Online Prediction Example
 
-`dfr_mcd()` trains a contrastive set encoder on sub-windows and signals drift when concept discrepancy exceeds a learned quantile. In this online prediction workflow, `dfr_mcd()` is plugged into `stealthy()` to monitor **virtual concept drift (multivariate)** and retrain the classifier whenever a drift is reported.
+`dfr_mcd()` trains a contrastive set encoder on sub-windows and signals drift when concept discrepancy exceeds a learned quantile. In this online prediction workflow, `dfr_mcd()` is plugged into `adp_retrain()` to monitor **virtual concept drift (multivariate)** and retrain the classifier whenever a drift is reported.
 
 Reference: Wan, K., Liang, Y., and Yoon, S. (2024). *Online drift detection with maximum concept discrepancy*. ACM SIGKDD. <doi:10.1145/3637528.3672016>
 
 ## Learning goal
 
-This example shows how to plug `dfr_mcd()` into `stealthy()` for adaptive online classification:
+This example shows how to plug `dfr_mcd()` into `adp_retrain()` for adaptive online classification:
 
 1. load the built-in stream `st_drift_examples$mv_vct_real_drift`;
 2. split the stream into sequential batches;
-3. wrap a decision tree classifier and `dfr_mcd()` inside `stealthy()`;
+3. wrap a decision tree classifier and `dfr_mcd()` inside `adp_retrain()`;
 4. evaluate prequential classification metrics and visualize the batches where drift triggered retraining.
 
 
@@ -52,7 +52,7 @@ df <- head(df, n_batches * batch_size)
 df$batch_index <- rep(seq_len(n_batches), each = batch_size)
 ordered_batches <- sort(unique(df$batch_index))
 
-model <- stealthy(
+model <- adp_retrain(
   model = daltoolbox::cla_dtree(target, slevels),
   drift_method = dfr_mcd(window_size = 100, n_sub = 5, m = 10, k = 4, hidden_size = 12, output_size = 12, epochs = 1, seed = 1),
   norm_class = nrm_memory(norm_class = daltoolbox::minmax()),
@@ -106,7 +106,7 @@ for (batch in ordered_batches[-1]) {
 ```
 
 ```
-## Stealthy detected a drift, discarding old data
+## adp_retrain detected a drift, discarding old data
 ```
 
 ``` r

@@ -152,25 +152,3 @@ check_concept.concept_pool_inactive <- function(obj, X, y) {
 }
 
 
-#' @title Manager (deprecated name)
-#' @description Deprecated alias of [concept_pool()].
-#' @param model_selector Selector that chooses the stored concept to reuse.
-#' @param model_deleter Selector that chooses the slot to replace when every slot is used.
-#' @param n_slots Number of slots.
-#' @param history_order See [concept_pool()].
-#' @param history_init See [concept_pool()].
-#' @return A `concept_pool` object.
-#' @export
-manager <- function(model_selector, model_deleter, n_slots = 1,
-                    history_order = c("before", "after"), history_init = c("none", "blocks")) {
-  concept_pool(model_selector, model_deleter, n_slots,
-               match.arg(history_order), match.arg(history_init))
-}
-
-#' @title Inactive manager (deprecated name)
-#' @description Deprecated alias of [concept_pool_inactive()].
-#' @return A `concept_pool_inactive` object.
-#' @export
-manager_inactive <- function() {
-  concept_pool_inactive()
-}

@@ -40,14 +40,3 @@ select_model.evt_redundant <- function(obj, concept_list, valid_indices = NULL, 
   if (is.null(pair)) return(select_model(evt_least_used(), concept_list))
   pair[which.min(qtys[pair])]
 }
-
-#' @title Redundant deleter (deprecated name)
-#' @description Deprecated alias of [evt_redundant()].
-#' @param numerical_cols Names of the numerical features (see [slct_psi()]).
-#' @param n_tiles Number of quantile bins of the numerical PSI.
-#' @param min_qty Minimum number of active batches for a concept to be eligible for removal.
-#' @return A `evt_redundant` object.
-#' @export
-slct_redundant <- function(numerical_cols = NULL, n_tiles = 10, min_qty = 5) {
-  evt_redundant(numerical_cols = numerical_cols, n_tiles = n_tiles, min_qty = min_qty)
-}

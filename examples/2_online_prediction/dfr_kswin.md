@@ -81,8 +81,8 @@ old_start_batch <- ordered_batches[1]
 # Simulation parameters
 warmup_size <- batch_size * 2 # 
 monitoring_step <- batch_size # Process data in batch_size frequency
-# Define the stealthy model
-model <- stealthy(
+# Define the adp_retrain model
+model <- adp_retrain(
   model=daltoolbox::cla_dtree(target, slevels), # Naive Bayes Classifier
   drift_method=dfr_kswin(
     target_feat='serie', window_size=100, stat_size=50, alpha=0.0001
@@ -182,7 +182,7 @@ for (batch in ordered_batches[2:length(ordered_batches)]){
 ```
 
 ```
-## Stealthy detected a drift, discarding old data
+## adp_retrain detected a drift, discarding old data
 ```
 
 ```
@@ -191,7 +191,7 @@ for (batch in ordered_batches[2:length(ordered_batches)]){
 ```
 
 ```
-## Stealthy detected a drift, discarding old data
+## adp_retrain detected a drift, discarding old data
 ```
 
 ```

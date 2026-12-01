@@ -18,10 +18,10 @@ test_that("ecdd rejects an average run length it cannot calibrate", {
   }
 })
 
-test_that("stealthy validates its strategy arguments", {
-  expect_error(stealthy(model = NULL, drift_method = dfr_ddm(), class_balance = "nope"), NULL)
-  expect_error(stealthy(model = NULL, drift_method = dfr_ddm(), obsolete_model = "nope"), NULL)
-  expect_error(stealthy(model = NULL, drift_method = dfr_ddm(), th = 2), "between 0 and 1")
+test_that("adp_retrain validates its strategy arguments", {
+  expect_error(adp_retrain(model = NULL, drift_method = dfr_ddm(), class_balance = "nope"), NULL)
+  expect_error(adp_retrain(model = NULL, drift_method = dfr_ddm(), obsolete_model = "nope"), NULL)
+  expect_error(adp_retrain(model = NULL, drift_method = dfr_ddm(), th = 2), "between 0 and 1")
 })
 
 test_that("multi criteria validates its arguments", {

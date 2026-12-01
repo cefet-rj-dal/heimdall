@@ -104,16 +104,6 @@ adp_recurrent <- function(method, drift_method, model_manager = concept_pool_ina
   obj
 }
 
-#' @title REMIND (deprecated name)
-#' @description Deprecated alias of [adp_recurrent()]. `remind` was the dissertation name of the
-#'  recurrent-concept adaptive model; use [adp_recurrent()] instead.
-#' @param ... Arguments passed to [adp_recurrent()].
-#' @return An `adp_recurrent` object.
-#' @export
-remind <- function(...) {
-  adp_recurrent(...)
-}
-
 #' @noRd
 #' @description Empty concept. `uid` is assigned at its first training; `slot` is the concept_pool slot
 #'  it came from (0 = new); `history` keeps the learned limits and `cache` the selector's state.
