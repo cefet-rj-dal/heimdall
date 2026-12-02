@@ -6,6 +6,7 @@ Authors@R:
     person(given = "Lucas", family = "Tavares", role = c("aut"), email = "lucas.giusti@eic.cefet-rj.br"),
     person(given = "Leonardo", family = "Carvalho", role = c("aut"), email = "lm.carvalho@petrobras.com.br"),
     person(given = "Rodrigo", family = "Machado", role = c("aut"), email = "rodrigo.machado@eic.cefet-rj.br"),
+    person(given = "Rafaelli", family = "Coutinho", role = c("aut"), email = "rafaelli.coutinho@cefet-rj.br"),
     person(given = "Diego", family = "Carvalho", role = c("ctb"), email = "d.carvalho@ieee.org"),
     person(given = "Esther", family = "Pacitti", role = c("ctb"), email = "Esther.Pacitti@lirmm.fr"),
     person(given = "Fabio", family = "Porto", role = c("ctb"), email = "fporto@lncc.br"),

@@ -104,11 +104,6 @@ for (i in seq_len(nrow(serie))){
 }
 ```
 
-```
-## Error:
-## ! The Python package 'pydaltoolboxdp' is required. Install it in the Python environment selected by reticulate.
-```
-
 
 
 ``` r
@@ -117,8 +112,8 @@ detection[detection$type == 'drift',]
 ```
 
 ```
-## [1] idx   event type 
-## <0 rows> (or 0-length row.names)
+##     idx event  type
+## 260 260  TRUE drift
 ```
 
 ```
@@ -131,15 +126,12 @@ detection[detection$type == 'drift',]
 ``` r
 # Display the alarms on top of one monitored variable.
 plot(x=serie$i, y=serie$serie2)
-```
-
-![plot of chunk unnamed-chunk-10](fig/dfr_aedd/unnamed-chunk-10-1.png)
-
-``` r
 for (drift_index in detection[detection$type == 'drift', 'idx']) {
   abline(v=drift_index, col='red', lty=2)
 }
 ```
+
+![plot of chunk unnamed-chunk-10](fig/dfr_aedd/unnamed-chunk-10-1.png)
 
 
 ``` r
@@ -147,5 +139,5 @@ print(paste('Successfull run at', Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 13:30:17.262848"
+## [1] "Successfull run at 2026-12-02 14:17:40.32889"
 ```

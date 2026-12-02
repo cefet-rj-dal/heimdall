@@ -186,11 +186,18 @@ for (batch in ordered_batches[2:length(ordered_batches)]){
 
 ```
 ## [1] "Time Step:5"
+## [1] "Time Step:6"
+## [1] "Time Step:7"
 ```
 
 ```
-## Error:
-## ! The Python package 'pydaltoolboxdp' is required. Install it in the Python environment selected by reticulate.
+## adp_retrain detected a drift, discarding old data
+```
+
+```
+## [1] "Time Step:8"
+## [1] "Time Step:9"
+## [1] "Time Step:10"
 ```
 
 ``` r
@@ -207,9 +214,15 @@ results
 
 ```
 ##   Batch Index tp fp tn fn drifted        elap
-## 1           2  0  0  0  0       0 0.002624989
-## 2           3 20  0 26  4       0 0.010941982
-## 3           4 20  0 29  1       0 0.032618999
+## 1           2  0  0  0  0       0 0.001636028
+## 2           3 20  0 26  4       0 0.011178017
+## 3           4 20  0 29  1       0 0.030126810
+## 4           5 20  3 23  4       0 1.956412792
+## 5           6  0  0 19 31       0 0.026592970
+## 6           7  0  0  0  0       1 0.030008078
+## 7           8 18  4 25  3       0 0.004018068
+## 8           9 21  4 17  8       0 0.019726992
+## 9          10 20  1 25  4       0 1.667067051
 ```
 
 
@@ -229,18 +242,15 @@ print(paste('Precision', precision, 'Recall', recall, 'F1', f1, 'Accuracy', accu
 ```
 
 ```
-## [1] "Precision 1 Recall 0.888888888888889 F1 0.941176470588235 Accuracy 0.95"
+## [1] "Precision 0.908396946564885 Recall 0.683908045977011 F1 0.780327868852459 Accuracy 0.808571428571429"
 ```
 
 ``` r
 plot(x=seq_len(nrow(df)), y=df$serie1, col=as.numeric(df[[target]]))
 abline(v=250, col='blue', lty=2)
-```
-
-![plot of chunk unnamed-chunk-9](fig/dfr_aedd/unnamed-chunk-9-1.png)
-
-``` r
 for (drift_index in results[results['drifted'] == 1, 'Batch Index']) {
   abline(v=drift_index*batch_size, col='red', lty=2)
 }
 ```
+
+![plot of chunk unnamed-chunk-9](fig/dfr_aedd/unnamed-chunk-9-1.png)
