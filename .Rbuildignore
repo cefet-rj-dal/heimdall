@@ -17,3 +17,4 @@
 ^\.githooks$
 ^\.gitattributes$
 ^cran-comments\.md$
+^check_run\.log$
