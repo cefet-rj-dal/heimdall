@@ -278,9 +278,15 @@ família de detector, **sem `if (inherits(...))`**; `dummy` (passive/inactive) c
 | `evictor` | `ac_selector.R` | Base dos descartadores; `evict()` escolhe o slot a substituir. |
 | `evt_least_used` | `slct_less_used.R` | *Evictor*: descarta o conceito menos usado. |
 | `evt_redundant` | `slct_redundant.R` | *Evictor*: descarta o menos usado do par de conceitos mais parecidos (PSI). |
+| `model_trainer` / `train_static` / `train_retrain` / `train_incremental` | `ac_trainer.R` | **Atividade de treino** (variação, escopo concept): como um conceito existente evolui. `advance_concept()`. |
+| `rare_policy` / `rare_keep` / `rare_drop` | `ac_policy.R` | **Atividade opcional** (admissão de lote, escopo drift_workflow): o que fazer com lote raro. `rare_dropped()`. |
+| `record_policy` / `rec_always` / `rec_stable` | `ac_policy.R` | **Atividade opcional** (registro no limite, escopo concept): quais lotes alimentam os limites. `record_limits()`. |
+| `concept_ranker` / `rank_ratio` / `rank_psi` | `ac_selector.R` | **Variação** (escopo concept): critério do *check* para escolher conceito no predict. `rank_criterion()`. |
+| `adapt_*` (`adapt_static`/`retrain`/`incremental`/`reset`) | `ac_reference.R` | **Referências — baselines** gerais de drift (derivações degeneradas sobre `concept_pool_inactive`). |
+| `recurrent_incremental` / `recurrent_ensemble` | `ac_reference.R` | **Referências — método recorrente** (REMIND-I / REMIND-E), sobre `concept_pool`, defaults do artigo. |
 | `memory_manager` | `ac_memory_manager.R` | Janela de dados do conceito + contrato de balanceamento. |
 | `memory_basic` / `memory_undersampling` / `memory_oversampling` | idem / `memory_*.R` | Sem balanceamento / undersampling / SMOTE. |
-| `mt_f1`, `cm_metrics`, `f1_aggregate` | `metrics.R` | Métricas de F1 (`f1_agregado` = alias depreciado). |
+| `mt_f1`, `cm_metrics`, `f1_aggregate` | `metrics.R` | Métricas de F1 (aliases antigos removidos; sem `f1_agregado`). |
 | `drifter_input` (generic) | `ac_drifter.R` | Decide, por família de detector, o sinal monitorado; costura entre wrappers e detectores. |
 
 ---

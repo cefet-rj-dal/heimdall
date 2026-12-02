@@ -401,9 +401,16 @@ cenários que exercitam os dois ramos de cada flag) e commitado/pushado.
   `history_init="blocks" → train_size ≥ 2·lote` é data-dependente (batch só é conhecido no 1º treino) —
   fica como guard de runtime. Um conjunto `Rl` formal só se justifica se surgirem regras inter-atividade
   (evolução ii).
-- **FALTA (i):** referências como **derivação + instanciação** (construtores nomeados no heimdall;
-  encolher o `config.R` do msc-rodrigo). Decisão de API pendente (quais referências, assinaturas,
-  fronteira heimdall × msc-rodrigo).
+- **Referências como derivação + instanciação** (`ac_reference.R`): construtores nomeados que fixam a
+  *derivação* (variantes de atividade) e expõem os *parâmetros* (method, train_size, tuning) com os
+  **defaults do artigo**. Duas famílias (decisão do autor): baselines gerais `adapt_*`
+  (`adapt_static`/`adapt_retrain`/`adapt_incremental`/`adapt_reset`, derivações degeneradas sobre
+  `concept_pool_inactive`) e o método recorrente `recurrent_*` (`recurrent_incremental` = REMIND-I,
+  `recurrent_ensemble` = REMIND-E, sobre `concept_pool`). Mapeados fielmente ao `config.R`
+  (undersampling, `history_init="blocks"`, `rare_drop`, `rec_always`, `tol_quantile=0.8`, `n_slots=20`…).
+  Smoke test: os 6 montam e rodam, comportamentos distintos (baselines = conceito único/reset;
+  `recurrent_*` = reuso recorrente). **E6-(i) COMPLETO.** Falta: encolher o `config.R` do msc-rodrigo
+  para chamar os construtores (fora do heimdall) e re-rodar os experimentos.
 
 ### Pendente — próximas fases
 
