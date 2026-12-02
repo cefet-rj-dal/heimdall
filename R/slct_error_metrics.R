@@ -51,12 +51,12 @@ update_concept.slct_error_metrics <- function(obj, concept, X, y, phase = "obser
 }
 
 # Leave-one-block-out (only with init_blocks = TRUE): the training window is split into K blocks as
-# in init_history.slct_psi; for each block, `trainer` (given by REMIND) trains a stand-alone concept
-# on the rest of the window, and the gap is its error on the block minus its error on the rest
-# (the same in-sample reference as the gaps recorded online). Costs K trainings per new concept.
+# in init_history.slct_psi; for each block, `fit_block` (given by the recurrent line) trains a
+# stand-alone concept on the rest of the window, and the gap is its error on the block minus its error
+# on the rest (the same in-sample reference as the gaps recorded online). Costs K trainings per concept.
 #' @export
-init_history.slct_error_metrics <- function(obj, concept, block_size, trainer = NULL, ...) {
-  if (!isTRUE(obj$init_blocks) || !is.null(obj$tolerance) || is.null(trainer)) return(concept)
+init_history.slct_error_metrics <- function(obj, concept, block_size, fit_block = NULL, ...) {
+  if (!isTRUE(obj$init_blocks) || !is.null(obj$tolerance) || is.null(fit_block)) return(concept)
   x <- concept$memory$X
   y <- concept$memory$y
   K <- NROW(x) %/% block_size
@@ -64,7 +64,7 @@ init_history.slct_error_metrics <- function(obj, concept, block_size, trainer = 
   offset <- NROW(x) - K * block_size
   h <- vapply(seq_len(K), function(k) {
     idx <- offset + ((k - 1) * block_size + 1):(k * block_size)
-    cn <- trainer(x[-idx, , drop = FALSE], y[-idx, , drop = FALSE])
+    cn <- fit_block(x[-idx, , drop = FALSE], y[-idx, , drop = FALSE])
     if (is.null(cn)) return(NA_real_)
     res <- slct_error_values(obj, cn, x[idx, , drop = FALSE], y[idx, , drop = FALSE])
     res$err_batch - res$err_concept

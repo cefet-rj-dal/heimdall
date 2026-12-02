@@ -2,8 +2,9 @@
 #' @description Each stored concept has an autoencoder trained on its memory (in the concept's
 #'  one-hot and normalized space). A concept is accepted when the PSI between the reconstruction
 #'  errors of its autoencoder on the current batch and on its memory is within its limit; the
-#'  accepted concept with the smallest PSI is selected. With `training_mode = "incremental"`, the
-#'  autoencoder of the active concept is updated with every batch it receives.
+#'  accepted concept with the smallest PSI is selected. With an incremental trainer
+#'  ([train_incremental()]), the autoencoder of the active concept is updated with every batch it
+#'  receives.
 #' @param encoding_size Number of units of the encoding layer.
 #' @param ae_class Autoencoder constructor (e.g. `daltoolboxdp::autoenc_ed`).
 #' @param batch_size Batch size of the autoencoder training.
@@ -65,7 +66,7 @@ select_model.slct_ae <- function(obj, concept_list, valid_indices, X, y) {
 
 #' @export
 update_concept.slct_ae <- function(obj, concept, X, y, phase = "observe", record = TRUE,
-                                   training_mode = "incremental", ...) {
+                                   trainer = train_incremental(), ...) {
   st <- concept$cache$slct_ae
   
   if (phase == "observe") {
@@ -82,8 +83,8 @@ update_concept.slct_ae <- function(obj, concept, X, y, phase = "observe", record
     return(limit_record(obj$limit, concept, psi))
   }
 
-  # phase "adapt": only the incremental mode keeps the autoencoder input space.
-  if (training_mode != "incremental" || is.null(st$ae_model) ||
+  # phase "adapt": only incremental training keeps the autoencoder input space.
+  if (!inherits(trainer, "train_incremental") || is.null(st$ae_model) ||
       !identical(st$pipeline, concept$pipeline)) return(concept)
   x_new <- slct_ae_input(st$pipeline, X)
   ae_model <- st$ae_model
@@ -125,13 +126,13 @@ slct_ae_marker <- function(ae_model, x) {
 }
 # Leave-one-block-out (only with init_blocks = TRUE): as in init_history.slct_psi, but each block is
 # compared with the rest through an autoencoder trained on the rest (K autoencoders per new concept).
-# `trainer` (given by REMIND) builds a stand-alone concept on the rest with the steps of a new concept
-# (memory, one-hot, balancing, normalization, model, threshold): the block never enters the one-hot or
-# the normalization of its autoencoder, so nothing of the block leaks into its own score.
-# Without `trainer`, the concept's own
+# `fit_block` (given by the recurrent line) builds a stand-alone concept on the rest with the steps of
+# a new concept (memory, one-hot, balancing, normalization, model, threshold): the block never enters
+# the one-hot or the normalization of its autoencoder, so nothing of the block leaks into its own score.
+# Without `fit_block`, the concept's own
 # preprocessing is used (fitted on the whole window, block included).
 #' @export
-init_history.slct_ae <- function(obj, concept, block_size, trainer = NULL, ...) {
+init_history.slct_ae <- function(obj, concept, block_size, fit_block = NULL, ...) {
   if (!isTRUE(obj$init_blocks) || !is.null(obj$max_psi) || is.null(concept$model)) return(concept)
   x <- concept$memory$X
   y <- concept$memory$y
@@ -140,11 +141,11 @@ init_history.slct_ae <- function(obj, concept, block_size, trainer = NULL, ...) 
   offset <- NROW(x) - K * block_size
   h <- vapply(seq_len(K), function(k) {
     idx <- offset + ((k - 1) * block_size + 1):(k * block_size)
-    rest <- if (is.null(trainer)) {
+    rest <- if (is.null(fit_block)) {
       r <- concept
       r$memory$X <- x[-idx, , drop = FALSE]
       r
-    } else trainer(x[-idx, , drop = FALSE], y[-idx, , drop = FALSE])
+    } else fit_block(x[-idx, , drop = FALSE], y[-idx, , drop = FALSE])
     if (is.null(rest)) return(NA_real_)
     st <- slct_ae_state(obj, rest)
     slct_psi_numerical(slct_ae_marker(st$ae_model, slct_ae_input(st$pipeline, x[idx, , drop = FALSE])),

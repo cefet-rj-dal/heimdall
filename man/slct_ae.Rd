@@ -48,6 +48,7 @@ A \code{slct_ae} object.
 Each stored concept has an autoencoder trained on its memory (in the concept's
 one-hot and normalized space). A concept is accepted when the PSI between the reconstruction
 errors of its autoencoder on the current batch and on its memory is within its limit; the
-accepted concept with the smallest PSI is selected. With \code{training_mode = "incremental"}, the
-autoencoder of the active concept is updated with every batch it receives.
+accepted concept with the smallest PSI is selected. With an incremental trainer
+(\code{\link[=train_incremental]{train_incremental()}}), the autoencoder of the active concept is updated with every batch it
+receives.
 }

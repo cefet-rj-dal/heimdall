@@ -57,8 +57,8 @@ check_concept <- function(obj, X, y) {
 #' @param concept The active concept.
 #' @param X Current batch (features).
 #' @param y Current batch (target).
-#' @param ... `stage`, `record` and `training_mode` (concept_pool); `phase`, `record` and
-#'  `training_mode` (selector).
+#' @param ... `stage`, `record` and `trainer` (concept_pool); `phase`, `record` and
+#'  `trainer` (selector).
 #' @return The updated concept.
 #' @export
 update_concept <- function(obj, concept, X, y, ...) {

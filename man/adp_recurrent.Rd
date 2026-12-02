@@ -9,9 +9,8 @@ adp_recurrent(
   drift_method,
   model_manager = concept_pool_inactive(),
   memory = memory_basic(),
-  training_mode = c("static", "retrain", "incremental"),
+  trainer = train_static(),
   train_size,
-  epochs_incremental = NULL,
   th = NULL,
   check = NULL,
   warmup_size = 100,
@@ -33,17 +32,13 @@ adp_recurrent(
 \item{memory}{Memory prototype: stores the data window of each concept and balances the
 training data of every full training (first training and retrain).}
 
-\item{training_mode}{How a concept's model evolves after its first (full) training:
-\describe{
-\item{\code{"static"}}{never updated; the concept memory is frozen.}
-\item{\code{"retrain"}}{retrained from scratch on the concept memory at every batch.}
-\item{\code{"incremental"}}{updated with the current batch only, keeping weights and preprocessors.}
-}}
+\item{trainer}{Training activity: how a concept's model evolves after its first (full) training
+(a variation point of the line). A \code{\link[=model_trainer]{model_trainer()}} object: \code{\link[=train_static]{train_static()}} (default; frozen),
+\code{\link[=train_retrain]{train_retrain()}} (retrained from scratch on the concept memory at every batch) or
+\code{\link[=train_incremental]{train_incremental()}} (updated with the current batch only, keeping weights and preprocessing).}
 
 \item{train_size}{Number of rows needed to train a new concept. It is also the size of the
 sliding windows: the buffer of recent rows and the memory of each concept.}
-
-\item{epochs_incremental}{Epochs of each incremental update. \code{NULL} keeps the model's \code{epochs}.}
 
 \item{th}{Decision threshold. \code{NULL} (default): each concept uses the threshold in
 {0.05, ..., 0.95} with the highest F1 on its own memory, recomputed when its model or data
@@ -98,9 +93,8 @@ model <- adp_recurrent(
  drift_method = dfr_passive(),
  model_manager = concept_pool(slct_psi(n_tiles = 5), evt_least_used(), n_slots = 20),
  memory = memory_undersampling(),
- training_mode = "incremental",
+ trainer = train_incremental(epochs = 5),
  train_size = 5000,
- epochs_incremental = 5,
  check = slct_psi(n_tiles = 5, tol_quantile = 0.8)
 )
 }

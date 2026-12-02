@@ -15,8 +15,8 @@ update_concept(obj, concept, X, y, ...)
 
 \item{y}{Current batch (target).}
 
-\item{...}{\code{stage}, \code{record} and \code{training_mode} (concept_pool); \code{phase}, \code{record} and
-\code{training_mode} (selector).}
+\item{...}{\code{stage}, \code{record} and \code{trainer} (concept_pool); \code{phase}, \code{record} and
+\code{trainer} (selector).}
 }
 \value{
 The updated concept.

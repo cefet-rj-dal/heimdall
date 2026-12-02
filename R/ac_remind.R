@@ -14,15 +14,12 @@
 #'  `concept_pool_inactive()` never reuses them (every drift creates a new concept).
 #' @param memory Memory prototype: stores the data window of each concept and balances the
 #'  training data of every full training (first training and retrain).
-#' @param training_mode How a concept's model evolves after its first (full) training:
-#'  \describe{
-#'    \item{`"static"`}{never updated; the concept memory is frozen.}
-#'    \item{`"retrain"`}{retrained from scratch on the concept memory at every batch.}
-#'    \item{`"incremental"`}{updated with the current batch only, keeping weights and preprocessors.}
-#'  }
+#' @param trainer Training activity: how a concept's model evolves after its first (full) training
+#'  (a variation point of the line). A [model_trainer()] object: [train_static()] (default; frozen),
+#'  [train_retrain()] (retrained from scratch on the concept memory at every batch) or
+#'  [train_incremental()] (updated with the current batch only, keeping weights and preprocessing).
 #' @param train_size Number of rows needed to train a new concept. It is also the size of the
 #'  sliding windows: the buffer of recent rows and the memory of each concept.
-#' @param epochs_incremental Epochs of each incremental update. `NULL` keeps the model's `epochs`.
 #' @param th Decision threshold. `NULL` (default): each concept uses the threshold in
 #'  {0.05, ..., 0.95} with the highest F1 on its own memory, recomputed when its model or data
 #'  change. A number fixes the threshold for every concept.
@@ -55,9 +52,8 @@
 #'  drift_method = dfr_passive(),
 #'  model_manager = concept_pool(slct_psi(n_tiles = 5), evt_least_used(), n_slots = 20),
 #'  memory = memory_undersampling(),
-#'  training_mode = "incremental",
+#'  trainer = train_incremental(epochs = 5),
 #'  train_size = 5000,
-#'  epochs_incremental = 5,
 #'  check = slct_psi(n_tiles = 5, tol_quantile = 0.8)
 #' )
 #' }
@@ -66,22 +62,23 @@
 #' @export
 adp_recurrent <- function(method, drift_method, model_manager = concept_pool_inactive(),
                    memory = memory_basic(),
-                   training_mode = c("static", "retrain", "incremental"),
-                   train_size, epochs_incremental = NULL, th = NULL, check = NULL,
+                   trainer = train_static(),
+                   train_size, th = NULL, check = NULL,
                    warmup_size = 100, rare_batches = c("keep", "drop"),
                    history_rule = c("no_drift", "always"), check_rank = c("ratio", "psi"),
                    preprocess = NULL, verbose = FALSE) {
   stopifnot(is.numeric(train_size), length(train_size) == 1, train_size > 0)
+  if (!inherits(trainer, "model_trainer"))
+    stop("trainer must be a model_trainer() object (train_static/train_retrain/train_incremental)")
   if (!is.null(check) && !inherits(check, "slct_psi"))
     stop("check must be NULL or a slct_psi() object")
-  
+
   obj <- drift_workflow(drift_method, warmup_size, verbose)
   obj$method <- method
   obj$model_manager <- model_manager
   obj$memory <- memory
-  obj$training_mode <- match.arg(training_mode)
+  obj$trainer <- trainer
   obj$train_size <- as.integer(train_size)
-  obj$epochs_incremental <- epochs_incremental
   obj$th <- th
   if (!is.null(check)) check$limit$key <- "check_psi"   # own history, independent of the selector
   obj$check <- check
@@ -267,8 +264,8 @@ remind_manage <- function(obj, x, y) {
     !(obj$drifted && !inherits(obj$drift_method, "dfr_passive"))
   
   obj$act_concept <- update_concept(obj$model_manager, obj$act_concept, x, y, stage = "before",
-                                    record = record, training_mode = obj$training_mode)
-  
+                                    record = record, trainer = obj$trainer)
+
   if (obj$drifted) {
     previous <- obj$act_concept
     obj$model_manager <- add_concept(obj$model_manager, previous)
@@ -280,82 +277,65 @@ remind_manage <- function(obj, x, y) {
   }
   
   obj$act_concept <- update_concept(obj$model_manager, obj$act_concept, x, y, stage = "after",
-                                    record = record, training_mode = obj$training_mode)
+                                    record = record, trainer = obj$trainer)
   obj
 }
 
 #' @noRd
-#' @description Updates the data windows and the model of the active concept.
-#'  Without a model: full training on the buffer (every mode). With a model, `training_mode`
-#'  decides: static (nothing), retrain (full training on the concept memory) or incremental
-#'  (update with the current batch only, when it is usable).
+#' @description Training resources of the active line, the context the training activities need:
+#'  classifier, memory prototype, preprocessing pipeline and the window/warmup sizes.
+.train_rsrc <- function(obj) {
+  list(method = obj$method, memory = obj$memory, preprocess = obj$preprocess,
+       train_size = obj$train_size, warmup_size = obj$warmup_size)
+}
+
+#' @noRd
+#' @description Updates the data windows and the model of the active concept. A new concept (no model)
+#'  gets the shared first full training on the buffer; an existing concept evolves as the line's
+#'  training activity (`obj$trainer`: static / retrain / incremental) prescribes.
 remind_train <- function(obj, x, y, usable) {
-  push <- function(win) {
-    win$x <- rbind(win$x, x)
-    win$y <- rbind(win$y, y)
-    n <- nrow(win$x)
-    if (n > obj$train_size) {
-      keep <- (n - obj$train_size + 1):n
-      win$x <- win$x[keep, , drop = FALSE]
-      win$y <- win$y[keep, , drop = FALSE]
-    }
-    win
-  }
-  
   concept <- obj$act_concept
-  is_new <- is.null(concept$model)
-  mode <- obj$training_mode
-  
-  # 1. Data
-  if (!is_new && mode != "static") {
-    win <- push(list(x = concept$memory$X, y = concept$memory$y))
-    concept$memory <- fit(obj$memory, win$x, win$y)
-    concept$version$data <- concept$version$data + 1
-  }
-  obj$buffer <- push(obj$buffer)
+  rsrc <- .train_rsrc(obj)
+
+  # Buffer and batch count advance on every batch, for every line.
+  obj$buffer <- .push_window(obj$buffer, x, y, obj$train_size)
   concept$qty <- concept$qty + 1
   obj$act_concept <- concept
-  
-  # 2. Model
-  if (!is_new && mode == "static") return(obj)
-  start <- proc.time()[["elapsed"]]
-  
-  if (!is_new && mode == "incremental") {
-    if (!usable) return(obj)
-    model <- concept$model
-    if (!is.null(obj$epochs_incremental)) model$epochs <- obj$epochs_incremental
-    concept$model <- fit(model, cbind(project(concept, x), y))
-    concept$version$model <- concept$version$model + 1
-    
-  } else {
-    if (is_new && NROW(obj$buffer$x) < obj$train_size) return(obj)
-    if (is_new && identical(obj$model_manager$history_init, "blocks") && obj$train_size < 2 * NROW(x))
-      stop("history_init = 'blocks' requires train_size >= 2 x batch size")
-    mem <- if (is_new) fit(obj$memory, obj$buffer$x, obj$buffer$y) else concept$memory
-    concept$pipeline <- fit(obj$preprocess, mem$X)
-    xp <- transform(concept$pipeline, mem$X)
-    train <- memory_balance(obj$memory, xp, mem$y)   # balance on the projected (numeric) features
-    if (nrow(train$X) < obj$warmup_size) return(obj)
-    concept$model <- fit(obj$method, cbind(train$X, train$y))
-    
-    if (is_new) {
-      concept$memory <- mem
-      concept$history <- list()
-      concept$cache <- list()
-      # trainer: called by slct_error_metrics and slct_ae (init_blocks = TRUE); the PSI selectors ignore it.
-      concept <- init_history(obj$model_manager, concept, NROW(x),
-                              trainer = function(xt, yt) remind_fit_concept(obj, xt, yt))
-      if (!is.null(obj$check) && identical(obj$model_manager$history_init, "blocks"))
-        concept <- init_history(obj$check, concept, NROW(x))
-      concept$version <- list(data = 0, model = 0)
-      obj$n_created <- obj$n_created + 1L
-      concept$uid <- obj$n_created
-    } else {
-      concept$version$model <- concept$version$model + 1
+
+  # Existing concept: the training activity (variation point) decides how it evolves.
+  if (!is.null(concept$model)) {
+    start <- proc.time()[["elapsed"]]
+    res <- advance_concept(obj$trainer, concept, x, y, usable, rsrc)
+    obj$act_concept <- res$concept
+    if (res$trained) {
+      obj$trained <- TRUE
+      obj$fallback_concept <- NULL
+      obj$time_training <- proc.time()[["elapsed"]] - start
     }
-    obj$fallback_concept <- NULL
+    return(obj)
   }
-  
+
+  # New concept: shared first full training (backbone of every line).
+  if (NROW(obj$buffer$x) < obj$train_size) return(obj)
+  if (identical(obj$model_manager$history_init, "blocks") && obj$train_size < 2 * NROW(x))
+    stop("history_init = 'blocks' requires train_size >= 2 x batch size")
+  start <- proc.time()[["elapsed"]]
+  mem <- fit(obj$memory, obj$buffer$x, obj$buffer$y)
+  ft <- .full_train(concept, mem, rsrc)
+  if (!ft$trained) return(obj)
+  concept <- ft$concept
+  concept$memory <- mem
+  concept$history <- list()
+  concept$cache <- list()
+  # fit_block: called by slct_error_metrics and slct_ae (init_blocks = TRUE); the PSI selectors ignore it.
+  concept <- init_history(obj$model_manager, concept, NROW(x),
+                          fit_block = function(xt, yt) remind_fit_concept(obj, xt, yt))
+  if (!is.null(obj$check) && identical(obj$model_manager$history_init, "blocks"))
+    concept <- init_history(obj$check, concept, NROW(x))
+  concept$version <- list(data = 0, model = 0)
+  obj$n_created <- obj$n_created + 1L
+  concept$uid <- obj$n_created
+  obj$fallback_concept <- NULL
   obj$act_concept <- concept
   obj$trained <- TRUE
   obj$time_training <- proc.time()[["elapsed"]] - start
@@ -364,19 +344,15 @@ remind_train <- function(obj, x, y, usable) {
 
 #' @noRd
 #' @description Trains a stand-alone concept on (x, y) with the same steps as a new concept in
-#'  `remind_train()`: memory, preprocessing pipeline, balancing, model and decision threshold.
-#'  Used only by the leave-one-block-out start of the error tolerance
-#'  (`slct_error_metrics(init_blocks = TRUE)`). NULL when the balanced data has fewer rows than
-#'  `warmup_size`.
+#'  `remind_train()` (via [.full_train()]) plus the decision threshold. Used only by the
+#'  leave-one-block-out start of the error tolerance (`slct_error_metrics(init_blocks = TRUE)`).
+#'  NULL when the balanced data has fewer rows than `warmup_size`.
 remind_fit_concept <- function(obj, x, y) {
   concept <- new_concept(obj$memory)
   concept$memory <- fit(obj$memory, x, y)
-  concept$pipeline <- fit(obj$preprocess, concept$memory$X)
-  xp <- transform(concept$pipeline, concept$memory$X)
-  train <- memory_balance(obj$memory, xp, concept$memory$y)
-  if (nrow(train$X) < obj$warmup_size) return(NULL)
-  concept$model <- fit(obj$method, cbind(train$X, train$y))
-  remind_threshold(obj, concept)
+  ft <- .full_train(concept, concept$memory, .train_rsrc(obj))
+  if (!ft$trained) return(NULL)
+  remind_threshold(obj, ft$concept)
 }
 
 #' @noRd
