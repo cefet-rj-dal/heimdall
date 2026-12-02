@@ -63,11 +63,36 @@ print(plot(x=seq_len(nrow(serie)), y=serie$serie))
 model <- dfr_adwin(target_feat='serie')
 ```
 
+```
+## 
+```
+
+```
+## Using virtual environment '/opt/venv/dal' ...
+```
+
+```
+## + /opt/venv/dal/bin/python -m pip install --upgrade --no-user 'pydaltoolboxdp==>=0.6.1'
+```
+
+```
+## Error:
+## ! Error installing package(s): "'pydaltoolboxdp==>=0.6.1'"
+```
+
 
 ``` r
 # Run the sequential detection loop and record every drift alarm.
 detection <- NULL
 output <- list(obj=model, drift=FALSE)
+```
+
+```
+## Error:
+## ! object 'model' not found
+```
+
+``` r
 for (i in seq_len(nrow(serie))){
   output <- update_state(output$obj, serie$serie[i])
   if (output$drift){
@@ -126,6 +151,6 @@ print(paste('Successfull run at', Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 08:54:26.538819"
+## [1] "Successfull run at 2026-12-02 09:11:35.749801"
 ```
 

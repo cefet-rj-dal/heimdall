@@ -27,10 +27,6 @@ library(heimdall)
 ```
 
 ```
-## Warning: package 'heimdall' was built under R version 4.5.3
-```
-
-```
 ## 
 ## Attaching package: 'heimdall'
 ```
