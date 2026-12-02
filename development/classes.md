@@ -10,7 +10,8 @@ Todas as classes são S3 sobre `daltoolbox::dal_base()`, construídas pelo padr�
 
 **Como ler este documento:** §1 mostra a composição do `adp_recurrent` (a linha completa); §2 a gestão de
 conceitos; §3 a memória; §4 os dois modelos e a integração com os detectores; §5 as métricas; §6 traz a
-tabela com **todas as classes** e seu papel; §7 os genéricos S3; §8 o histórico das decisões de design.
+tabela com **todas as classes** e seu papel; §7 os genéricos S3 e o despacho. O histórico das decisões de
+design (E1–E8, E6, F3) está em [`historico.md`](historico.md) e [`refatoracao-model-manager.md`](refatoracao-model-manager.md).
 
 ---
 
@@ -319,34 +320,3 @@ As demais métricas da família (`mt_accuracy`, `mt_precision`, `mt_recall`, `mt
 | `init_history` | heimdall | `default`, `concept_pool`, `slct_psi/ae/error_metrics/psi_then_error/psi_then_best` |
 | `memory_balance` | heimdall | `memory_manager`, `memory_undersampling`, `memory_oversampling` |
 | `drifter_input` | heimdall | `drifter` (default), `error_based`, `dist_based` |
-
----
-
-## 8. Pontos que podem guiar a refatoração (observações, não decisões)
-
-- ~~**`concept` é uma `list` sem tipo.**~~ **Resolvido (E3):** virou classe S3 `new_concept()`, com
-  `project()` como método. (`history`/`cache` seguem como campos; ver item dos limites abaixo.)
-- ~~**`selector` com dois papéis**~~ **Resolvido (E4):** dois contratos — `select_model()` na base
-  `selector` e `evict()` na nova base `evictor` (os `evt_*` migraram para ela). O `concept_pool` usa
-  um `model_selector` (`selector`) e um `model_deleter` (`evictor`).
-- ~~**Pré-processamento espalhado.**~~ **Resolvido (E1):** no `adp_recurrent` é uma `trans_pipeline`
-  configurável (`one_hot()` + `zscore()` por default) ajustada por conceito; `project()` é o único
-  ponto de projeção (modelo, detector, seletores). `caret` saiu dos Imports. O `adp_retrain` mantém o
-  seu pré-processamento próprio **de propósito** (normalizador online `nrm_memory`; ver §4).
-- ~~**`adp_retrain` × `adp_recurrent` (relação confusa).**~~ **Resolvido (E5/E6):** base comum
-  `drift_workflow` (família de workflows de adaptação a desvio) + passo compartilhado `drift_step()`; a
-  diferença é a gestão de conceitos (cada subclasse é uma linha de experimento com backbone próprio).
-- ~~**Dependência não declarada:** `memory_oversampling` usa `smotefamily::SMOTE`.~~ **Resolvido (E2):**
-  passou a usar `daltoolbox::bal_oversampling()` (SMOTE do próprio daltoolbox), sem dependência nova.
-- ~~**Nome em português:** `f1_agregado`.~~ **Resolvido (E7/E8):** renomeado para `f1_aggregate` (sem
-  alias — nomes antigos foram removidos de propósito).
-- ~~**`mt_f1` × `mt_fscore`** (decisão D1).~~ **Resolvido (F3):** unificado numa só métrica, `mt_fscore`,
-  reimplementada por contagens com o contrato de seleção (0 quando erra tudo havendo positivo; `NA` só sem
-  positivo algum); `mt_f1` foi removido (fundido nela).
-- ~~**Flags em string + `if/else`** (`training_mode`, `rare_batches`, `history_rule`, `check_rank`).~~
-  **Resolvido (E6):** cada uma virou uma família de atividades plugável (`train_*`, `rare_*`, `rec_*`,
-  `concept_ranker`), com elemento neutro onde cabe; o `fit` é uma linha de experimento (ver
-  [`workflows.md`](workflows.md)). Referências (`adapt_*`, `recurrent_*`) como derivação + instanciação.
-- ~~**lógica de limites aprendidos solta (`slct_history_*`).**~~ **Resolvido (E3):** encapsulada no
-  componente **`learned_limit`** (fixo ou quantil) que cada seletor compõe; `history`/`cache` seguem
-  como dicionários no conceito (o `history` precisa continuar lá para o *pooling* entre conceitos).
