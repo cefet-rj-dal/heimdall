@@ -53,38 +53,23 @@ detector <- dfr_proton(
   embedding_cols = c("e1", "e2", "e3"),
   prob_cols = c("p1", "p2")
 )
-```
-
-```
-## Error in `dfr_proton()`:
-## ! could not find function "dfr_proton"
-```
-
-``` r
 model <- fit(detector, stream)
-```
-
-```
-## Error:
-## ! object 'detector' not found
-```
-
-``` r
 out <- model$drifter_output
-```
-
-```
-## Error:
-## ! object 'model' not found
-```
-
-``` r
 print(tail(out[, c("score", "base_score", "proto_score", "alpha")], 10))
 ```
 
 ```
-## Error:
-## ! object 'out' not found
+##          score base_score proto_score     alpha
+## 111 -0.3211684       -0.9   0.7648346 0.6523188
+## 112 -0.3123952       -0.9   0.7900679 0.6523188
+## 113 -0.3099895       -0.9   0.7969871 0.6523188
+## 114 -0.3127683       -0.9   0.7889948 0.6523188
+## 115 -0.3297136       -0.9   0.7402567 0.6523188
+## 116 -0.3537017       -0.9   0.6712624 0.6523188
+## 117 -0.3339388       -0.9   0.7281044 0.6523188
+## 118 -0.3465035       -0.9   0.6919657 0.6523188
+## 119 -0.3306199       -0.9   0.7376500 0.6523188
+## 120 -0.3682943       -0.9   0.6292911 0.6523188
 ```
 
 
@@ -93,21 +78,10 @@ print(tail(out[, c("score", "base_score", "proto_score", "alpha")], 10))
 plot(seq_len(nrow(out)), out$score, type = "l",
      xlab = "Observation", ylab = "PROTON OOD score",
      main = "dfr_proton fused OOD score")
-```
-
-```
-## Error:
-## ! object 'out' not found
-```
-
-``` r
 abline(v = 100, col = "blue", lty = 2)
 ```
 
-```
-## Error in `int_abline()`:
-## ! plot.new has not been called yet
-```
+![plot of chunk unnamed-chunk-5](fig/dfr_proton/unnamed-chunk-5-1.png)
 
 
 ``` r
@@ -115,5 +89,5 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:34.342465"
+## [1] "Successfull run at 2026-12-02 13:28:31.336527"
 ```

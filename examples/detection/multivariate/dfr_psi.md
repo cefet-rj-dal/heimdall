@@ -46,47 +46,20 @@ stream <- data.frame(cbm = score)
 ``` r
 # Fit PSI detector over the stream.
 detector <- dfr_psi(n_reference = 2000, window_size = 500, threshold = 0.1)
-```
-
-```
-## Error in `dfr_psi()`:
-## ! could not find function "dfr_psi"
-```
-
-``` r
 model <- fit(detector, stream)
-```
-
-```
-## Error:
-## ! object 'detector' not found
-```
-
-``` r
 out <- model$drifter_output
-```
-
-```
-## Error:
-## ! object 'model' not found
-```
-
-``` r
 evaluated <- which(!is.na(out$psi_cbm))
-```
-
-```
-## Error:
-## ! object 'out' not found
-```
-
-``` r
 print(data.frame(idx = evaluated, psi_cbm = out$psi_cbm[evaluated]))
 ```
 
 ```
-## Error:
-## ! object 'evaluated' not found
+##    idx    psi_cbm
+## 1 2500 0.01488661
+## 2 3000 0.01372769
+## 3 3500 0.18216773
+## 4 4000 0.20573507
+## 5 4500 0.21753113
+## 6 5000 0.21881182
 ```
 
 ``` r
@@ -94,8 +67,7 @@ print(model$drifted)
 ```
 
 ```
-## Error:
-## ! object 'model' not found
+## [1] TRUE
 ```
 
 
@@ -103,41 +75,14 @@ print(model$drifted)
 # Plot PSI across evaluated windows.
 plot(evaluated, out$psi_cbm[evaluated], type = "b",
      xlab = "Observation", ylab = "PSI (cbm)", main = "dfr_psi window scores")
-```
-
-```
-## Error:
-## ! object 'evaluated' not found
-```
-
-``` r
 abline(h = 0.1, col = "blue", lty = 2)
-```
-
-```
-## Error in `int_abline()`:
-## ! plot.new has not been called yet
-```
-
-``` r
 drifts <- evaluated[out$psi_cbm[evaluated] >= 0.1]
-```
-
-```
-## Error:
-## ! object 'evaluated' not found
-```
-
-``` r
 for (idx in drifts) {
   abline(v = idx, col = "red", lty = 2)
 }
 ```
 
-```
-## Error:
-## ! object 'drifts' not found
-```
+![plot of chunk unnamed-chunk-5](fig/dfr_psi/unnamed-chunk-5-1.png)
 
 
 ``` r
@@ -145,5 +90,5 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:33.603076"
+## [1] "Successfull run at 2026-12-02 13:28:18.134145"
 ```

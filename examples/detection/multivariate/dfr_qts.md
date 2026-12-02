@@ -45,20 +45,12 @@ stream <- rbind(before, after)
 ``` r
 # Fit QTS over the 2D stream.
 model <- fit(dfr_qts(window_size = 200, reference_size = 600), stream)
-```
-
-```
-## Error in `dfr_qts()`:
-## ! could not find function "dfr_qts"
-```
-
-``` r
 print(model$detections)
 ```
 
 ```
-## Error:
-## ! object 'model' not found
+##   observation   strategy
+## 1        1506 derivative
 ```
 
 
@@ -66,32 +58,13 @@ print(model$detections)
 # Plot quadtree occupancy and overlay the detected drifts.
 plot(model$drifter_output$occupancy, type = "l",
      xlab = "Observation", ylab = "Occupancy", main = "dfr_qts occupancy curve")
-```
-
-```
-## Error:
-## ! object 'model' not found
-```
-
-``` r
 abline(v = n, col = "blue", lty = 2)
-```
-
-```
-## Error in `int_abline()`:
-## ! plot.new has not been called yet
-```
-
-``` r
 if (nrow(model$detections) > 0) {
   abline(v = model$detections$observation, col = "red", lty = 2)
 }
 ```
 
-```
-## Error:
-## ! object 'model' not found
-```
+![plot of chunk unnamed-chunk-5](fig/dfr_qts/unnamed-chunk-5-1.png)
 
 
 ``` r
@@ -99,5 +72,5 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:33.699443"
+## [1] "Successfull run at 2026-12-02 13:28:22.742316"
 ```

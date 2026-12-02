@@ -46,67 +46,25 @@ stream <- do.call(rbind, lapply(centers, make_batch))
 ``` r
 # Fit MMQT on the multimodal batch stream.
 detector <- dfr_mmqt(nu = 64, n_train_batches = 40, bins = 8, n_repeats = 2, n_sim = 1000, seed = 1)
-```
-
-```
-## Error in `dfr_mmqt()`:
-## ! could not find function "dfr_mmqt"
-```
-
-``` r
 model <- fit(detector, stream)
-```
-
-```
-## Error:
-## ! object 'detector' not found
-```
-
-``` r
 print(model$model$n_modalities)
 ```
 
 ```
-## Error:
-## ! object 'model' not found
+## [1] 2
 ```
 
 
 ``` r
 # Identify batches whose statistic exceeded the threshold.
 out <- model$drifter_output
-```
-
-```
-## Error:
-## ! object 'model' not found
-```
-
-``` r
 evaluated <- which(!is.na(out$statistic))
-```
-
-```
-## Error:
-## ! object 'out' not found
-```
-
-``` r
 drifts <- which(out$statistic > out$threshold)
-```
-
-```
-## Error:
-## ! object 'out' not found
-```
-
-``` r
 print(drifts %/% 64)
 ```
 
 ```
-## Error:
-## ! object 'drifts' not found
+##  [1] 49 51 53 55 57 59 61 63 65 67 69
 ```
 
 
@@ -115,32 +73,13 @@ print(drifts %/% 64)
 plot(evaluated / 64, out$statistic[evaluated], type = "b",
      ylim = range(c(out$statistic[evaluated], out$threshold[evaluated]), na.rm = TRUE),
      xlab = "Batch index", ylab = "MMQT statistic", main = "dfr_mmqt batch statistics")
-```
-
-```
-## Error:
-## ! object 'evaluated' not found
-```
-
-``` r
 lines(evaluated / 64, out$threshold[evaluated], col = "blue", lty = 2)
-```
-
-```
-## Error:
-## ! object 'evaluated' not found
-```
-
-``` r
 for (idx in drifts) {
   abline(v = idx / 64, col = "red", lty = 2)
 }
 ```
 
-```
-## Error:
-## ! object 'drifts' not found
-```
+![plot of chunk unnamed-chunk-6](fig/dfr_mmqt/unnamed-chunk-6-1.png)
 
 
 ``` r
@@ -148,5 +87,5 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:33.411739"
+## [1] "Successfull run at 2026-12-02 13:28:17.709651"
 ```

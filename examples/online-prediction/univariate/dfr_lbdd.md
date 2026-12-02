@@ -46,14 +46,7 @@ df <- st_drift_examples$uv_vdp_real_drift
 plot(x=seq_len(nrow(df)), y=df$serie, col=df$target)
 ```
 
-```
-## Warning in seq_len(nrow(df)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
+![plot of chunk unnamed-chunk-4](fig/dfr_lbdd/unnamed-chunk-4-1.png)
 
 
 ``` r
@@ -81,14 +74,6 @@ batch_index <- c()
 for(c in (1:(as.integer(nrow(df)/batch_size)))){
   batch_index <- cbind(batch_index, as.vector(rep(c, batch_size)))
 }
-```
-
-```
-## Error in `1:(as.integer(nrow(df) / batch_size))`:
-## ! argument of length 0
-```
-
-``` r
 df <- head(df, length(as.vector(batch_index)))
 df['batch_index'] <- as.vector(batch_index)
 ordered_batches <- sort(unique(df$batch_index))
@@ -108,11 +93,6 @@ model <- adp_retrain(
   active_warmup = FALSE, # Only trains when warmup_size rows are available
   verbose=TRUE # Shows status messages
 )
-```
-
-```
-## Error in `adp_retrain()`:
-## ! could not find function "adp_retrain"
 ```
 
 
@@ -188,13 +168,30 @@ for (batch in ordered_batches[2:length(ordered_batches)]){
   )
   
 }
-results<- as.data.frame(results)
-names(results) <- c('Batch Index', 'tp', 'fp', 'tn', 'fn', 'drifted', 'elap')
 ```
 
 ```
-## Error in `names(results) <- c("Batch Index", "tp", "fp", "tn", "fn", "drifted", "elap")`:
-## ! 'names' attribute [7] must be the same length as the vector [0]
+## [1] "Time Step:2"
+## [1] "Time Step:3"
+## [1] "Time Step:4"
+## [1] "Time Step:5"
+## [1] "Time Step:6"
+```
+
+```
+## adp_retrain detected a drift, discarding old data
+```
+
+```
+## [1] "Time Step:7"
+## [1] "Time Step:8"
+## [1] "Time Step:9"
+## [1] "Time Step:10"
+```
+
+``` r
+results<- as.data.frame(results)
+names(results) <- c('Batch Index', 'tp', 'fp', 'tn', 'fn', 'drifted', 'elap')
 ```
 
 
@@ -205,7 +202,16 @@ results
 ```
 
 ```
-## data frame with 0 columns and 0 rows
+##   Batch Index tp fp tn fn drifted         elap
+## 1           2  0  0  0  0       0 0.0006330013
+## 2           3 17  0 33  0       0 0.0045628548
+## 3           4 23  0 27  0       0 0.0030968189
+## 4           5 23  1 26  0       0 0.0060548782
+## 5           6  0  0  0  0       1 0.0063569546
+## 6           7 22  1 21  6       0 0.0042469501
+## 7           8 23  3 16  8       0 0.0030798912
+## 8           9 25  7 17  1       0 0.0035090446
+## 9          10 22  2 21  5       0 0.0243649483
 ```
 
 
@@ -213,114 +219,27 @@ results
 # Calculate metrics
 beta <- 1
 tp_sum <- sum(results['tp'])
-```
-
-```
-## Error in `[.data.frame`:
-## ! undefined columns selected
-```
-
-``` r
 fp_sum <- sum(results['fp'])
-```
-
-```
-## Error in `[.data.frame`:
-## ! undefined columns selected
-```
-
-``` r
 tn_sum <- sum(results['tn'])
-```
-
-```
-## Error in `[.data.frame`:
-## ! undefined columns selected
-```
-
-``` r
 fn_sum <- sum(results['fn'])
-```
-
-```
-## Error in `[.data.frame`:
-## ! undefined columns selected
-```
-
-``` r
 precision <- tp_sum/(tp_sum + fp_sum)
-```
-
-```
-## Error:
-## ! object 'tp_sum' not found
-```
-
-``` r
 recall <- tp_sum/(tp_sum + fn_sum)
-```
-
-```
-## Error:
-## ! object 'tp_sum' not found
-```
-
-``` r
 accuracy <- (tp_sum + tn_sum)/(tp_sum + fp_sum + tn_sum + fn_sum)
-```
-
-```
-## Error:
-## ! object 'tp_sum' not found
-```
-
-``` r
 f1 <- (1 + beta^2) * (precision * recall) / (((beta^2)*precision) + recall)
-```
 
-```
-## Error:
-## ! object 'precision' not found
-```
-
-``` r
 print(paste('Precision', precision, 'Recall', recall, 'F1', f1, 'Accuracy', accuracy))
 ```
 
 ```
-## Error:
-## ! object 'precision' not found
+## [1] "Precision 0.917159763313609 Recall 0.885714285714286 F1 0.901162790697674 Accuracy 0.902857142857143"
 ```
 
 ``` r
 plot(x=seq_len(nrow(df)), y=df$serie, col=as.numeric(df[[target]]))
-```
-
-```
-## Warning in seq_len(nrow(df)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
-
-``` r
 abline(v=250, col='blue', lty=2)
-```
-
-```
-## Error in `int_abline()`:
-## ! plot.new has not been called yet
-```
-
-``` r
 for (drift_index in results[results['drifted'] == 1, 'Batch Index']) {
   abline(v=drift_index*batch_size, col='red', lty=2)
 }
 ```
 
-```
-## Error in `[.data.frame`:
-## ! undefined columns selected
-```
+![plot of chunk unnamed-chunk-9](fig/dfr_lbdd/unnamed-chunk-9-1.png)

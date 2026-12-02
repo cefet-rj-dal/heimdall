@@ -61,20 +61,7 @@ detector <- dfr_dde(
   window_size = 200,
   monitoring_step = 50
 )
-```
-
-```
-## Error in `dfr_dde()`:
-## ! could not find function "dfr_dde"
-```
-
-``` r
 model <- fit(detector, stream)
-```
-
-```
-## Error:
-## ! object 'detector' not found
 ```
 
 
@@ -84,8 +71,17 @@ print(model$curve)
 ```
 
 ```
-## Error:
-## ! object 'model' not found
+##    threshold pairs drifting_pairs probability lift
+## 1        0.0    15              3         0.4 1.00
+## 2        0.1    12              3         0.5 1.25
+## 3        0.2     6              3         1.0 2.50
+## 4        0.3     6              3         1.0 2.50
+## 5        0.4     6              3         1.0 2.50
+## 6        0.5     6              3         1.0 2.50
+## 7        0.6     6              3         1.0 2.50
+## 8        0.7     6              3         1.0 2.50
+## 9        0.8     6              3         1.0 2.50
+## 10       0.9     6              3         1.0 2.50
 ```
 
 ``` r
@@ -93,8 +89,8 @@ print(model$feature_drift)
 ```
 
 ```
-## Error:
-## ! object 'model' not found
+##  a1  a2  a3  b1  b2  b3 
+## 1.0 1.0 1.0 0.0 0.4 0.4
 ```
 
 ``` r
@@ -102,8 +98,33 @@ print(model$detections)
 ```
 
 ```
-## Error:
-## ! object 'model' not found
+## [[1]]
+## [[1]]$observation
+## [1] 550
+## 
+## [[1]]$drifting
+## [1] "a1" "a2" "a3"
+## 
+## [[1]]$scores
+## NULL
+## 
+## [[1]]$initialization
+## [1] TRUE
+## 
+## 
+## [[2]]
+## [[2]]$observation
+## [1] 1350
+## 
+## [[2]]$drifting
+## [1] "a1"
+## 
+## [[2]]$scores
+##  a2  a3  b2  b3 
+## 1.0 1.0 0.4 0.4 
+## 
+## [[2]]$initialization
+## [1] FALSE
 ```
 
 
@@ -111,20 +132,12 @@ print(model$detections)
 # Plot monitored feature a1 with the confirmed drift detections.
 plot(seq_len(nrow(stream)), stream$a1, type = "l",
      xlab = "Observation", ylab = "a1", main = "dfr_dde detections on group A")
-```
-
-![plot of chunk unnamed-chunk-6](fig/dfr_dde/unnamed-chunk-6-1.png)
-
-``` r
 for (d in model$detections) {
   abline(v = d$observation, col = "red", lty = 2)
 }
 ```
 
-```
-## Error:
-## ! object 'model' not found
-```
+![plot of chunk unnamed-chunk-6](fig/dfr_dde/unnamed-chunk-6-1.png)
 
 
 ``` r
@@ -132,5 +145,5 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:32.78712"
+## [1] "Successfull run at 2026-12-02 13:28:12.482409"
 ```

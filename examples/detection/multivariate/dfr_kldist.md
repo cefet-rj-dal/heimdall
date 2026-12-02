@@ -46,24 +46,12 @@ serie <- st_drift_examples$uv_virtual_drift
 plot(x=seq_len(nrow(serie)), y=serie$serie)
 ```
 
-```
-## Warning in seq_len(nrow(serie)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
+![plot of chunk unnamed-chunk-4](fig/dfr_kldist/unnamed-chunk-4-1.png)
 
 
 ``` r
 # Instantiate the KL-divergence-based detector.
 model <- dfr_kldist(window_size=100, threshold=0.10)
-```
-
-```
-## Error in `dfr_kldist()`:
-## ! unused argument (threshold = 0.1)
 ```
 
 
@@ -72,14 +60,6 @@ model <- dfr_kldist(window_size=100, threshold=0.10)
 # Update the detector sequentially and store drift alarms.
 detection <- NULL
 output <- list(obj=model, drift=FALSE)
-```
-
-```
-## Error:
-## ! object 'model' not found
-```
-
-``` r
 for (i in seq_len(nrow(serie))){
   output <- update_state(output$obj, serie[i, 'serie', drop=FALSE])
   if (output$drift){
@@ -92,15 +72,6 @@ for (i in seq_len(nrow(serie))){
 }
 ```
 
-```
-## Warning in seq_len(nrow(serie)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
-
 
 
 ``` r
@@ -109,25 +80,19 @@ detection[detection$type == 'drift',]
 ```
 
 ```
-## NULL
+##     idx event  type
+## 145 145  TRUE drift
+## 245 245  TRUE drift
+## 345 345  TRUE drift
+## 445 445  TRUE drift
 ```
 
 ``` r
 # Overlay the detected drifts on the original numeric stream.
 plot(x=seq_len(nrow(serie)), y=serie$serie)
-```
-
-```
-## Warning in seq_len(nrow(serie)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
-
-``` r
 for (drift_index in detection[detection$type == 'drift', 'idx']) {
   abline(v=drift_index, col='red', lty=2)
 }
 ```
+
+![plot of chunk unnamed-chunk-8](fig/dfr_kldist/unnamed-chunk-8-1.png)

@@ -39,14 +39,7 @@ serie <- st_drift_examples$uv_virtual_drift
 plot(x=seq_len(nrow(serie)), y=serie$serie)
 ```
 
-```
-## Warning in seq_len(nrow(serie)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
+![plot of chunk unnamed-chunk-4](fig/dfr_passive/unnamed-chunk-4-1.png)
 
 
 ``` r
@@ -71,15 +64,6 @@ for (i in seq_len(nrow(serie))){
 }
 ```
 
-```
-## Warning in seq_len(nrow(serie)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
-
 
 ``` r
 # The baseline reports a drift on every observation.
@@ -87,7 +71,7 @@ sum(detection$event)
 ```
 
 ```
-## [1] 0
+## [1] 500
 ```
 
 ``` r
@@ -95,7 +79,7 @@ nrow(serie)
 ```
 
 ```
-## NULL
+## [1] 500
 ```
 
 
@@ -104,5 +88,5 @@ print(paste('Successfull run at', Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:31.304603"
+## [1] "Successfull run at 2026-12-02 13:27:56.364055"
 ```

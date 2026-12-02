@@ -48,13 +48,10 @@ serie <- st_drift_examples$uv_virtual_drift
 print(plot(x=seq_len(nrow(serie)), y=serie$serie))
 ```
 
-```
-## Warning in seq_len(nrow(serie)): first element used of 'length.out' argument
-```
+![plot of chunk unnamed-chunk-4](fig/dfr_adwin/unnamed-chunk-4-1.png)
 
 ```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
+## NULL
 ```
 
 
@@ -63,36 +60,11 @@ print(plot(x=seq_len(nrow(serie)), y=serie$serie))
 model <- dfr_adwin(target_feat='serie')
 ```
 
-```
-## 
-```
-
-```
-## Using virtual environment '/opt/venv/dal' ...
-```
-
-```
-## + /opt/venv/dal/bin/python -m pip install --upgrade --no-user 'pydaltoolboxdp==>=0.6.1'
-```
-
-```
-## Error:
-## ! Error installing package(s): "'pydaltoolboxdp==>=0.6.1'"
-```
-
 
 ``` r
 # Run the sequential detection loop and record every drift alarm.
 detection <- NULL
 output <- list(obj=model, drift=FALSE)
-```
-
-```
-## Error:
-## ! object 'model' not found
-```
-
-``` r
 for (i in seq_len(nrow(serie))){
   output <- update_state(output$obj, serie$serie[i])
   if (output$drift){
@@ -105,15 +77,6 @@ for (i in seq_len(nrow(serie))){
 }
 ```
 
-```
-## Warning in seq_len(nrow(serie)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
-
 
 ``` r
 # Print the drift positions detected by ADWIN.
@@ -121,29 +84,22 @@ print(detection[detection$type == 'drift',])
 ```
 
 ```
-## NULL
+##     idx event  type
+## 224 224  TRUE drift
+## 352 352  TRUE drift
+## 448 448  TRUE drift
 ```
 
 
 ``` r
 # Overlay the detected drifts on the original numeric stream.
 plot(x=seq_len(nrow(serie)), y=serie$serie)
-```
-
-```
-## Warning in seq_len(nrow(serie)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
-
-``` r
 for (drift_index in detection[detection$type == 'drift', 'idx']) {
   abline(v=drift_index, col='red', lty=2)
 }
 ```
+
+![plot of chunk unnamed-chunk-8](fig/dfr_adwin/unnamed-chunk-8-1.png)
 
 
 ``` r
@@ -151,6 +107,6 @@ print(paste('Successfull run at', Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:35.749801"
+## [1] "Successfull run at 2026-12-02 13:28:33.616491"
 ```
 

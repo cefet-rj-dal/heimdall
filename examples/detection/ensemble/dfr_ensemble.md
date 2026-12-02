@@ -47,14 +47,6 @@ members_crisp <- list(
   kswin = dfr_kswin(target_feat = "serie", seed = 1),
   adwin = dfr_adwin(target_feat = "serie")
 )
-```
-
-```
-## Error in `dfr_kswin()`:
-## ! unused argument (seed = 1)
-```
-
-``` r
 members_fuzzy <- list(
   ph = dfr_page_hinkley(target_feat = "serie"),
   kswin = dfr_kswin(target_feat = "serie", seed = 1),
@@ -62,38 +54,16 @@ members_fuzzy <- list(
 )
 ```
 
-```
-## Error in `dfr_kswin()`:
-## ! unused argument (seed = 1)
-```
-
 
 ``` r
 # Run crisp majority (tolerance = 0) and fuzzy majority (tolerance = 50).
 crisp <- fit(dfr_ensemble(members_crisp, voting = "majority", tolerance = 0), serie)
-```
-
-```
-## Error in `dfr_ensemble()`:
-## ! could not find function "dfr_ensemble"
-```
-
-``` r
 fuzzy <- fit(dfr_ensemble(members_fuzzy, voting = "majority", tolerance = 50), serie)
-```
-
-```
-## Error in `dfr_ensemble()`:
-## ! could not find function "dfr_ensemble"
-```
-
-``` r
 print(crisp$events)
 ```
 
 ```
-## Error:
-## ! object 'crisp' not found
+## integer(0)
 ```
 
 ``` r
@@ -101,8 +71,7 @@ print(fuzzy$events)
 ```
 
 ```
-## Error:
-## ! object 'fuzzy' not found
+## [1] 203 282 478
 ```
 
 
@@ -110,27 +79,12 @@ print(fuzzy$events)
 # Plot the stream with fuzzy ensemble detections overlaid.
 plot(seq_len(nrow(serie)), serie$serie,
      xlab = "Observation", ylab = "serie", main = "dfr_ensemble (FEDD) detections")
-```
-
-```
-## Warning in seq_len(nrow(serie)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
-
-``` r
 for (idx in fuzzy$events) {
   abline(v = idx, col = "red", lty = 2)
 }
 ```
 
-```
-## Error:
-## ! object 'fuzzy' not found
-```
+![plot of chunk unnamed-chunk-6](fig/dfr_ensemble/unnamed-chunk-6-1.png)
 
 
 ``` r
@@ -138,5 +92,5 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:31.445957"
+## [1] "Successfull run at 2026-12-02 13:27:57.556803"
 ```

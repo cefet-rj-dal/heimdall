@@ -43,14 +43,7 @@ data$prediction <- st_drift_examples$uv_virtual_drift$serie > 4
 plot(x=seq_len(nrow(data)), y=data$prediction)
 ```
 
-```
-## Warning in seq_len(nrow(data)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
+![plot of chunk unnamed-chunk-4](fig/dfr_ddm/unnamed-chunk-4-1.png)
 
 
 ``` r
@@ -75,15 +68,6 @@ for (i in seq_len(nrow(data))){
 }
 ```
 
-```
-## Warning in seq_len(nrow(data)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
-
 
 ``` r
 # Print the positions where DDM detected drift.
@@ -91,26 +75,17 @@ detection[detection$type == 'drift',]
 ```
 
 ```
-## NULL
+##     idx event  type
+## 201 201  TRUE drift
 ```
 
 
 ``` r
 # Show the detected drifts over the original numeric signal.
 plot(x=seq_len(nrow(data)), y=data$serie)
-```
-
-```
-## Warning in seq_len(nrow(data)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
-
-``` r
 for (drift_index in detection[detection$type == 'drift', 'idx']) {
   abline(v=drift_index, col='red', lty=2)
 }
 ```
+
+![plot of chunk unnamed-chunk-8](fig/dfr_ddm/unnamed-chunk-8-1.png)

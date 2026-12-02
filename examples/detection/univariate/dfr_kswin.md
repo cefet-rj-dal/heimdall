@@ -43,14 +43,7 @@ serie <- st_drift_examples$uv_virtual_drift
 plot(x=seq_len(nrow(serie)), y=serie$serie)
 ```
 
-```
-## Warning in seq_len(nrow(serie)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
+![plot of chunk unnamed-chunk-4](fig/dfr_kswin/unnamed-chunk-4-1.png)
 
 
 ``` r
@@ -75,15 +68,6 @@ for (i in seq_len(nrow(serie))){
 }
 ```
 
-```
-## Warning in seq_len(nrow(serie)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
-
 
 
 ``` r
@@ -92,7 +76,12 @@ detection[detection$type == 'drift',]
 ```
 
 ```
-## NULL
+##     idx event  type
+## 221 221  TRUE drift
+## 271 271  TRUE drift
+## 331 331  TRUE drift
+## 381 381  TRUE drift
+## 431 431  TRUE drift
 ```
 
 ```
@@ -109,19 +98,9 @@ detection[detection$type == 'drift',]
 ``` r
 # Overlay the detected drifts on the original stream.
 plot(x=seq_len(nrow(serie)), y=serie$serie)
-```
-
-```
-## Warning in seq_len(nrow(serie)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
-
-``` r
 for (drift_index in detection[detection$type == 'drift', 'idx']) {
   abline(v=drift_index, col='red', lty=2)
 }
 ```
+
+![plot of chunk unnamed-chunk-8](fig/dfr_kswin/unnamed-chunk-8-1.png)

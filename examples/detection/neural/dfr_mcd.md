@@ -55,67 +55,48 @@ detector <- dfr_mcd(
   epochs = 1,
   seed = 1
 )
-```
-
-```
-## Error in `dfr_mcd()`:
-## ! could not find function "dfr_mcd"
-```
-
-``` r
 model <- fit(detector, stream)
-```
-
-```
-## Error:
-## ! object 'detector' not found
 ```
 
 
 ``` r
 # Inspect evaluated windows and detected drifts.
 out <- model$drifter_output
-```
-
-```
-## Error:
-## ! object 'model' not found
-```
-
-``` r
 evaluated <- which(!is.na(out$mcd))
-```
-
-```
-## Error:
-## ! object 'out' not found
-```
-
-``` r
 print(data.frame(idx = evaluated, out[evaluated, ]))
 ```
 
 ```
-## Error:
-## ! object 'evaluated' not found
+##       idx       mcd threshold
+## 480   480 0.4394241 0.5962205
+## 560   560 0.4576106 0.7877735
+## 640   640 0.5925131 0.7501186
+## 720   720 0.5243363 0.7262708
+## 800   800 0.6186232 0.8028085
+## 880   880 0.6058721 0.7621133
+## 960   960 0.5651726 0.7866478
+## 1040 1040 0.6512741 0.8094058
+## 1120 1120 0.4299516 0.8438782
+## 1200 1200 0.5421998 0.8447640
+## 1280 1280 0.5529374 0.9119170
+## 1360 1360 0.5138217 0.9753151
+## 1440 1440 0.5127402 0.7493995
+## 1520 1520 0.5621619 0.7434714
+## 1600 1600 0.4735336 0.8193581
+## 1680 1680 0.3961140 0.6695061
+## 1760 1760 0.6246166 0.7466786
+## 1840 1840 0.3948516 0.6692677
+## 1920 1920 0.3483442 0.6867805
+## 2000 2000 0.4027540 0.6669936
 ```
 
 ``` r
 drifts <- which(out$mcd > out$threshold)
-```
-
-```
-## Error:
-## ! object 'out' not found
-```
-
-``` r
 print(drifts)
 ```
 
 ```
-## Error:
-## ! object 'drifts' not found
+## integer(0)
 ```
 
 
@@ -124,31 +105,15 @@ print(drifts)
 plot(evaluated, out$mcd[evaluated], type = "b",
      ylim = range(c(out$mcd[evaluated], out$threshold[evaluated]), na.rm = TRUE),
      xlab = "Observation", ylab = "MCD", main = "dfr_mcd discrepancy vs. threshold")
-```
-
-```
-## Error:
-## ! object 'evaluated' not found
-```
-
-``` r
 lines(evaluated, out$threshold[evaluated], col = "blue", lty = 2)
 ```
 
-```
-## Error:
-## ! object 'evaluated' not found
-```
+![plot of chunk unnamed-chunk-6](fig/dfr_mcd/unnamed-chunk-6-1.png)
 
 ``` r
 for (idx in drifts) {
   abline(v = idx, col = "red", lty = 2)
 }
-```
-
-```
-## Error:
-## ! object 'drifts' not found
 ```
 
 
@@ -157,5 +122,5 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:34.116177"
+## [1] "Successfull run at 2026-12-02 13:28:29.164501"
 ```

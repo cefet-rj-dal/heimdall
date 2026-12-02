@@ -56,56 +56,14 @@ serie <- st_drift_examples$mv_vct_real_drift
 plot(x=serie$i, y=serie$serie1)
 ```
 
-```
-## Warning in min(x): no non-missing arguments to min; returning Inf
-```
-
-```
-## Warning in max(x): no non-missing arguments to max; returning -Inf
-```
-
-```
-## Warning in min(x): no non-missing arguments to min; returning Inf
-```
-
-```
-## Warning in max(x): no non-missing arguments to max; returning -Inf
-```
-
 ![plot of chunk unnamed-chunk-4](fig/dfr_aedd/unnamed-chunk-4-1.png)
-
-```
-## Error in `plot.window()`:
-## ! need finite 'xlim' values
-```
 
 
 ``` r
 plot(x=serie$i, y=serie$serie2)
 ```
 
-```
-## Warning in min(x): no non-missing arguments to min; returning Inf
-```
-
-```
-## Warning in max(x): no non-missing arguments to max; returning -Inf
-```
-
-```
-## Warning in min(x): no non-missing arguments to min; returning Inf
-```
-
-```
-## Warning in max(x): no non-missing arguments to max; returning -Inf
-```
-
 ![plot of chunk unnamed-chunk-5](fig/dfr_aedd/unnamed-chunk-5-1.png)
-
-```
-## Error in `plot.window()`:
-## ! need finite 'xlim' values
-```
 
 
 ``` r
@@ -114,20 +72,7 @@ plot(x=serie$i, y=serie$serie2)
 # it on a reference period and apply it to the incoming data.
 monitored_features <- c('serie1', 'serie2')
 normalizer <- fit(minmax(), serie[, monitored_features])
-```
-
-```
-## Error in `.rowNamesDF<-`:
-## ! invalid 'row.names' length
-```
-
-``` r
 serie[, monitored_features] <- transform(normalizer, serie[, monitored_features])
-```
-
-```
-## Error:
-## ! object 'normalizer' not found
 ```
 
 
@@ -160,12 +105,8 @@ for (i in seq_len(nrow(serie))){
 ```
 
 ```
-## Warning in seq_len(nrow(serie)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
+## Error:
+## ! The Python package 'pydaltoolboxdp' is required. Install it in the Python environment selected by reticulate.
 ```
 
 
@@ -176,7 +117,8 @@ detection[detection$type == 'drift',]
 ```
 
 ```
-## NULL
+## [1] idx   event type 
+## <0 rows> (or 0-length row.names)
 ```
 
 ```
@@ -191,28 +133,7 @@ detection[detection$type == 'drift',]
 plot(x=serie$i, y=serie$serie2)
 ```
 
-```
-## Warning in min(x): no non-missing arguments to min; returning Inf
-```
-
-```
-## Warning in max(x): no non-missing arguments to max; returning -Inf
-```
-
-```
-## Warning in min(x): no non-missing arguments to min; returning Inf
-```
-
-```
-## Warning in max(x): no non-missing arguments to max; returning -Inf
-```
-
 ![plot of chunk unnamed-chunk-10](fig/dfr_aedd/unnamed-chunk-10-1.png)
-
-```
-## Error in `plot.window()`:
-## ! need finite 'xlim' values
-```
 
 ``` r
 for (drift_index in detection[detection$type == 'drift', 'idx']) {
@@ -226,5 +147,5 @@ print(paste('Successfull run at', Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:33.889877"
+## [1] "Successfull run at 2026-12-02 13:30:17.262848"
 ```

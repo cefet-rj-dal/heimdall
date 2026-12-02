@@ -49,50 +49,20 @@ train <- make_sequences(160)
 ``` r
 # Train the InDiD model and monitor a new stream with a shift at observation 21.
 indid_model <- indid(train$x, train$labels, T = 8, learning_rate = 0.02, epochs = 25, seed = 1)
-```
-
-```
-## Error in `indid()`:
-## ! could not find function "indid"
-```
-
-``` r
 stream <- data.frame(value = c(stats::rnorm(20, mean = 1), stats::rnorm(12, mean = 6)))
 detector <- fit(dfr_indid(indid_model, threshold = 0.5), stream)
-```
-
-```
-## Error in `dfr_indid()`:
-## ! could not find function "dfr_indid"
 ```
 
 
 ``` r
 # Inspect probabilities and first drift alarm.
 out <- detector$drifter_output
-```
-
-```
-## Error:
-## ! object 'detector' not found
-```
-
-``` r
 drifts <- which(out$probability > 0.5)
-```
-
-```
-## Error:
-## ! object 'out' not found
-```
-
-``` r
 print(drifts)
 ```
 
 ```
-## Error:
-## ! object 'drifts' not found
+##  [1]  5  9 13 14 19 21 22 23 24 25 26 27 28 29 30 31 32
 ```
 
 
@@ -100,30 +70,11 @@ print(drifts)
 # Plot the InDiD change probability curve.
 plot(seq_len(nrow(out)), out$probability, type = "b", ylim = c(0, 1),
      xlab = "Observation", ylab = "Change probability", main = "dfr_indid output")
-```
-
-```
-## Error:
-## ! object 'out' not found
-```
-
-``` r
 abline(h = 0.5, col = "blue", lty = 2)
-```
-
-```
-## Error in `int_abline()`:
-## ! plot.new has not been called yet
-```
-
-``` r
 if (length(drifts) > 0) abline(v = drifts[1], col = "red", lty = 2)
 ```
 
-```
-## Error:
-## ! object 'drifts' not found
-```
+![plot of chunk unnamed-chunk-6](fig/dfr_indid/unnamed-chunk-6-1.png)
 
 
 ``` r
@@ -131,5 +82,5 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:34.007275"
+## [1] "Successfull run at 2026-12-02 13:28:27.610152"
 ```

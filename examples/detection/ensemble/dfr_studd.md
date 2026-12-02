@@ -52,38 +52,13 @@ detector <- dfr_studd(
   window_size = 400,
   seed = 1
 )
-```
-
-```
-## Error in `dfr_studd()`:
-## ! could not find function "dfr_studd"
-```
-
-``` r
 model <- fit(detector, stream)
-```
-
-```
-## Error:
-## ! object 'detector' not found
-```
-
-``` r
 drifts <- which(model$drifter_output$drift == 1)
-```
-
-```
-## Error:
-## ! object 'model' not found
-```
-
-``` r
 print(drifts)
 ```
 
 ```
-## Error:
-## ! object 'drifts' not found
+## [1] 1558
 ```
 
 ``` r
@@ -91,60 +66,24 @@ print(paste("Labels used:", model$labels_used, "out of", nrow(stream)))
 ```
 
 ```
-## Error:
-## ! object 'model' not found
+## [1] "Labels used: 800 out of 2400"
 ```
 
 
 ``` r
 # Plot the rolling student-teacher mimicking error and detected drifts.
 err <- model$drifter_output$error
-```
-
-```
-## Error:
-## ! object 'model' not found
-```
-
-``` r
 rolling_err <- stats::filter(ifelse(is.na(err), 0, err), rep(1 / 50, 50), sides = 1)
-```
-
-```
-## Error:
-## ! object 'err' not found
-```
-
-``` r
 plot(seq_along(rolling_err), rolling_err, type = "l",
      xlab = "Observation", ylab = "Rolling mimicking error",
      main = "dfr_studd mimicking error and alarms")
-```
-
-```
-## Error:
-## ! object 'rolling_err' not found
-```
-
-``` r
 abline(v = 1200, col = "blue", lty = 2)
-```
-
-```
-## Error in `int_abline()`:
-## ! plot.new has not been called yet
-```
-
-``` r
 for (idx in drifts) {
   abline(v = idx, col = "red", lty = 2)
 }
 ```
 
-```
-## Error:
-## ! object 'drifts' not found
-```
+![plot of chunk unnamed-chunk-5](fig/dfr_studd/unnamed-chunk-5-1.png)
 
 
 ``` r
@@ -152,5 +91,5 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:31.732073"
+## [1] "Successfull run at 2026-12-02 13:28:09.028051"
 ```

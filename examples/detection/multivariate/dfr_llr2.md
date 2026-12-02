@@ -46,29 +46,25 @@ stream <- data.frame(a = a, b = b)
 ``` r
 # Fit LLR2 over the stream.
 detector <- dfr_llr2(n_baseline = 1000, window_size = 200, step = 50)
-```
-
-```
-## Error in `dfr_llr2()`:
-## ! could not find function "dfr_llr2"
-```
-
-``` r
 model <- fit(detector, stream)
-```
-
-```
-## Error:
-## ! object 'detector' not found
-```
-
-``` r
 print(model$drifts)
 ```
 
 ```
-## Error:
-## ! object 'model' not found
+## [[1]]
+## [[1]]$observation
+## [1] 2100
+## 
+## [[1]]$nodes
+## [1] "b"
+## 
+## [[1]]$lambda
+##         b 
+## -3.678476 
+## 
+## [[1]]$p_value
+##           b 
+## 0.006680393
 ```
 
 
@@ -77,20 +73,17 @@ print(model$drifts)
 plot(seq_len(nrow(stream)), stream$b, pch = ".",
      xlab = "Observation", ylab = "b", main = "dfr_llr2 detections")
 abline(v = 2000, col = "blue", lty = 2)
-```
-
-![plot of chunk unnamed-chunk-5](fig/dfr_llr2/unnamed-chunk-5-1.png)
-
-``` r
 for (idx in model$drifts) {
   abline(v = idx, col = "red", lty = 2)
 }
 ```
 
 ```
-## Error:
-## ! object 'model' not found
+## Warning in int_abline(a = a, b = b, h = h, v = v, untf = untf, ...): NAs
+## introduced by coercion
 ```
+
+![plot of chunk unnamed-chunk-5](fig/dfr_llr2/unnamed-chunk-5-1.png)
 
 
 ``` r
@@ -98,5 +91,5 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:33.249984"
+## [1] "Successfull run at 2026-12-02 13:28:16.869931"
 ```

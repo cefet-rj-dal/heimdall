@@ -39,14 +39,7 @@ serie <- st_drift_examples$uv_virtual_drift
 plot(x=seq_len(nrow(serie)), y=serie$serie)
 ```
 
-```
-## Warning in seq_len(nrow(serie)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
+![plot of chunk unnamed-chunk-4](fig/dfr_inactive/unnamed-chunk-4-1.png)
 
 
 ``` r
@@ -71,15 +64,6 @@ for (i in seq_len(nrow(serie))){
 }
 ```
 
-```
-## Warning in seq_len(nrow(serie)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
-
 
 ``` r
 # The baseline never reports a drift, whatever the stream.
@@ -87,7 +71,8 @@ detection[detection$type == 'drift',]
 ```
 
 ```
-## NULL
+## [1] idx   event type 
+## <0 rows> (or 0-length row.names)
 ```
 
 ``` r
@@ -102,27 +87,12 @@ sum(detection$event)
 ``` r
 # The known change points are still there; the baseline simply ignores them.
 plot(x=seq_len(nrow(serie)), y=serie$serie)
-```
-
-```
-## Warning in seq_len(nrow(serie)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
-
-``` r
 for (drift_index in which(serie$event)) {
   abline(v=drift_index, col='blue', lty=2)
 }
 ```
 
-```
-## Error in `which()`:
-## ! argument to 'which' is not logical
-```
+![plot of chunk unnamed-chunk-8](fig/dfr_inactive/unnamed-chunk-8-1.png)
 
 
 ``` r
@@ -130,5 +100,5 @@ print(paste('Successfull run at', Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:31.217889"
+## [1] "Successfull run at 2026-12-02 13:27:55.479295"
 ```

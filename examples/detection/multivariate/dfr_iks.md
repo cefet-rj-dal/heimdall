@@ -45,29 +45,12 @@ data <- data.frame(
 ``` r
 # Run IKS on the two-feature stream.
 detector <- fit(dfr_iks(window_size = 100, seed = 1), data)
-```
-
-```
-## Error in `dfr_iks()`:
-## ! could not find function "dfr_iks"
-```
-
-``` r
 drifts <- which(detector$drifter_output$drift)
-```
-
-```
-## Error:
-## ! object 'detector' not found
-```
-
-``` r
 print(drifts)
 ```
 
 ```
-## Error:
-## ! object 'drifts' not found
+## [1] 662
 ```
 
 
@@ -76,20 +59,12 @@ print(drifts)
 plot(seq_len(nrow(data)), data$a, pch = ".",
      xlab = "Observation", ylab = "a", main = "dfr_iks detections")
 abline(v = 600, col = "blue", lty = 2)
-```
-
-![plot of chunk unnamed-chunk-5](fig/dfr_iks/unnamed-chunk-5-1.png)
-
-``` r
 for (idx in drifts) {
   abline(v = idx, col = "red", lty = 2)
 }
 ```
 
-```
-## Error:
-## ! object 'drifts' not found
-```
+![plot of chunk unnamed-chunk-5](fig/dfr_iks/unnamed-chunk-5-1.png)
 
 
 ``` r
@@ -97,5 +72,5 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:33.041135"
+## [1] "Successfull run at 2026-12-02 13:28:15.29784"
 ```

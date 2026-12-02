@@ -43,14 +43,7 @@ serie <- st_drift_examples$uv_virtual_drift
 plot(x=seq_len(nrow(serie)), y=serie$serie)
 ```
 
-```
-## Warning in seq_len(nrow(serie)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
+![plot of chunk unnamed-chunk-4](fig/dfr_lbdd/unnamed-chunk-4-1.png)
 
 
 ``` r
@@ -75,15 +68,6 @@ for (i in seq_len(nrow(serie))){
 }
 ```
 
-```
-## Warning in seq_len(nrow(serie)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
-
 
 ``` r
 # Print the positions where LBDD detected drift.
@@ -91,7 +75,11 @@ detection[detection$type == 'drift',]
 ```
 
 ```
-## NULL
+##     idx event  type
+## 126 126  TRUE drift
+## 226 226  TRUE drift
+## 328 328  TRUE drift
+## 428 428  TRUE drift
 ```
 
 ```
@@ -106,19 +94,9 @@ detection[detection$type == 'drift',]
 ``` r
 # Overlay those drift points on the original numeric stream.
 plot(x=seq_len(nrow(serie)), y=serie$serie)
-```
-
-```
-## Warning in seq_len(nrow(serie)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
-
-``` r
 for (drift_index in detection[detection$type == 'drift', 'idx']) {
   abline(v=drift_index, col='red', lty=2)
 }
 ```
+
+![plot of chunk unnamed-chunk-8](fig/dfr_lbdd/unnamed-chunk-8-1.png)

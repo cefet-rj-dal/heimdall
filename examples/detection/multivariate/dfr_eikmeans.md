@@ -45,67 +45,33 @@ full_stream <- rbind(stream, drifted)
 ``` r
 # Instantiate and run EI-kMeans over the stream.
 detector <- dfr_eikmeans(n_train = 500, window_size = 100, k = 10, min_points = 20)
-```
-
-```
-## Error in `dfr_eikmeans()`:
-## ! could not find function "dfr_eikmeans"
-```
-
-``` r
 model <- fit(detector, full_stream)
-```
-
-```
-## Error:
-## ! object 'detector' not found
 ```
 
 
 ``` r
 # Inspect evaluated windows and detected drifts (p_value < 0.05).
 out <- model$drifter_output
-```
-
-```
-## Error:
-## ! object 'model' not found
-```
-
-``` r
 evaluated <- which(!is.na(out$p_value))
-```
-
-```
-## Error:
-## ! object 'out' not found
-```
-
-``` r
 print(data.frame(idx = evaluated, out[evaluated, ]))
 ```
 
 ```
-## Error:
-## ! object 'evaluated' not found
+##       idx statistic      p_value
+## 600   600  6.431211 6.961046e-01
+## 700   700  4.479228 8.771424e-01
+## 800   800 20.908387 1.306347e-02
+## 900   900 45.834475 6.463451e-07
+## 1000 1000 35.751344 4.388297e-05
 ```
 
 ``` r
 drifts <- which(out$p_value < 0.05)
-```
-
-```
-## Error:
-## ! object 'out' not found
-```
-
-``` r
 print(drifts)
 ```
 
 ```
-## Error:
-## ! object 'drifts' not found
+## [1]  800  900 1000
 ```
 
 
@@ -114,32 +80,13 @@ print(drifts)
 plot(evaluated, out$statistic[evaluated], type = "b",
      xlab = "Observation", ylab = "Chi-square statistic",
      main = "dfr_eikmeans window test statistics")
-```
-
-```
-## Error:
-## ! object 'evaluated' not found
-```
-
-``` r
 abline(v = 700, col = "blue", lty = 2)
-```
-
-```
-## Error in `int_abline()`:
-## ! plot.new has not been called yet
-```
-
-``` r
 for (idx in drifts) {
   abline(v = idx, col = "red", lty = 2)
 }
 ```
 
-```
-## Error:
-## ! object 'drifts' not found
-```
+![plot of chunk unnamed-chunk-6](fig/dfr_eikmeans/unnamed-chunk-6-1.png)
 
 
 ``` r
@@ -147,5 +94,5 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:32.931602"
+## [1] "Successfull run at 2026-12-02 13:28:12.738459"
 ```

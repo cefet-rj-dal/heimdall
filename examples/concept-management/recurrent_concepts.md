@@ -24,20 +24,6 @@ concept id cycles back), while a single-model baseline keeps one concept through
 ``` r
 # Load Heimdall and daltoolbox (for the base classifier).
 library(heimdall)
-```
-
-```
-## 
-## Attaching package: 'heimdall'
-```
-
-```
-## The following object is masked from 'package:base':
-## 
-##     norm
-```
-
-``` r
 library(daltoolbox)
 ```
 
@@ -113,29 +99,21 @@ remind <- recurrent_incremental(
   n_slots        = 4,
   n_tiles        = 5
 )
-```
-
-```
-## Error in `recurrent_incremental()`:
-## ! could not find function "recurrent_incremental"
-```
-
-``` r
 res_remind <- run_stream(remind)
-```
-
-```
-## Error:
-## ! object 'remind' not found
-```
-
-``` r
 res_remind
 ```
 
 ```
-## Error:
-## ! object 'res_remind' not found
+##   batch regime concept    f1
+## 1     1      A      NA 0.000
+## 2     2      A      NA 0.000
+## 3     3      A      NA 0.000
+## 4     4      B       1 0.000
+## 5     5      B       2 0.283
+## 6     6      B       2 1.000
+## 7     7      A       2 0.000
+## 8     8      A       1 0.988
+## 9     9      A       1 1.000
 ```
 
 
@@ -145,29 +123,21 @@ baseline <- adapt_incremental(
   method     = cla_nb(target, slevels),
   train_size = 250
 )
-```
-
-```
-## Error in `adapt_incremental()`:
-## ! could not find function "adapt_incremental"
-```
-
-``` r
 res_base <- run_stream(baseline)
-```
-
-```
-## Error:
-## ! object 'baseline' not found
-```
-
-``` r
 res_base
 ```
 
 ```
-## Error:
-## ! object 'res_base' not found
+##   batch regime concept    f1
+## 1     1      A      NA 0.000
+## 2     2      A      NA 0.000
+## 3     3      A      NA 0.000
+## 4     4      B       1 0.000
+## 5     5      B       1 1.000
+## 6     6      B       1 1.000
+## 7     7      A       1 0.000
+## 8     8      A       1 0.963
+## 9     9      A       1 0.980
 ```
 
 
@@ -179,8 +149,7 @@ cat("REMIND-I  concept ids:", paste(res_remind$concept, collapse = " "), "\n")
 ```
 
 ```
-## Error:
-## ! object 'res_remind' not found
+## REMIND-I  concept ids: NA NA NA 1 2 2 2 1 1
 ```
 
 ``` r
@@ -188,6 +157,5 @@ cat("baseline  concept ids:", paste(res_base$concept, collapse = " "), "\n")
 ```
 
 ```
-## Error:
-## ! object 'res_base' not found
+## baseline  concept ids: NA NA NA 1 1 1 1 1 1
 ```

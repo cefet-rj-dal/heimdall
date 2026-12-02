@@ -51,20 +51,7 @@ ensemble <- cpd_ensemble_fit(
   train$x, train$labels,
   model = "bce", n_models = 3, epochs = 10, learning_rate = 0.01, seed = 1
 )
-```
-
-```
-## Error in `cpd_ensemble_fit()`:
-## ! could not find function "cpd_ensemble_fit"
-```
-
-``` r
 ensemble <- cpd_calibrate(ensemble, train$x, train$labels)
-```
-
-```
-## Error in `cpd_calibrate()`:
-## ! could not find function "cpd_calibrate"
 ```
 
 
@@ -72,38 +59,13 @@ ensemble <- cpd_calibrate(ensemble, train$x, train$labels)
 # Monitor a stream whose mean shifts from 0 to 3 at observation 16.
 stream <- data.frame(value = c(stats::rnorm(15), stats::rnorm(15, mean = 3)))
 detector <- fit(dfr_wwaggr(ensemble, window_size = 2), stream)
-```
-
-```
-## Error in `dfr_wwaggr()`:
-## ! could not find function "dfr_wwaggr"
-```
-
-``` r
 out <- detector$drifter_output
-```
-
-```
-## Error:
-## ! object 'detector' not found
-```
-
-``` r
 drifts <- which(out$drift == 1)
-```
-
-```
-## Error:
-## ! object 'out' not found
-```
-
-``` r
 print(drifts)
 ```
 
 ```
-## Error:
-## ! object 'drifts' not found
+## [1] 19
 ```
 
 
@@ -111,32 +73,13 @@ print(drifts)
 # Plot the aggregated WWAggr score across the stream.
 plot(seq_len(nrow(out)), out$score, type = "b",
      xlab = "Observation", ylab = "WWAggr score", main = "dfr_wwaggr detections")
-```
-
-```
-## Error:
-## ! object 'out' not found
-```
-
-``` r
 abline(h = 0.5, col = "blue", lty = 2)
-```
-
-```
-## Error in `int_abline()`:
-## ! plot.new has not been called yet
-```
-
-``` r
 for (idx in drifts) {
   abline(v = idx, col = "red", lty = 2)
 }
 ```
 
-```
-## Error:
-## ! object 'drifts' not found
-```
+![plot of chunk unnamed-chunk-6](fig/dfr_wwaggr/unnamed-chunk-6-1.png)
 
 
 ``` r
@@ -144,5 +87,5 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:34.45759"
+## [1] "Successfull run at 2026-12-02 13:28:32.632493"
 ```

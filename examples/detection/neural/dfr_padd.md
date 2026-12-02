@@ -52,67 +52,39 @@ detector <- dfr_padd(
   threshold = 0.19,
   seed = 1
 )
-```
-
-```
-## Error in `dfr_padd()`:
-## ! could not find function "dfr_padd"
-```
-
-``` r
 model <- fit(detector, stream)
-```
-
-```
-## Error:
-## ! object 'detector' not found
 ```
 
 
 ``` r
 # Inspect evaluated chunks and detected drifts.
 out <- model$drifter_output
-```
-
-```
-## Error:
-## ! object 'model' not found
-```
-
-``` r
 evaluated <- which(!is.na(out$significant))
-```
-
-```
-## Error:
-## ! object 'out' not found
-```
-
-``` r
 print(data.frame(idx = evaluated, significant = out$significant[evaluated]))
 ```
 
 ```
-## Error:
-## ! object 'evaluated' not found
+##     idx significant
+## 1   400  0.11111111
+## 2   600  0.09027778
+## 3   800  0.09722222
+## 4  1000  0.09722222
+## 5  1200  0.10416667
+## 6  1400  0.28472222
+## 7  1600  0.06250000
+## 8  1800  0.11111111
+## 9  2000  0.04861111
+## 10 2200  0.09027778
+## 11 2400  0.15972222
 ```
 
 ``` r
 drifts <- which(!is.na(out$significant) & out$significant > 0.19)
-```
-
-```
-## Error:
-## ! object 'out' not found
-```
-
-``` r
 print(drifts)
 ```
 
 ```
-## Error:
-## ! object 'drifts' not found
+## [1] 1400
 ```
 
 
@@ -121,32 +93,13 @@ print(drifts)
 plot(evaluated / 200, out$significant[evaluated], type = "b",
      xlab = "Chunk index", ylab = "Significant fraction",
      main = "dfr_padd activation test ratio")
-```
-
-```
-## Error:
-## ! object 'evaluated' not found
-```
-
-``` r
 abline(h = 0.19, col = "blue", lty = 2)
-```
-
-```
-## Error in `int_abline()`:
-## ! plot.new has not been called yet
-```
-
-``` r
 for (idx in drifts) {
   abline(v = idx / 200, col = "red", lty = 2)
 }
 ```
 
-```
-## Error:
-## ! object 'drifts' not found
-```
+![plot of chunk unnamed-chunk-6](fig/dfr_padd/unnamed-chunk-6-1.png)
 
 
 ``` r
@@ -154,5 +107,5 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:34.253267"
+## [1] "Successfull run at 2026-12-02 13:28:31.056739"
 ```

@@ -45,58 +45,31 @@ stream <- as.data.frame(rbind(normal_part, flipped_part))
 ``` r
 # Instantiate the cosine similarity drift detector and run it on the stream.
 detector <- dfr_cosine(reference = baseline, window_size = 10, threshold = 0.5)
-```
-
-```
-## Error in `dfr_cosine()`:
-## ! could not find function "dfr_cosine"
-```
-
-``` r
 model <- fit(detector, stream)
-```
-
-```
-## Error:
-## ! object 'detector' not found
 ```
 
 
 ``` r
 # Inspect the evaluated windows and locate the drift alarms.
 out <- model$drifter_output
-```
-
-```
-## Error:
-## ! object 'model' not found
-```
-
-``` r
 print(out[!is.na(out$window_score), ])
 ```
 
 ```
-## Error:
-## ! object 'out' not found
+##         score window_score
+## 10 0.81280953  0.789001933
+## 20 0.82116460  0.796433193
+## 30 0.10558898 -0.002662821
+## 40 0.06992403 -0.043086660
 ```
 
 ``` r
 drifts <- which(!is.na(out$window_score) & out$window_score < 0.5)
-```
-
-```
-## Error:
-## ! object 'out' not found
-```
-
-``` r
 print(drifts)
 ```
 
 ```
-## Error:
-## ! object 'drifts' not found
+## [1] 30 40
 ```
 
 
@@ -105,32 +78,13 @@ print(drifts)
 plot(seq_len(nrow(out)), out$score, type = "l",
      xlab = "Observation", ylab = "Cosine similarity",
      main = "dfr_cosine similarity score")
-```
-
-```
-## Error:
-## ! object 'out' not found
-```
-
-``` r
 abline(h = 0.5, col = "blue", lty = 2)
-```
-
-```
-## Error in `int_abline()`:
-## ! plot.new has not been called yet
-```
-
-``` r
 for (idx in drifts) {
   abline(v = idx, col = "red", lty = 2)
 }
 ```
 
-```
-## Error:
-## ! object 'drifts' not found
-```
+![plot of chunk unnamed-chunk-6](fig/dfr_cosine/unnamed-chunk-6-1.png)
 
 
 ``` r
@@ -138,5 +92,5 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:32.605141"
+## [1] "Successfull run at 2026-12-02 13:28:12.042"
 ```

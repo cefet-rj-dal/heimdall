@@ -49,27 +49,7 @@ slevels <- levels(df[[target]])
 batch_size <- 50
 n_batches <- as.integer(nrow(df) / batch_size)
 df <- head(df, n_batches * batch_size)
-```
-
-```
-## Error in `head.default()`:
-## ! invalid 'n' - must contain at least one non-missing element, got none.
-```
-
-``` r
 df$batch_index <- rep(seq_len(n_batches), each = batch_size)
-```
-
-```
-## Warning in seq_len(n_batches): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
-
-``` r
 ordered_batches <- sort(unique(df$batch_index))
 
 model <- adp_retrain(
@@ -83,11 +63,6 @@ model <- adp_retrain(
   active_warmup = FALSE,
   verbose = TRUE
 )
-```
-
-```
-## Error in `adp_retrain()`:
-## ! could not find function "adp_retrain"
 ```
 
 
@@ -128,11 +103,27 @@ for (batch in ordered_batches[-1]) {
     batch = batch, tp = tp, fp = fp, tn = tn, fn = fn, drifted = as.integer(model$drifted)
   ))
 }
+```
+
+```
+## adp_retrain detected a drift, discarding old data
+```
+
+``` r
 print(results)
 ```
 
 ```
-## NULL
+##   batch tp fp tn fn drifted
+## 1     2  0  0  0  0       0
+## 2     3 33  0 17  0       0
+## 3     4 27  0 23  0       0
+## 4     5 26  0 23  1       0
+## 5     6  0  0 23 27       0
+## 6     7  0  0  0  0       1
+## 7     8 24  1 25  0       0
+## 8     9 19  0 31  0       0
+## 9    10 25  0 25  0       0
 ```
 
 
@@ -150,7 +141,7 @@ print(sprintf("Precision=%.3f Recall=%.3f F1=%.3f Accuracy=%.3f", precision, rec
 ```
 
 ```
-## [1] "Precision=0.000 Recall=0.000 F1=0.000 Accuracy=0.000"
+## [1] "Precision=0.994 Recall=0.846 F1=0.914 Accuracy=0.917"
 ```
 
 
@@ -158,31 +149,13 @@ print(sprintf("Precision=%.3f Recall=%.3f F1=%.3f Accuracy=%.3f", precision, rec
 # Plot the stream and mark the batches where drift triggered retraining.
 plot(seq_len(nrow(df)), df[["serie"]], col = as.numeric(df[[target]]),
      xlab = "Observation", ylab = "serie", main = "dfr_fastlr online prediction")
-```
-
-```
-## Warning in seq_len(nrow(df)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
-
-``` r
 abline(v = 250, col = "blue", lty = 2)
-```
-
-```
-## Error in `int_abline()`:
-## ! plot.new has not been called yet
-```
-
-``` r
 for (b in results$batch[results$drifted == 1]) {
   abline(v = b * batch_size, col = "red", lty = 2)
 }
 ```
+
+![plot of chunk unnamed-chunk-7](fig/dfr_fastlr/unnamed-chunk-7-1.png)
 
 
 ``` r
@@ -190,6 +163,6 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:38.100277"
+## [1] "Successfull run at 2026-12-02 13:28:44.43334"
 ```
 

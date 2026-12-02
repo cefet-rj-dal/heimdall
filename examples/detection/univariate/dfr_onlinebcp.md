@@ -42,20 +42,12 @@ data <- data.frame(serie = c(stats::rnorm(100, mean = 0), stats::rnorm(100, mean
 ``` r
 # Run onlineBcp on the stream.
 model <- fit(dfr_onlinebcp(target_feat = "serie", theta = 0.95, threshold = 0.7), data)
-```
-
-```
-## Error in `dfr_onlinebcp()`:
-## ! could not find function "dfr_onlinebcp"
-```
-
-``` r
 print(model$changepoints)
 ```
 
 ```
-## Error:
-## ! object 'model' not found
+##   location post.prob detected_at
+## 1      100 0.7204097         105
 ```
 
 
@@ -64,20 +56,12 @@ print(model$changepoints)
 plot(seq_len(nrow(data)), data$serie, type = "l",
      xlab = "Observation", ylab = "serie", main = "dfr_onlinebcp detections")
 abline(v = 100, col = "blue", lty = 2)
-```
-
-![plot of chunk unnamed-chunk-5](fig/dfr_onlinebcp/unnamed-chunk-5-1.png)
-
-``` r
 for (idx in model$changepoints) {
   abline(v = idx, col = "red", lty = 2)
 }
 ```
 
-```
-## Error:
-## ! object 'model' not found
-```
+![plot of chunk unnamed-chunk-5](fig/dfr_onlinebcp/unnamed-chunk-5-1.png)
 
 
 ``` r
@@ -85,5 +69,5 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:36.234991"
+## [1] "Successfull run at 2026-12-02 13:28:37.732308"
 ```

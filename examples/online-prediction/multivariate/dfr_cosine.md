@@ -49,27 +49,7 @@ slevels <- levels(df[[target]])
 batch_size <- 50
 n_batches <- as.integer(nrow(df) / batch_size)
 df <- head(df, n_batches * batch_size)
-```
-
-```
-## Error in `head.default()`:
-## ! invalid 'n' - must contain at least one non-missing element, got none.
-```
-
-``` r
 df$batch_index <- rep(seq_len(n_batches), each = batch_size)
-```
-
-```
-## Warning in seq_len(n_batches): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
-
-``` r
 ordered_batches <- sort(unique(df$batch_index))
 
 model <- adp_retrain(
@@ -83,11 +63,6 @@ model <- adp_retrain(
   active_warmup = FALSE,
   verbose = TRUE
 )
-```
-
-```
-## Error in `adp_retrain()`:
-## ! could not find function "adp_retrain"
 ```
 
 
@@ -132,7 +107,16 @@ print(results)
 ```
 
 ```
-## NULL
+##   batch tp fp tn fn drifted
+## 1     2  0  0  0  0       0
+## 2     3 20  0 26  4       0
+## 3     4 20  0 29  1       0
+## 4     5 20  3 23  4       0
+## 5     6  0  0 19 31       0
+## 6     7  0  0 32 18       0
+## 7     8  0  0 29 21       0
+## 8     9  0  0 21 29       0
+## 9    10  0  0 26 24       0
 ```
 
 
@@ -150,7 +134,7 @@ print(sprintf("Precision=%.3f Recall=%.3f F1=%.3f Accuracy=%.3f", precision, rec
 ```
 
 ```
-## [1] "Precision=0.000 Recall=0.000 F1=0.000 Accuracy=0.000"
+## [1] "Precision=0.952 Recall=0.312 F1=0.471 Accuracy=0.662"
 ```
 
 
@@ -158,25 +142,10 @@ print(sprintf("Precision=%.3f Recall=%.3f F1=%.3f Accuracy=%.3f", precision, rec
 # Plot the stream and mark the batches where drift triggered retraining.
 plot(seq_len(nrow(df)), df[["serie1"]], col = as.numeric(df[[target]]),
      xlab = "Observation", ylab = "serie1", main = "dfr_cosine online prediction")
-```
-
-```
-## Warning in seq_len(nrow(df)): first element used of 'length.out' argument
-```
-
-```
-## Error in `seq_len()`:
-## ! argument must be coercible to non-negative integer
-```
-
-``` r
 abline(v = 250, col = "blue", lty = 2)
 ```
 
-```
-## Error in `int_abline()`:
-## ! plot.new has not been called yet
-```
+![plot of chunk unnamed-chunk-7](fig/dfr_cosine/unnamed-chunk-7-1.png)
 
 ``` r
 for (b in results$batch[results$drifted == 1]) {
@@ -190,6 +159,6 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 09:11:38.469419"
+## [1] "Successfull run at 2026-12-02 13:28:46.111379"
 ```
 
