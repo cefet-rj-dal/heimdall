@@ -75,7 +75,7 @@ adp_recurrent <- function(method, drift_method, model_manager = concept_pool_ina
   if (!is.null(check) && !inherits(check, "slct_psi"))
     stop("check must be NULL or a slct_psi() object")
   
-  obj <- adaptive_model(drift_method, warmup_size, verbose)
+  obj <- drift_workflow(drift_method, warmup_size, verbose)
   obj$method <- method
   obj$model_manager <- model_manager
   obj$memory <- memory
@@ -249,7 +249,7 @@ remind_drift <- function(obj, x, y) {
   
   start <- proc.time()[["elapsed"]]
   ctx <- list(features = project(concept, x), model = concept$model, y = y, th = concept$th)
-  res <- adaptive_detect(obj$drift_method, ctx)
+  res <- drift_step(obj$drift_method, ctx)
   obj$drift_method <- res$drift_method
   obj$time_drifter <- proc.time()[["elapsed"]] - start
   if (res$drifted) obj$drifted <- TRUE

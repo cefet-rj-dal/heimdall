@@ -51,8 +51,7 @@ adp_retrain <- function(model, drift_method, norm_class = daltoolbox::zscore(), 
   if (!is.null(history_size)) {
     .check_positive_integer(history_size, "history_size", min_value = 1L)
   }
-  obj <- adaptive_model(drift_method, warmup_size, verbose)
-  obj$dummy <- NULL
+  obj <- drift_workflow(drift_method, warmup_size, verbose)
   obj$model <- model
   obj$fitted <- FALSE
   obj$x_train <- data.frame()
@@ -114,10 +113,10 @@ fit.adp_retrain <- function(obj, x, y, ...) {
     norm_batch <- proj_batch_result[[2]]
 
     # The detector family decides what it monitors (see drifter_input()); the shared
-    # adaptive_detect() feeds the detector and resets it on a drift.
+    # drift_step() feeds the detector and resets it on a drift.
     ctx <- list(features = norm_batch, model = obj$model, y = y, th = obj$th,
                 target_uni = obj$target_uni_drifter)
-    res <- adaptive_detect(obj$drift_method, ctx)
+    res <- drift_step(obj$drift_method, ctx)
     obj$drift_method <- res$drift_method
     batch_output <- .adp_retrain_batch_output(res$drifter_output, nrow(x), res$rows)
 

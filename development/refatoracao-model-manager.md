@@ -121,25 +121,98 @@ também encaixa a ideia de linha de experimento (E6).
 **Decisão:** fundir numa base compartilhada agora, ou só documentar a relação e unificar depois?
 (`stealthy` é estável e recém-preparado p/ CRAN — ver riscos.)
 
-### E6. Linhas de experimento: estratégias plugáveis no lugar de flags  *(resolve: decisões amarradas)*
+### E6. Linhas de experimento: o `fit` como workflow de atividades  *(resolve: decisões amarradas)*
+
+**DECIDIDO** (discussão de 2026-12-02, com o autor da AEL). Modelado fielmente ao formalismo de
+**Algebraic Experiment Line** (Marinho et al., *FGCS* 68:111–127, 2017): o `fit` é uma **linha de
+experimento** — um workflow de **atividades**, com pontos de **variabilidade**, atividades
+**opcionais** e **regras de composição**. Abaixo, o planejamento definitivo.
 
 **Hoje:** o comportamento vem de strings + `if/else` espalhados — `training_mode`
 (static/retrain/incremental), `history_rule`, `check_rank`, `rare_batches`, `history_order/init` — e as
-"referências" (REMIND-I/E, incremental, retreino, estático, reset) são combinações numa tabela em
-`config.R` (`REFERENCIA`/`VIGENTE`).
+"referências" (REMIND-I/E, incremental, retreino, estático, reset) são uma matriz em `config.R`
+(`REFERENCIA`/`VIGENTE`) que mistura *quais abordagens* com *quais parâmetros*.
 
-**Proposta:** cada eixo de decisão é um **objeto-estratégia** com um método (polimorfismo), e uma
-**linha de experimento** é a composição ordenada dessas estratégias — construída sobre `dal_base` +
-`action()`, como um pipeline de etapas (`detectar → gerir → treinar → limiar`). Exemplos:
-- `training_mode` → `train_static()` / `train_retrain()` / `train_incremental()` com método
-  `update(concept, batch)`.
-- as "referências" viram **presets nomeados** de linha de experimento, não combinações de flags.
+#### Mapeamento AEL → `fit`
 
-**Ganhos:** acabam os `if (training_mode == ...)`; dá para criar uma variante nova compondo, sem tocar
-no núcleo; `config.R` do `msc-rodrigo` encolhe para montar linhas em vez de uma matriz.
+O esqueleto `detectar → gerir → treinar → limiar → registrar` é um **workflow**; cada etapa é uma
+**atividade** que consome o estado (`concept` + lote + estado do modelo) e produz o estado atualizado.
+O "schema" de uma atividade é **o que ela lê e escreve no estado**; preservá-lo é o que permite compor
+e **suprimir** atividades.
 
-**Decisão:** modelar a linha como um `dal_pipeline` genérico (candidato a `daltoolbox`) ou como uma
-estrutura local do heimdall? Qual o conjunto mínimo de eixos a "estrategizar" na 1ª rodada?
+- **Variabilidade (ponto de variação + variantes, Def. 10/18/19):** atividade com mais de uma
+  *abordagem*; a derivação escolhe **uma** variante.
+  - `treinar` → `train_static` / `train_retrain` / `train_incremental` (ex-`training_mode`);
+  - `gerir` → `concept_pool` × `concept_pool_inactive`; `selector` e `evictor` como pontos aninhados;
+  - `detectar` → os `dfr_*`;
+  - ranqueamento do check → `rank_ratio` / `rank_psi` (ex-`check_rank`).
+- **Opcionalidade (incluir/suprimir + preservação de schema, Def. 9/16):** suprimir = deixar o estado
+  passar inalterado = **elemento neutro / identidade** (o padrão das transformações-identidade do
+  `daltoolbox`). Uma **única** classe-identidade `state → state` serve a todos os pontos opcionais.
+  - `rare_batches="keep"` → suprimir o Filtro "descartar lote raro"; `"drop"` → incluí-lo;
+  - `history_rule="always"` → suprimir o gate "só registrar sem desvio"; `"no_drift"` → incluí-lo;
+  - `check=NULL` → suprimir a atividade de check (já é assim);
+  - passos `one_hot`/`zscore` (E1) → opcionais, dropáveis.
+- **Regras de composição (Def. 20–22):** os `stop()` espalhados viram regras `α→β` validadas **na
+  montagem da linha** (derivação), não `if` de runtime:
+  - `history_order="after" → history_init="blocks"` ([ac_manager.R](../R/ac_manager.R));
+  - `history_init="blocks" → train_size ≥ 2·lote` ([ac_remind.R](../R/ac_remind.R));
+  - `train_incremental → epochs ≥ 1`; `check` deve ser `slct_psi`.
+- **Derivação × instanciação (Def. 12/13):** separar os dois níveis que o `config.R` conflava.
+  - *Derivação* (`el→aw`): escolher abordagens — é o **método de referência** (REMIND_I/E, baselines);
+  - *Instanciação* (`aw→cw`): ligar a parâmetros (`max_psi`, `tol_quantile`, `n_slots`, `epochs`, …).
+  - Uma referência é uma **linha derivada** (abordagens fixadas) que se **instancia** com parâmetros —
+    não um "preset opaco". O `REFERENCIA`+`VIGENTE` do `msc-rodrigo` encolhe para isso.
+
+#### Hierarquia e escopo das classes (regra fixo × alternativa)
+
+Base comum renomeada (ver E5): **`drift_workflow`** — a *família de workflows de adaptação a desvio*
+(a linha de experimento no sentido abstrato). Detém o estado do processo (`drift_method`, warmup,
+`verbose`, `drifted`, relato) e o passo compartilhado de drift; **não** detém um backbone concreto.
+`adp_retrain` e `adp_recurrent` são **duas linhas concretas** (backbones próprios) dessa família. Isso
+liberta `concept` para ser uma abstração de **escopo concept**, não confundida com a classe.
+
+Três escopos — e **o nome de cada atividade segue a abstração de que ela depende, não a classe que
+hoje a usa**:
+
+| Escopo | Dono | Atividades |
+|---|---|---|
+| **workflow de drift** | base `drift_workflow` | admissão de lote raro; detector (`dfr_*`); passo de drift |
+| **concept** | `concept` (E3) | `train_*`; `selector`/`evictor`/`concept_pool`; limite aprendido; gate de histórico; `rank_*` |
+| **universal** | — | elemento neutro / identidade `state → state` |
+
+**Fronteira que evita o arrependimento:**
+- abordagem nova num ponto de variação (novo `train_*`, `slct_*`, …) = **nova classe-variante** na
+  camada certa, plugável — **nunca** um novo modelo, **nunca** toca no backbone;
+- atividade opcional nova (preservando schema) = adicionar à linha como opcional;
+- **`adp_recurrent_alternative` só se justifica quando muda o backbone** (atividade nova na espinha
+  obrigatória, ou `DepEL`/ordem diferente) — aí é outra *linha*, não outra derivação da mesma linha.
+- **Prefixo de contexto** (atrelar o nome a `adp_recurrent`) fica **reservado** ao caso em que uma
+  atividade precise ler um campo *privado* de `adp_recurrent`. Se isso aparecer, é alarme de que o
+  backbone está vazando estado: a decisão prudente é **consertar o vazamento** (passar pelo contrato),
+  não batizar o vazamento. Hoje nenhuma atividade de E6 precisa disso (todas falam com
+  `concept`/`model`/`batch`).
+
+#### Escopo de execução — (i) agora, (ii) evolução
+
+- **(i) Mínima e fiel (esta fase):** converter o que ainda é string em variantes/opcionais
+  reaproveitando os padrões existentes (`dal_transform`/`action`; identidade como neutro); lift dos
+  `stop()` para regras de composição; referências como **derivação + instanciação** separadas.
+  Backbone intacto (template method em cada subclasse). **Comportamento idêntico** → não força re-rodar
+  por si só. Inclui o **rename `adaptive_model → drift_workflow`** (sem alias, conforme política do
+  autor; classe nova da E5, custo baixo).
+- **(ii) Evolução documentada:** contrato de atividade **uniforme** para *todas* as etapas do backbone
+  (cada stage um objeto com schema explícito de leitura/escrita do estado), abrindo caminho para anexar
+  operadores algébricos/proveniência. Migrar para (ii) **não** exige `adp_recurrent_alternative` — é
+  crescer o contrato, não trocar a espinha. Também aqui caberia modelar o `nrm_memory` do `adp_retrain`
+  como atividade de normalização online, o que permitiria `adp_retrain` colapsar em derivação (ver E5).
+
+**Ganhos:** acabam os `if (training_mode == ...)`; criar uma variante nova é uma classe plugável, sem
+tocar no núcleo; `config.R` do `msc-rodrigo` deixa de ser matriz e passa a derivar+instanciar linhas.
+
+**Relação `adp_retrain` × baselines:** os baselines (`incremental`/`retreino`/`estatico`/`reset`) são
+**derivações da linha `adp_recurrent`** (via `concept_pool_inactive`); `adp_retrain` segue como linha
+separada (backbone próprio, `nrm_memory`). A base os une como *família*, sem forçar um backbone só.
 
 ### E7. Nomenclatura e prefixos de família  *(resolve: nomes ruins; `remind` péssimo)*
 
@@ -307,7 +380,9 @@ novos (os antigos não existem mais). Helpers internos `remind_*` (do `adp_recur
 
 ### Pendente — próximas fases
 
-- **E6** (linhas de experimento: estratégias plugáveis no lugar de flags — `training_mode`,
-  `history_rule`, `check_rank`, `rare_batches`, presets das referências).
+- **E6** (EM ANDAMENTO) — `fit` como workflow de atividades (AEL): ver a seção E6 acima para o plano
+  definitivo. Escopo (i): base `drift_workflow` (rename de `adaptive_model`); `train_*` (ex-training_mode);
+  `rare_batches`/`history_rule` como opcionais com identidade; `rank_*` (ex-check_rank); `stop()`→regras;
+  referências como derivação+instanciação. Escopo (ii) documentado para depois.
 - **mt_f1 × mt_fscore** (D1): mantive `mt_f1`; convergir muda o comportamento dos seletores ERR/HYB.
-- **adp_retrain na trans_pipeline** (depende de uma pipeline com normalizador online — ver E5).
+- **adp_retrain na trans_pipeline / `nrm_memory` como atividade** (ver E5 e E6-(ii)).

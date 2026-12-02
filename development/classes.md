@@ -214,7 +214,7 @@ classDiagram
     drifter <|-- multi_criteria
     drifter <|-- dummy
 
-    class adaptive_model {
+    class drift_workflow {
       <<abstrata>>
       +drift_method / warmup_size / verbose / drifted
     }
@@ -226,15 +226,17 @@ classDiagram
       +method / model_manager / preprocess ...
       +fit(x, y) / predict(data)
     }
-    adaptive_model <|-- adp_retrain
-    adaptive_model <|-- adp_recurrent
-    adaptive_model ..> drifter : alimenta via adaptive_detect() + drifter_input()
+    drift_workflow <|-- adp_retrain
+    drift_workflow <|-- adp_recurrent
+    drift_workflow ..> drifter : alimenta via drift_step() + drifter_input()
 ```
 
-**Base comum (E5):** `adaptive_model` é o ancestral de `adp_retrain` (modelo único, retraina no desvio;
-ex-`stealthy`) e `adp_recurrent` (repositório de conceitos recorrentes; ex-`remind`). Detém o estado
-compartilhado (`drift_method`, `warmup_size`, `verbose`, `drifted`) e o passo de drift
-**`adaptive_detect()`** — que ambos usam para alimentar o detector e resetá-lo no desvio.
+**Base comum (E5/E6):** `drift_workflow` é a família de workflows de adaptação a desvio — ancestral de
+`adp_retrain` (modelo único, retraina no desvio; ex-`stealthy`) e `adp_recurrent` (repositório de
+conceitos recorrentes; ex-`remind`). Detém o estado do processo (`drift_method`, `warmup_size`,
+`verbose`, `drifted`) e o passo de drift **`drift_step()`** — que ambos usam para alimentar o detector e
+resetá-lo no desvio. Cada subclasse é uma *linha de experimento* concreta (seu próprio backbone); ver
+E6 em [refatoracao-model-manager.md](refatoracao-model-manager.md).
 
 **`drifter_input(obj, ctx)`** (em `ac_drifter.R`) é a costura que escolhe o sinal monitorado por
 família de detector, **sem `if (inherits(...))`**; `dummy` (passive/inactive) cai no default.
@@ -260,7 +262,7 @@ família de detector, **sem `if (inherits(...))`**; `dummy` (passive/inactive) c
 
 | Classe | Arquivo | Papel |
 |---|---|---|
-| `adaptive_model` | `ac_adaptive.R` | Base dos modelos adaptáveis a desvio: estado comum (`drift_method`, `warmup_size`, `verbose`, `drifted`) e o passo `adaptive_detect()`. |
+| `drift_workflow` | `ac_drift_workflow.R` | Família de workflows de adaptação a desvio (base): estado comum (`drift_method`, `warmup_size`, `verbose`, `drifted`) e o passo `drift_step()`. |
 | `adp_retrain` | `ac_stealthy.R` | Modelo único, retraina no desvio (ex-`stealthy`). |
 | `adp_recurrent` | `ac_remind.R` | Classificador adaptável a desvio com gestão de conceitos (ex-`remind`). Orquestra detector, gestor, memória e treino, lote a lote. |
 | `concept_pool` | `ac_manager.R` | Guarda conceitos em slots; no desvio, pede ao seletor um conceito que sirva. Decide quando/como a história dos limites é alimentada. |
@@ -310,8 +312,9 @@ família de detector, **sem `if (inherits(...))`**; `dummy` (passive/inactive) c
   configurável (`one_hot()` + `zscore()` por default) ajustada por conceito; `project()` é o único
   ponto de projeção (modelo, detector, seletores). `caret` saiu dos Imports. O `adp_retrain` mantém o
   seu pré-processamento próprio **de propósito** (normalizador online `nrm_memory`; ver §4).
-- ~~**`adp_retrain` × `adp_recurrent` (relação confusa).**~~ **Resolvido (E5):** base comum
-  `adaptive_model` + passo compartilhado `adaptive_detect()`; a diferença é a gestão de conceitos.
+- ~~**`adp_retrain` × `adp_recurrent` (relação confusa).**~~ **Resolvido (E5/E6):** base comum
+  `drift_workflow` (família de workflows de adaptação a desvio) + passo compartilhado `drift_step()`; a
+  diferença é a gestão de conceitos (cada subclasse é uma linha de experimento com backbone próprio).
 - ~~**Dependência não declarada:** `memory_oversampling` usa `smotefamily::SMOTE`.~~ **Resolvido (E2):**
   passou a usar `daltoolbox::bal_oversampling()` (SMOTE do próprio daltoolbox), sem dependência nova.
 - ~~**Nome em português:** `f1_agregado`.~~ **Resolvido (E7/E8):** renomeado para `f1_aggregate` (sem
