@@ -10,10 +10,17 @@ mt_f1()
 Metric object
 }
 \description{
-Class for the F1 of one batch, \verb{2TP / (2TP + FP + FN)}. It is the metric the
-\code{slct_error_metrics()} and \code{slct_psi_then_error()} selectors use to measure how a stored concept
-performs on the current batch. The result is \code{NA} only when the batch has no positive, real or
-predicted.
+Class for the F1 of one batch, \verb{2TP / (2TP + FP + FN)}. Pass it as the \code{metric} of
+\code{slct_error_metrics()} or \code{slct_psi_then_error()} (whose own default is \code{mt_accuracy()}) to score a
+stored concept by F1 on the current batch; this is the metric REMIND uses for its error-based and
+hybrid selectors.
+
+It differs from \code{mt_fscore(f = 1)} only at the edges: both give the same value when defined, but
+\code{mt_f1} returns \code{0} when the batch has positives yet the concept gets them all wrong (\code{TP = 0},
+\code{FP + FN > 0}), and \code{NA} only when the batch has no positive at all (real or predicted), while
+\code{mt_fscore()} returns \code{NA} whenever precision or recall is undefined. A selector must penalise an
+all-wrong concept (score \code{0}), not skip it (\code{NA}), so \code{mt_f1} is the right metric there — which is
+why both exist.
 }
 \examples{
 library(daltoolbox)

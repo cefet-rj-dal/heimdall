@@ -38,10 +38,17 @@ f1_aggregate <- function(TP, FP, FN) {
 }
 
 #' @title F1 Calculator
-#' @description Class for the F1 of one batch, `2TP / (2TP + FP + FN)`. It is the metric the
-#' `slct_error_metrics()` and `slct_psi_then_error()` selectors use to measure how a stored concept
-#' performs on the current batch. The result is `NA` only when the batch has no positive, real or
-#' predicted.
+#' @description Class for the F1 of one batch, `2TP / (2TP + FP + FN)`. Pass it as the `metric` of
+#' `slct_error_metrics()` or `slct_psi_then_error()` (whose own default is `mt_accuracy()`) to score a
+#' stored concept by F1 on the current batch; this is the metric REMIND uses for its error-based and
+#' hybrid selectors.
+#'
+#' It differs from `mt_fscore(f = 1)` only at the edges: both give the same value when defined, but
+#' `mt_f1` returns `0` when the batch has positives yet the concept gets them all wrong (`TP = 0`,
+#' `FP + FN > 0`), and `NA` only when the batch has no positive at all (real or predicted), while
+#' `mt_fscore()` returns `NA` whenever precision or recall is undefined. A selector must penalise an
+#' all-wrong concept (score `0`), not skip it (`NA`), so `mt_f1` is the right metric there — which is
+#' why both exist.
 #' @return Metric object
 #' @examples
 #' library(daltoolbox)

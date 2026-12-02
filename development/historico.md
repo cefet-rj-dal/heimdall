@@ -116,3 +116,15 @@ exercitando os dois ramos de cada flag) e pushado.
   `notebooks/examples/Readme.Rmd`.
 - Código validado via `load_all` (executa e mostra o reuso). Render para `.md` (e do índice) fica para a
   F4 (conversor completo com o pacote 1.5.0 instalado).
+
+### 2026-12-02 — F3: decisão D1 (`mt_f1` × `mt_fscore`) — manter `mt_f1`
+- Análise: `mt_f1()` e `mt_fscore(f=1)` dão o **mesmo valor quando definidos**, mas têm **contrato de
+  borda diferente**. `mt_f1` devolve `0` quando há positivos e o conceito erra tudo (`TP=0, FP+FN>0`) e
+  `NA` só quando não há positivo algum; `mt_fscore` devolve `NA` sempre que precision/recall é indefinido
+  (confirmado empiricamente).
+- Decisivo: os experimentos do Rodrigo passam `metric = mt_f1()` aos seletores `slct_error_metrics`/
+  `slct_psi_then_error` (`msc-rodrigo/.../executar.R:33,36`), com teste unitário fixando o contrato. Um
+  seletor precisa **penalizar** (0) um conceito que erra tudo, não **pular** (NA) — senão escolhe pior.
+- **Decisão: manter `mt_f1`** (não convergir para `mt_fscore`). Corrigido o docstring de `mt_f1`
+  (o default dos seletores é `mt_accuracy()`; o REMIND passa `mt_f1()`) e documentada a distinção
+  `mt_f1` × `mt_fscore` para não as fundirem no futuro.
