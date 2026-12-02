@@ -106,3 +106,13 @@ exercitando os dois ramos de cada flag) e pushado.
   `vignettes/` ou `README`. Os `norm_class` encontrados são do `adp_retrain` (parâmetro que ele mantém),
   não do antigo `adp_recurrent`. O re-render completo via `conversor.R` (precisa do backend Python p/
   `dfr_aedd`) fica para a validação no dev container (F4).
+
+### 2026-12-02 — F2: exemplo do model manager
+- Criado `notebooks/examples/3_concept_management/recurrent_concepts.Rmd`: compara `recurrent_incremental()`
+  (REMIND-I) com o baseline `adapt_incremental()` num stream com regime recorrente `A→B→A`, evidenciando o
+  **reuso de conceitos** (o id do conceito do regime A reaparece quando A volta: `NA NA NA 1 2 2 2 1 1`;
+  o baseline mantém só o conceito `1`). Usa `cla_nb` (sem torch/Python) para render leve.
+- Registrada a pasta `3_concept_management/` na seção "Folder structure" do índice
+  `notebooks/examples/Readme.Rmd`.
+- Código validado via `load_all` (executa e mostra o reuso). Render para `.md` (e do índice) fica para a
+  F4 (conversor completo com o pacote 1.5.0 instalado).

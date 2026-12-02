@@ -15,13 +15,13 @@ autor: **fechar o heimdall primeiro** (antes de mexer no `msc-rodrigo`).
 `NEWS.md` 1.5.0 escrito e coerência dos docs executáveis verificada por varredura estática. Resta apenas
 o **re-render completo via `conversor.R`** (backend Python p/ `dfr_aedd`) — passou para a F4 (dev container).
 
-## F2 — Exemplos/notebooks da API de model manager  *(lacuna de documentação)*
+## ~~F2 — Exemplos/notebooks da API de model manager~~ (CONCLUÍDA — ver historico.md)
 
-Hoje há notebooks dos detectores (`1_detection/`) e de predição online com `adp_retrain`
-(`2_online_prediction/`), mas **nenhum** para a gestão de conceitos recorrentes.
-- [ ] Criar notebook(s) de `adp_recurrent` / `recurrent_incremental` (REMIND-I) mostrando reuso de
-  conceitos recorrentes; idealmente um baseline `adapt_*` para contraste.
-- [ ] Renderizar via `conversor.R` e validar execução isolada.
+Criado `notebooks/examples/3_concept_management/recurrent_concepts.Rmd` (REMIND-I via
+`recurrent_incremental()` × baseline `adapt_incremental()`, evidenciando o reuso de conceitos) e
+registrada a pasta no índice `notebooks/examples/Readme.Rmd`. Código validado via `load_all` (mostra o
+reuso: id de conceito volta ao reaparecer o regime). **Render para `.md` fica para a F4** (conversor
+completo, com o pacote 1.5.0 instalado).
 
 ## F3 — Decisão D1: `mt_f1` × `mt_fscore`
 

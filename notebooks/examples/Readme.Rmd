@@ -16,6 +16,7 @@ Concept drift detectors are often presented only as formulas or as constructor a
 
 - `1_detection/`: each detector monitoring a stream on its own, through the `update_state()` loop.
 - `2_online_prediction/`: each detector plugged into `adp_retrain()`, which retrains a classifier whenever a drift is reported.
+- `3_concept_management/`: the recurrent-concept model manager `adp_recurrent()`, which stores and reuses concepts across recurring regimes ([recurrent_concepts](./3_concept_management/recurrent_concepts.md), REMIND-I vs. the `adapt_incremental()` baseline).
 
 Inside each folder:
 
