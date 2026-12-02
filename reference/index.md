@@ -229,8 +229,132 @@ the drifting monitored ones (Szűcs and Németh, 2025).
 
 ## Adaptive models
 
-- [`stealthy()`](https://cefet-rj-dal.github.io/heimdall/reference/stealthy.md)
-  : Stealthy
+- [`drift_workflow()`](https://cefet-rj-dal.github.io/heimdall/reference/drift_workflow.md)
+  : Drift-adaptation workflow
+- [`adp_retrain()`](https://cefet-rj-dal.github.io/heimdall/reference/adp_retrain.md)
+  : Retrain-on-drift adaptive model
+- [`adp_recurrent()`](https://cefet-rj-dal.github.io/heimdall/reference/adp_recurrent.md)
+  : Recurrent-concept adaptive model
+- [`recurrent_incremental()`](https://cefet-rj-dal.github.io/heimdall/reference/recurrent_incremental.md)
+  : Recurrent-concept method, incremental (REMIND-I)
+- [`recurrent_ensemble()`](https://cefet-rj-dal.github.io/heimdall/reference/recurrent_ensemble.md)
+  : Recurrent-concept method, ensemble (REMIND-E)
+- [`adapt_static()`](https://cefet-rj-dal.github.io/heimdall/reference/adapt_static.md)
+  : Baseline: static model
+- [`adapt_retrain()`](https://cefet-rj-dal.github.io/heimdall/reference/adapt_retrain.md)
+  : Baseline: periodic retraining
+- [`adapt_incremental()`](https://cefet-rj-dal.github.io/heimdall/reference/adapt_incremental.md)
+  : Baseline: incremental model
+- [`adapt_reset()`](https://cefet-rj-dal.github.io/heimdall/reference/adapt_reset.md)
+  : Baseline: detect-and-reset
+- [`concept_pool()`](https://cefet-rj-dal.github.io/heimdall/reference/concept_pool.md)
+  : Concept pool
+- [`concept_pool_inactive()`](https://cefet-rj-dal.github.io/heimdall/reference/concept_pool_inactive.md)
+  : Inactive concept pool
+- [`new_concept()`](https://cefet-rj-dal.github.io/heimdall/reference/new_concept.md)
+  : Concept
+- [`predict(`*`<adp_recurrent>`*`)`](https://cefet-rj-dal.github.io/heimdall/reference/predict.adp_recurrent.md)
+  : Predict with REMIND
+- [`drift_step()`](https://cefet-rj-dal.github.io/heimdall/reference/drift_step.md)
+  : Run the drift detector on a batch
+
+## Concept management
+
+- [`selector()`](https://cefet-rj-dal.github.io/heimdall/reference/selector.md)
+  : Selector
+- [`select_model()`](https://cefet-rj-dal.github.io/heimdall/reference/select_model.md)
+  : Select a concept
+- [`slct_inactive()`](https://cefet-rj-dal.github.io/heimdall/reference/slct_inactive.md)
+  : Inactive selector
+- [`slct_psi()`](https://cefet-rj-dal.github.io/heimdall/reference/slct_psi.md)
+  : PSI selector
+- [`slct_ae()`](https://cefet-rj-dal.github.io/heimdall/reference/slct_ae.md)
+  : Autoencoder selector
+- [`slct_error_metrics()`](https://cefet-rj-dal.github.io/heimdall/reference/slct_error_metrics.md)
+  : Error selector
+- [`slct_psi_then_error()`](https://cefet-rj-dal.github.io/heimdall/reference/slct_psi_then_error.md)
+  : PSI then error selector
+- [`slct_psi_then_best()`](https://cefet-rj-dal.github.io/heimdall/reference/slct_psi_then_best.md)
+  : PSI then best selector
+- [`evictor()`](https://cefet-rj-dal.github.io/heimdall/reference/evictor.md)
+  : Evictor
+- [`evict()`](https://cefet-rj-dal.github.io/heimdall/reference/evict.md)
+  : Evict a concept
+- [`evt_least_used()`](https://cefet-rj-dal.github.io/heimdall/reference/evt_least_used.md)
+  : Least used evictor
+- [`evt_redundant()`](https://cefet-rj-dal.github.io/heimdall/reference/evt_redundant.md)
+  : Redundant evictor
+- [`learned_limit()`](https://cefet-rj-dal.github.io/heimdall/reference/learned_limit.md)
+  : Learned acceptance limit
+- [`add_concept()`](https://cefet-rj-dal.github.io/heimdall/reference/add_concept.md)
+  : Store a concept in the pool
+- [`check_concept()`](https://cefet-rj-dal.github.io/heimdall/reference/check_concept.md)
+  : Reuse a stored concept for the current batch
+- [`update_concept()`](https://cefet-rj-dal.github.io/heimdall/reference/update_concept.md)
+  : Update concept
+- [`init_history()`](https://cefet-rj-dal.github.io/heimdall/reference/init_history.md)
+  : Initial history
+- [`project()`](https://cefet-rj-dal.github.io/heimdall/reference/project.md)
+  : Project a batch through a concept
+- [`drifter_input()`](https://cefet-rj-dal.github.io/heimdall/reference/drifter_input.md)
+  : Drifter monitoring input
+
+## Experiment-line activities
+
+- [`model_trainer()`](https://cefet-rj-dal.github.io/heimdall/reference/model_trainer.md)
+  : Model-training activity
+- [`train_static()`](https://cefet-rj-dal.github.io/heimdall/reference/train_static.md)
+  : Static training (frozen concept)
+- [`train_retrain()`](https://cefet-rj-dal.github.io/heimdall/reference/train_retrain.md)
+  : Retraining
+- [`train_incremental()`](https://cefet-rj-dal.github.io/heimdall/reference/train_incremental.md)
+  : Incremental training
+- [`advance_concept()`](https://cefet-rj-dal.github.io/heimdall/reference/advance_concept.md)
+  : Evolve an existing concept with a labeled batch
+- [`rare_policy()`](https://cefet-rj-dal.github.io/heimdall/reference/rare_policy.md)
+  : Rare-batch admission
+- [`rare_keep()`](https://cefet-rj-dal.github.io/heimdall/reference/rare_keep.md)
+  : Keep rare batches (neutral)
+- [`rare_drop()`](https://cefet-rj-dal.github.io/heimdall/reference/rare_drop.md)
+  : Drop rare batches
+- [`rare_dropped()`](https://cefet-rj-dal.github.io/heimdall/reference/rare_dropped.md)
+  : Is a batch dropped by the admission policy?
+- [`record_policy()`](https://cefet-rj-dal.github.io/heimdall/reference/record_policy.md)
+  : Learned-limit recording
+- [`rec_always()`](https://cefet-rj-dal.github.io/heimdall/reference/rec_always.md)
+  : Record on every batch (neutral)
+- [`rec_stable()`](https://cefet-rj-dal.github.io/heimdall/reference/rec_stable.md)
+  : Record only on stable batches
+- [`record_limits()`](https://cefet-rj-dal.github.io/heimdall/reference/record_limits.md)
+  : Does the current batch record into the learned limits?
+- [`concept_ranker()`](https://cefet-rj-dal.github.io/heimdall/reference/concept_ranker.md)
+  : Concept ranker
+- [`rank_ratio()`](https://cefet-rj-dal.github.io/heimdall/reference/rank_ratio.md)
+  : Rank by PSI/limit ratio
+- [`rank_psi()`](https://cefet-rj-dal.github.io/heimdall/reference/rank_psi.md)
+  : Rank by PSI
+- [`rank_criterion()`](https://cefet-rj-dal.github.io/heimdall/reference/rank_criterion.md)
+  : Criterion to minimize when the check picks a concept
+
+## Concept preprocessing
+
+- [`trans_pipeline()`](https://cefet-rj-dal.github.io/heimdall/reference/trans_pipeline.md)
+  : Transform pipeline
+- [`one_hot()`](https://cefet-rj-dal.github.io/heimdall/reference/one_hot.md)
+  : One-hot encoding (fitted)
+
+## Memory
+
+- [`memory_manager()`](https://cefet-rj-dal.github.io/heimdall/reference/memory_manager.md)
+  : Memory
+- [`memory_basic()`](https://cefet-rj-dal.github.io/heimdall/reference/memory_basic.md)
+  : Basic memory
+- [`memory_undersampling()`](https://cefet-rj-dal.github.io/heimdall/reference/memory_undersampling.md)
+  : Memory with undersampling
+- [`memory_oversampling()`](https://cefet-rj-dal.github.io/heimdall/reference/memory_oversampling.md)
+  : Memory with oversampling (SMOTE)
+- [`memory_balance()`](https://cefet-rj-dal.github.io/heimdall/reference/memory_balance.md)
+  : Balance the training data
 
 ## Metrics
 
@@ -246,6 +370,10 @@ the drifting monitored ones (Szűcs and Németh, 2025).
   : FScore Calculator
 - [`mt_rocauc()`](https://cefet-rj-dal.github.io/heimdall/reference/mt_rocauc.md)
   : ROC AUC Calculator
+- [`cm_metrics()`](https://cefet-rj-dal.github.io/heimdall/reference/cm_metrics.md)
+  : Metrics from a confusion matrix
+- [`f1_aggregate()`](https://cefet-rj-dal.github.io/heimdall/reference/f1_aggregate.md)
+  : Aggregate F1
 
 ## Normalization
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">heimdall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.707</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,47 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.5.0" id="heimdall-150">heimdall 1.5.0<a class="anchor" aria-label="anchor" href="#heimdall-150"></a></h2>
+<p>This release incorporates the REMIND recurrent-concept model manager (Machado’s MSc work) into heimdall and refactors the adaptive-model layer so that the <code><a href="https://rdrr.io/pkg/daltoolbox/man/fit.html" class="external-link">fit()</a></code> of a recurrent-concept model reads as an <em>experiment line</em>: every behaviour that used to be a string flag with branching code is now a small, pluggable class.</p>
+<div class="section level3">
+<h3 id="breaking-changes-1-5-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-1-5-0"></a></h3>
+<ul><li>
+<code>stealthy()</code> was renamed to <code><a href="../reference/adp_retrain.html">adp_retrain()</a></code> (a single model retrained when a drift is reported). There is <strong>no deprecated alias</strong>: <code>stealthy()</code> is gone and code that calls it must be updated. The behaviour is unchanged; the test file moved from <code>test-stealthy.R</code> to <code>test-adp_retrain.R</code>.</li>
+<li>
+<code><a href="../reference/mt_fscore.html">mt_fscore()</a></code> is now computed from the confusion-matrix counts, <code>(1 + f^2) TP / ((1 + f^2) TP + f^2 FN + FP)</code>. It therefore returns <code>0</code> (not <code>NA</code>) when a batch has positives but the prediction gets them all wrong (<code>TP = 0</code>, <code>FP + FN &gt; 0</code>), and <code>NA</code> only when the batch has no positive at all (real or predicted). Previously it returned <code>NA</code> whenever precision or recall was undefined. The new contract is what model selection needs — penalise an all-wrong model (score <code>0</code>), do not skip it (<code>NA</code>) — and matches <code><a href="../reference/f1_aggregate.html">f1_aggregate()</a></code>. The value is unchanged wherever the old one was defined.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-features-1-5-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-5-0"></a></h3>
+<div class="section level4">
+<h4 id="recurrent-concept-model-manager-remind-1-5-0">Recurrent-concept model manager (REMIND)<a class="anchor" aria-label="anchor" href="#recurrent-concept-model-manager-remind-1-5-0"></a></h4>
+<ul><li>New <code><a href="../reference/adp_recurrent.html">adp_recurrent()</a></code>: a drift-adaptive classifier that stores and reuses <em>concepts</em> across recurring regimes (the method formerly packaged as <code>remind</code>). At every labelled batch it runs the drift detector, lets a concept pool keep, reuse or create a concept, trains the active concept and, with a <code>check</code>, can answer <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> with the concept chosen from the batch features alone.</li>
+<li>Its <code><a href="https://rdrr.io/pkg/daltoolbox/man/fit.html" class="external-link">fit()</a></code> is an <strong>experiment line</strong>: a workflow of activities, each a pluggable class instead of a string flag.
+<ul><li>
+<strong>Training</strong> (how an existing concept evolves): <code><a href="../reference/train_static.html">train_static()</a></code>, <code><a href="../reference/train_retrain.html">train_retrain()</a></code>, <code>train_incremental(epochs)</code> (family <code>model_trainer</code>, generic <code><a href="../reference/advance_concept.html">advance_concept()</a></code>). Replaces the old <code>training_mode</code>/ <code>epochs_incremental</code> arguments.</li>
+<li>
+<strong>Rare-batch admission</strong>: <code><a href="../reference/rare_keep.html">rare_keep()</a></code> (neutral) / <code><a href="../reference/rare_drop.html">rare_drop()</a></code> (family <code>rare_policy</code>). Replaces <code>rare_batches</code>.</li>
+<li>
+<strong>Learned-limit recording</strong>: <code><a href="../reference/rec_always.html">rec_always()</a></code> (neutral) / <code><a href="../reference/rec_stable.html">rec_stable()</a></code> (family <code>record_policy</code>). Replaces <code>history_rule</code>.</li>
+<li>
+<strong>Check ranking</strong>: <code><a href="../reference/rank_ratio.html">rank_ratio()</a></code> / <code><a href="../reference/rank_psi.html">rank_psi()</a></code> (family <code>concept_ranker</code>). Replaces <code>check_rank</code>.</li>
+</ul></li>
+<li>Concept management: <code><a href="../reference/concept_pool.html">concept_pool()</a></code> (stores and reuses) and <code><a href="../reference/concept_pool_inactive.html">concept_pool_inactive()</a></code> (never reuses); selectors <code><a href="../reference/slct_psi.html">slct_psi()</a></code>, <code><a href="../reference/slct_ae.html">slct_ae()</a></code>, <code><a href="../reference/slct_error_metrics.html">slct_error_metrics()</a></code>, <code><a href="../reference/slct_psi_then_error.html">slct_psi_then_error()</a></code>, <code><a href="../reference/slct_psi_then_best.html">slct_psi_then_best()</a></code> with a <code><a href="../reference/learned_limit.html">learned_limit()</a></code> (fixed or learned quantile); evictors <code><a href="../reference/evt_least_used.html">evt_least_used()</a></code> and <code><a href="../reference/evt_redundant.html">evt_redundant()</a></code> (generic <code><a href="../reference/evict.html">evict()</a></code>). <code>concept</code> is an S3 class (<code><a href="../reference/new_concept.html">new_concept()</a></code>), projected with <code><a href="../reference/project.html">project()</a></code>.</li>
+<li>Preprocessing of a concept is a configurable <code><a href="../reference/trans_pipeline.html">trans_pipeline()</a></code> of <code>dal_transform</code> steps; new <code><a href="../reference/one_hot.html">one_hot()</a></code> step. Default is <code>trans_pipeline(list(one_hot(), zscore()))</code>.</li>
+<li>Shared base <code><a href="../reference/drift_workflow.html">drift_workflow()</a></code> for <code><a href="../reference/adp_retrain.html">adp_retrain()</a></code> and <code><a href="../reference/adp_recurrent.html">adp_recurrent()</a></code> (the family of drift-adaptation workflows), with the shared drift step <code><a href="../reference/drift_step.html">drift_step()</a></code>.</li>
+</ul></div>
+<div class="section level4">
+<h4 id="reference-methods-ready-made-derivations-1-5-0">Reference methods (ready-made derivations)<a class="anchor" aria-label="anchor" href="#reference-methods-ready-made-derivations-1-5-0"></a></h4>
+<ul><li>General drift baselines: <code><a href="../reference/adapt_static.html">adapt_static()</a></code>, <code><a href="../reference/adapt_retrain.html">adapt_retrain()</a></code>, <code><a href="../reference/adapt_incremental.html">adapt_incremental()</a></code> and <code><a href="../reference/adapt_reset.html">adapt_reset()</a></code> (single model, no concept reuse).</li>
+<li>The recurrent-concept method with the published defaults: <code><a href="../reference/recurrent_incremental.html">recurrent_incremental()</a></code> (REMIND-I) and <code><a href="../reference/recurrent_ensemble.html">recurrent_ensemble()</a></code> (REMIND-E).</li>
+</ul></div>
+</div>
+<div class="section level3">
+<h3 id="dependencies-1-5-0">Dependencies<a class="anchor" aria-label="anchor" href="#dependencies-1-5-0"></a></h3>
+<ul><li>
+<code>smotefamily</code> is no longer needed: oversampling in <code><a href="../reference/memory_oversampling.html">memory_oversampling()</a></code> now uses <code><a href="https://rdrr.io/pkg/daltoolbox/man/bal_oversampling.html" class="external-link">daltoolbox::bal_oversampling()</a></code>.</li>
+</ul></div>
+</div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.4.0" id="heimdall-140">heimdall 1.4.0<a class="anchor" aria-label="anchor" href="#heimdall-140"></a></h2>
 <div class="section level3">
 <h3 id="breaking-changes-1-4-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-1-4-0"></a></h3>
@@ -64,14 +105,14 @@
 <li>
 <code><a href="../reference/dfr_aedd.html">dfr_aedd()</a></code> uses <code>alpha</code> only as the significance level of the hypothesis tests (it must now be between 0 and 1), and a new <code>threshold</code> argument for the <code>"psi"</code> and <code>"diff_threshold"</code> criteria, which compare the statistic directly.</li>
 <li>
-<code><a href="../reference/stealthy.html">stealthy()</a></code> no longer has a <code>monitored_features</code> argument. Select the monitored columns with the <code>target_feat</code> of the drifter instead.</li>
+<code>stealthy()</code> no longer has a <code>monitored_features</code> argument. Select the monitored columns with the <code>target_feat</code> of the drifter instead.</li>
 <li>The <code>drifter_output</code> columns of <code><a href="../reference/dfr_mcdd.html">dfr_mcdd()</a></code> are now <code>old_shapiro_p</code>, <code>new_shapiro_p</code> and <code>comparison_p</code>, and the baselines <code><a href="../reference/dfr_inactive.html">dfr_inactive()</a></code> and <code><a href="../reference/dfr_passive.html">dfr_passive()</a></code> report a <code>drifter_output</code> without columns.</li>
 <li>
 <code><a href="../reference/dfr_mcdd.html">dfr_mcdd()</a></code> gained <code>normality_alpha</code> (default <code>0.05</code>). The Shapiro-Wilk threshold no longer reuses <code>alpha</code>, which at its default of <code>1e-08</code> made the normality gate a no-op.</li>
 <li>
 <code><a href="../reference/reset_state.html">reset_state()</a></code> on <code><a href="../reference/dfr_lbdd.html">dfr_lbdd()</a></code>, <code><a href="../reference/dfr_mcdd.html">dfr_mcdd()</a></code>, <code><a href="../reference/dfr_kldist.html">dfr_kldist()</a></code> and <code><a href="../reference/dfr_aedd.html">dfr_aedd()</a></code> restarts with an empty window (<code><a href="../reference/dfr_kswin.html">dfr_kswin()</a></code> keeps its window). Together with the sliding policy, which tests as soon as the window is full (one observation earlier than 1.3.x), this moves the detection positions of <code><a href="../reference/dfr_kswin.html">dfr_kswin()</a></code>, <code><a href="../reference/dfr_lbdd.html">dfr_lbdd()</a></code> and <code><a href="../reference/dfr_mcdd.html">dfr_mcdd()</a></code>.</li>
 <li>
-<code><a href="../reference/stealthy.html">stealthy()</a></code> gained back a <code>reporting</code> argument (default <code>FALSE</code>). The accumulation of <code>drifter_input</code> and <code>drifter_output</code> across every batch is now opt-in, since those frames grow with the whole stream.</li>
+<code>stealthy()</code> gained back a <code>reporting</code> argument (default <code>FALSE</code>). The accumulation of <code>drifter_input</code> and <code>drifter_output</code> across every batch is now opt-in, since those frames grow with the whole stream.</li>
 <li>
 <code><a href="https://rdrr.io/pkg/daltoolbox/man/fit.html" class="external-link">fit()</a></code> on a univariate detector now monitors only <code>target_feat</code> when it is given a data frame. It used to concatenate every column into a single stream. A data frame with several columns and no <code>target_feat</code> is now an error instead of being silently concatenated.</li>
 <li>
@@ -90,7 +131,7 @@
 <h3 id="new-features-1-4-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-4-0"></a></h3>
 <ul><li>Every detector stores the per-observation diagnostics of its last <code><a href="https://rdrr.io/pkg/daltoolbox/man/fit.html" class="external-link">fit()</a></code> call in <code>obj$drifter_output</code> (for example the window width of ADWIN, the p-values of KSWIN and MCDD, or the divergence of <code><a href="../reference/dfr_kldist.html">dfr_kldist()</a></code>), with one row per observation and <code>NA</code> where the detector reported nothing.</li>
 <li>
-<code><a href="../reference/stealthy.html">stealthy()</a></code> always exposes the diagnostics of its drifter in <code>obj$drifter_output</code>, one row per row of <code>x</code> across every call to <code><a href="https://rdrr.io/pkg/daltoolbox/man/fit.html" class="external-link">fit()</a></code>, whatever the kind of drifter. <code>reporting = TRUE</code> now only controls the accumulation of the raw batches in <code>drifter_input</code>.</li>
+<code>stealthy()</code> always exposes the diagnostics of its drifter in <code>obj$drifter_output</code>, one row per row of <code>x</code> across every call to <code><a href="https://rdrr.io/pkg/daltoolbox/man/fit.html" class="external-link">fit()</a></code>, whatever the kind of drifter. <code>reporting = TRUE</code> now only controls the accumulation of the raw batches in <code>drifter_input</code>.</li>
 <li>
 <code><a href="../reference/dfr_page_hinkley.html">dfr_page_hinkley()</a></code> gains <code>direction = c("increase", "decrease", "both")</code>. The default keeps the previous one-sided behaviour.</li>
 <li>New <code><a href="../reference/dummy.html">dummy()</a></code> ancestor class for the baseline detectors <code><a href="../reference/dfr_inactive.html">dfr_inactive()</a></code> and <code><a href="../reference/dfr_passive.html">dfr_passive()</a></code>.</li>
@@ -136,7 +177,7 @@
 <li>
 <code>predict.stealthy()</code> with <code>obsolete_model = "majority"</code> referenced an undefined <code>model</code> variable and a <code>norm_data_oh</code> that had not been computed yet, and called an unimported <code>cla_majority</code>. <code>obsolete_model</code> is now validated with <code><a href="https://rdrr.io/r/base/match.arg.html" class="external-link">match.arg()</a></code>.</li>
 <li>
-<code><a href="../reference/stealthy.html">stealthy()</a></code> initialised <code>train_model</code> only when <code>class_balance = "buffer"</code>.</li>
+<code>stealthy()</code> initialised <code>train_model</code> only when <code>class_balance = "buffer"</code>.</li>
 <li>
 <code>stealthy(target_uni_drifter = TRUE)</code> works with factor targets; it used to feed <code>NA</code> to the detector, which then never detected anything.</li>
 </ul></div>
@@ -209,7 +250,7 @@
 <div class="section level3">
 <h3 id="dependencies-1-4-0">Dependencies<a class="anchor" aria-label="anchor" href="#dependencies-1-4-0"></a></h3>
 <ul><li>
-<code>caret</code> and <code>Metrics</code> were dropped from <code>Imports</code>. One-hot encoding in <code><a href="../reference/stealthy.html">stealthy()</a></code> is now done internally with the same column names produced by <code>caret::dummyVars()</code>, and precision and recall are computed internally.</li>
+<code>caret</code> and <code>Metrics</code> were dropped from <code>Imports</code>. One-hot encoding in <code>stealthy()</code> is now done internally with the same column names produced by <code><a href="https://rdrr.io/pkg/caret/man/dummyVars.html" class="external-link">caret::dummyVars()</a></code>, and precision and recall are computed internally.</li>
 <li>The bundled <code>adwin.py</code> module was removed: <code><a href="../reference/dfr_adwin.html">dfr_adwin()</a></code> no longer needs Python. <code>reticulate</code> stays in <code>Suggests</code> only for the tests that check whether the Python backend of <code>daltoolboxdp</code> is available, and <code>daltoolboxdp</code> was added to <code>Suggests</code> for the default autoencoder of <code><a href="../reference/dfr_aedd.html">dfr_aedd()</a></code>.</li>
 </ul></div>
 <div class="section level3">
@@ -217,7 +258,7 @@
 <ul><li>New vignettes: <code><a href="../articles/heimdall.html">vignette("heimdall")</a></code>, <code><a href="../articles/adaptive-models.html">vignette("adaptive-models")</a></code> and <code><a href="../articles/configuring-detectors.html">vignette("configuring-detectors")</a></code>.</li>
 <li>Examples are organised in <code>examples/1_detection</code> and <code>examples/2_online_prediction</code>, with a detection example and an online prediction example for every drifter, including <code><a href="../reference/dfr_multi_criteria.html">dfr_multi_criteria()</a></code> and the <code><a href="../reference/dfr_inactive.html">dfr_inactive()</a></code> and <code><a href="../reference/dfr_passive.html">dfr_passive()</a></code> baselines.</li>
 <li>The README documents the output of each drifter, how each one selects its input, and which changes each one cannot see.</li>
-<li>New tests cover every detector, <code><a href="../reference/stealthy.html">stealthy()</a></code>, <code><a href="../reference/dfr_multi_criteria.html">dfr_multi_criteria()</a></code>, the metrics and the internal helpers, plus statistical tests of the false-alarm rate and the detection delay of every detector across several seeds.</li>
+<li>New tests cover every detector, <code>stealthy()</code>, <code><a href="../reference/dfr_multi_criteria.html">dfr_multi_criteria()</a></code>, the metrics and the internal helpers, plus statistical tests of the false-alarm rate and the detection delay of every detector across several seeds.</li>
 <li>New GitHub Actions workflows for test coverage, linting (which now fails on any lint), R CMD check in the base image of the development container, the AEDD tests with the real autoencoder and the rendering of every example, and checks that reject file names invalid on Windows and committed merge conflict markers. A matching pre-commit hook is in <code>.githooks/</code>.</li>
 <li>The code was restyled with <code>styler</code>, and legacy files, large raw datasets and orphaned example outputs were removed from the repository.</li>
 </ul></div>

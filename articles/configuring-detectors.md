@@ -48,7 +48,7 @@ abline(v = 300, col = "blue", lty = 2)
 ![](configuring-detectors_files/figure-html/unnamed-chunk-3-1.png)
 
 The column names of each detector are listed in the README.
-[`stealthy()`](https://cefet-rj-dal.github.io/heimdall/reference/stealthy.md)
+[`adp_retrain()`](https://cefet-rj-dal.github.io/heimdall/reference/adp_retrain.md)
 exposes the output of its drifter in the same way, with one row per row
 of the data it received.
 
@@ -154,14 +154,14 @@ between two evaluations:
 set.seed(4)
 long_stream <- c(rnorm(3000), rnorm(1000, mean = 2))
 system.time(every_step <- fit(dfr_lbdd(), long_stream))[["elapsed"]]
-#> [1] 1.628
+#> [1] 1.503
 system.time(every_tenth <- fit(dfr_lbdd(monitoring_step = 10), long_stream))[["elapsed"]]
-#> [1] 0.268
+#> [1] 0.241
 ```
 
 The detection is delayed by at most `monitoring_step` observations. On
 long streams, also bound the memory of
-[`stealthy()`](https://cefet-rj-dal.github.io/heimdall/reference/stealthy.md)
+[`adp_retrain()`](https://cefet-rj-dal.github.io/heimdall/reference/adp_retrain.md)
 with `history_size` and of
 [`nrm_memory()`](https://cefet-rj-dal.github.io/heimdall/reference/nrm_memory.md)
 with `max_size`.

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">heimdall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.707</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -103,7 +103,7 @@ the two halves of the window stop looking alike:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>v <span class="op">=</span> <span class="fl">300</span>, col <span class="op">=</span> <span class="st">"blue"</span>, lty <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <p><img src="configuring-detectors_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="" width="672"></p>
 <p>The column names of each detector are listed in the README.
-<code><a href="../reference/stealthy.html">stealthy()</a></code> exposes the output of its drifter in the same
+<code><a href="../reference/adp_retrain.html">adp_retrain()</a></code> exposes the output of its drifter in the same
 way, with one row per row of the data it received.</p>
 </div>
 <div class="section level2">
@@ -192,12 +192,12 @@ observations pass between two evaluations:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">long_stream</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">3000</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">1000</span>, mean <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="va">every_step</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/daltoolbox/man/fit.html" class="external-link">fit</a></span><span class="op">(</span><span class="fu"><a href="../reference/dfr_lbdd.html">dfr_lbdd</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">long_stream</span><span class="op">)</span><span class="op">)</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="co">#&gt; [1] 1.628</span></span>
+<span><span class="co">#&gt; [1] 1.503</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="va">every_tenth</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/daltoolbox/man/fit.html" class="external-link">fit</a></span><span class="op">(</span><span class="fu"><a href="../reference/dfr_lbdd.html">dfr_lbdd</a></span><span class="op">(</span>monitoring_step <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>, <span class="va">long_stream</span><span class="op">)</span><span class="op">)</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="co">#&gt; [1] 0.268</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.241</span></span></code></pre></div>
 <p>The detection is delayed by at most <code>monitoring_step</code>
 observations. On long streams, also bound the memory of
-<code><a href="../reference/stealthy.html">stealthy()</a></code> with <code>history_size</code> and of
+<code><a href="../reference/adp_retrain.html">adp_retrain()</a></code> with <code>history_size</code> and of
 <code><a href="../reference/nrm_memory.html">nrm_memory()</a></code> with <code>max_size</code>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

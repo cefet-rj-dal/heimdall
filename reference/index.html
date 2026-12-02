@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">heimdall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.707</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -624,10 +624,438 @@
 
       <dl><dt>
 
-          <code><a href="stealthy.html">stealthy()</a></code>
+          <code><a href="drift_workflow.html">drift_workflow()</a></code>
 
         </dt>
-        <dd>Stealthy</dd>
+        <dd>Drift-adaptation workflow</dd>
+
+        <dt>
+
+          <code><a href="adp_retrain.html">adp_retrain()</a></code>
+
+        </dt>
+        <dd>Retrain-on-drift adaptive model</dd>
+
+        <dt>
+
+          <code><a href="adp_recurrent.html">adp_recurrent()</a></code>
+
+        </dt>
+        <dd>Recurrent-concept adaptive model</dd>
+
+        <dt>
+
+          <code><a href="recurrent_incremental.html">recurrent_incremental()</a></code>
+
+        </dt>
+        <dd>Recurrent-concept method, incremental (REMIND-I)</dd>
+
+        <dt>
+
+          <code><a href="recurrent_ensemble.html">recurrent_ensemble()</a></code>
+
+        </dt>
+        <dd>Recurrent-concept method, ensemble (REMIND-E)</dd>
+
+        <dt>
+
+          <code><a href="adapt_static.html">adapt_static()</a></code>
+
+        </dt>
+        <dd>Baseline: static model</dd>
+
+        <dt>
+
+          <code><a href="adapt_retrain.html">adapt_retrain()</a></code>
+
+        </dt>
+        <dd>Baseline: periodic retraining</dd>
+
+        <dt>
+
+          <code><a href="adapt_incremental.html">adapt_incremental()</a></code>
+
+        </dt>
+        <dd>Baseline: incremental model</dd>
+
+        <dt>
+
+          <code><a href="adapt_reset.html">adapt_reset()</a></code>
+
+        </dt>
+        <dd>Baseline: detect-and-reset</dd>
+
+        <dt>
+
+          <code><a href="concept_pool.html">concept_pool()</a></code>
+
+        </dt>
+        <dd>Concept pool</dd>
+
+        <dt>
+
+          <code><a href="concept_pool_inactive.html">concept_pool_inactive()</a></code>
+
+        </dt>
+        <dd>Inactive concept pool</dd>
+
+        <dt>
+
+          <code><a href="new_concept.html">new_concept()</a></code>
+
+        </dt>
+        <dd>Concept</dd>
+
+        <dt>
+
+          <code><a href="predict.adp_recurrent.html">predict(<i>&lt;adp_recurrent&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Predict with REMIND</dd>
+
+        <dt>
+
+          <code><a href="drift_step.html">drift_step()</a></code>
+
+        </dt>
+        <dd>Run the drift detector on a batch</dd>
+      </dl></div><div class="section level2">
+      <h2 id="concept-management">Concept management<a class="anchor" aria-label="anchor" href="#concept-management"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="selector.html">selector()</a></code>
+
+        </dt>
+        <dd>Selector</dd>
+
+        <dt>
+
+          <code><a href="select_model.html">select_model()</a></code>
+
+        </dt>
+        <dd>Select a concept</dd>
+
+        <dt>
+
+          <code><a href="slct_inactive.html">slct_inactive()</a></code>
+
+        </dt>
+        <dd>Inactive selector</dd>
+
+        <dt>
+
+          <code><a href="slct_psi.html">slct_psi()</a></code>
+
+        </dt>
+        <dd>PSI selector</dd>
+
+        <dt>
+
+          <code><a href="slct_ae.html">slct_ae()</a></code>
+
+        </dt>
+        <dd>Autoencoder selector</dd>
+
+        <dt>
+
+          <code><a href="slct_error_metrics.html">slct_error_metrics()</a></code>
+
+        </dt>
+        <dd>Error selector</dd>
+
+        <dt>
+
+          <code><a href="slct_psi_then_error.html">slct_psi_then_error()</a></code>
+
+        </dt>
+        <dd>PSI then error selector</dd>
+
+        <dt>
+
+          <code><a href="slct_psi_then_best.html">slct_psi_then_best()</a></code>
+
+        </dt>
+        <dd>PSI then best selector</dd>
+
+        <dt>
+
+          <code><a href="evictor.html">evictor()</a></code>
+
+        </dt>
+        <dd>Evictor</dd>
+
+        <dt>
+
+          <code><a href="evict.html">evict()</a></code>
+
+        </dt>
+        <dd>Evict a concept</dd>
+
+        <dt>
+
+          <code><a href="evt_least_used.html">evt_least_used()</a></code>
+
+        </dt>
+        <dd>Least used evictor</dd>
+
+        <dt>
+
+          <code><a href="evt_redundant.html">evt_redundant()</a></code>
+
+        </dt>
+        <dd>Redundant evictor</dd>
+
+        <dt>
+
+          <code><a href="learned_limit.html">learned_limit()</a></code>
+
+        </dt>
+        <dd>Learned acceptance limit</dd>
+
+        <dt>
+
+          <code><a href="add_concept.html">add_concept()</a></code>
+
+        </dt>
+        <dd>Store a concept in the pool</dd>
+
+        <dt>
+
+          <code><a href="check_concept.html">check_concept()</a></code>
+
+        </dt>
+        <dd>Reuse a stored concept for the current batch</dd>
+
+        <dt>
+
+          <code><a href="update_concept.html">update_concept()</a></code>
+
+        </dt>
+        <dd>Update concept</dd>
+
+        <dt>
+
+          <code><a href="init_history.html">init_history()</a></code>
+
+        </dt>
+        <dd>Initial history</dd>
+
+        <dt>
+
+          <code><a href="project.html">project()</a></code>
+
+        </dt>
+        <dd>Project a batch through a concept</dd>
+
+        <dt>
+
+          <code><a href="drifter_input.html">drifter_input()</a></code>
+
+        </dt>
+        <dd>Drifter monitoring input</dd>
+      </dl></div><div class="section level2">
+      <h2 id="experiment-line-activities">Experiment-line activities<a class="anchor" aria-label="anchor" href="#experiment-line-activities"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="model_trainer.html">model_trainer()</a></code>
+
+        </dt>
+        <dd>Model-training activity</dd>
+
+        <dt>
+
+          <code><a href="train_static.html">train_static()</a></code>
+
+        </dt>
+        <dd>Static training (frozen concept)</dd>
+
+        <dt>
+
+          <code><a href="train_retrain.html">train_retrain()</a></code>
+
+        </dt>
+        <dd>Retraining</dd>
+
+        <dt>
+
+          <code><a href="train_incremental.html">train_incremental()</a></code>
+
+        </dt>
+        <dd>Incremental training</dd>
+
+        <dt>
+
+          <code><a href="advance_concept.html">advance_concept()</a></code>
+
+        </dt>
+        <dd>Evolve an existing concept with a labeled batch</dd>
+
+        <dt>
+
+          <code><a href="rare_policy.html">rare_policy()</a></code>
+
+        </dt>
+        <dd>Rare-batch admission</dd>
+
+        <dt>
+
+          <code><a href="rare_keep.html">rare_keep()</a></code>
+
+        </dt>
+        <dd>Keep rare batches (neutral)</dd>
+
+        <dt>
+
+          <code><a href="rare_drop.html">rare_drop()</a></code>
+
+        </dt>
+        <dd>Drop rare batches</dd>
+
+        <dt>
+
+          <code><a href="rare_dropped.html">rare_dropped()</a></code>
+
+        </dt>
+        <dd>Is a batch dropped by the admission policy?</dd>
+
+        <dt>
+
+          <code><a href="record_policy.html">record_policy()</a></code>
+
+        </dt>
+        <dd>Learned-limit recording</dd>
+
+        <dt>
+
+          <code><a href="rec_always.html">rec_always()</a></code>
+
+        </dt>
+        <dd>Record on every batch (neutral)</dd>
+
+        <dt>
+
+          <code><a href="rec_stable.html">rec_stable()</a></code>
+
+        </dt>
+        <dd>Record only on stable batches</dd>
+
+        <dt>
+
+          <code><a href="record_limits.html">record_limits()</a></code>
+
+        </dt>
+        <dd>Does the current batch record into the learned limits?</dd>
+
+        <dt>
+
+          <code><a href="concept_ranker.html">concept_ranker()</a></code>
+
+        </dt>
+        <dd>Concept ranker</dd>
+
+        <dt>
+
+          <code><a href="rank_ratio.html">rank_ratio()</a></code>
+
+        </dt>
+        <dd>Rank by PSI/limit ratio</dd>
+
+        <dt>
+
+          <code><a href="rank_psi.html">rank_psi()</a></code>
+
+        </dt>
+        <dd>Rank by PSI</dd>
+
+        <dt>
+
+          <code><a href="rank_criterion.html">rank_criterion()</a></code>
+
+        </dt>
+        <dd>Criterion to minimize when the check picks a concept</dd>
+      </dl></div><div class="section level2">
+      <h2 id="concept-preprocessing">Concept preprocessing<a class="anchor" aria-label="anchor" href="#concept-preprocessing"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="trans_pipeline.html">trans_pipeline()</a></code>
+
+        </dt>
+        <dd>Transform pipeline</dd>
+
+        <dt>
+
+          <code><a href="one_hot.html">one_hot()</a></code>
+
+        </dt>
+        <dd>One-hot encoding (fitted)</dd>
+      </dl></div><div class="section level2">
+      <h2 id="memory">Memory<a class="anchor" aria-label="anchor" href="#memory"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="memory_manager.html">memory_manager()</a></code>
+
+        </dt>
+        <dd>Memory</dd>
+
+        <dt>
+
+          <code><a href="memory_basic.html">memory_basic()</a></code>
+
+        </dt>
+        <dd>Basic memory</dd>
+
+        <dt>
+
+          <code><a href="memory_undersampling.html">memory_undersampling()</a></code>
+
+        </dt>
+        <dd>Memory with undersampling</dd>
+
+        <dt>
+
+          <code><a href="memory_oversampling.html">memory_oversampling()</a></code>
+
+        </dt>
+        <dd>Memory with oversampling (SMOTE)</dd>
+
+        <dt>
+
+          <code><a href="memory_balance.html">memory_balance()</a></code>
+
+        </dt>
+        <dd>Balance the training data</dd>
       </dl></div><div class="section level2">
       <h2 id="metrics">Metrics<a class="anchor" aria-label="anchor" href="#metrics"></a></h2>
 
@@ -679,6 +1107,20 @@
 
         </dt>
         <dd>ROC AUC Calculator</dd>
+
+        <dt>
+
+          <code><a href="cm_metrics.html">cm_metrics()</a></code>
+
+        </dt>
+        <dd>Metrics from a confusion matrix</dd>
+
+        <dt>
+
+          <code><a href="f1_aggregate.html">f1_aggregate()</a></code>
+
+        </dt>
+        <dd>Aggregate F1</dd>
       </dl></div><div class="section level2">
       <h2 id="normalization">Normalization<a class="anchor" aria-label="anchor" href="#normalization"></a></h2>
 

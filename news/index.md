@@ -1,5 +1,129 @@
 # Changelog
 
+## heimdall 1.5.0
+
+This release incorporates the REMIND recurrent-concept model manager
+(Machado’s MSc work) into heimdall and refactors the adaptive-model
+layer so that the [`fit()`](https://rdrr.io/pkg/daltoolbox/man/fit.html)
+of a recurrent-concept model reads as an *experiment line*: every
+behaviour that used to be a string flag with branching code is now a
+small, pluggable class.
+
+### Breaking changes
+
+- `stealthy()` was renamed to
+  [`adp_retrain()`](https://cefet-rj-dal.github.io/heimdall/reference/adp_retrain.md)
+  (a single model retrained when a drift is reported). There is **no
+  deprecated alias**: `stealthy()` is gone and code that calls it must
+  be updated. The behaviour is unchanged; the test file moved from
+  `test-stealthy.R` to `test-adp_retrain.R`.
+- [`mt_fscore()`](https://cefet-rj-dal.github.io/heimdall/reference/mt_fscore.md)
+  is now computed from the confusion-matrix counts,
+  `(1 + f^2) TP / ((1 + f^2) TP + f^2 FN + FP)`. It therefore returns
+  `0` (not `NA`) when a batch has positives but the prediction gets them
+  all wrong (`TP = 0`, `FP + FN > 0`), and `NA` only when the batch has
+  no positive at all (real or predicted). Previously it returned `NA`
+  whenever precision or recall was undefined. The new contract is what
+  model selection needs — penalise an all-wrong model (score `0`), do
+  not skip it (`NA`) — and matches
+  [`f1_aggregate()`](https://cefet-rj-dal.github.io/heimdall/reference/f1_aggregate.md).
+  The value is unchanged wherever the old one was defined.
+
+### New features
+
+#### Recurrent-concept model manager (REMIND)
+
+- New
+  [`adp_recurrent()`](https://cefet-rj-dal.github.io/heimdall/reference/adp_recurrent.md):
+  a drift-adaptive classifier that stores and reuses *concepts* across
+  recurring regimes (the method formerly packaged as `remind`). At every
+  labelled batch it runs the drift detector, lets a concept pool keep,
+  reuse or create a concept, trains the active concept and, with a
+  `check`, can answer
+  [`predict()`](https://rdrr.io/r/stats/predict.html) with the concept
+  chosen from the batch features alone.
+- Its [`fit()`](https://rdrr.io/pkg/daltoolbox/man/fit.html) is an
+  **experiment line**: a workflow of activities, each a pluggable class
+  instead of a string flag.
+  - **Training** (how an existing concept evolves):
+    [`train_static()`](https://cefet-rj-dal.github.io/heimdall/reference/train_static.md),
+    [`train_retrain()`](https://cefet-rj-dal.github.io/heimdall/reference/train_retrain.md),
+    `train_incremental(epochs)` (family `model_trainer`, generic
+    [`advance_concept()`](https://cefet-rj-dal.github.io/heimdall/reference/advance_concept.md)).
+    Replaces the old `training_mode`/ `epochs_incremental` arguments.
+  - **Rare-batch admission**:
+    [`rare_keep()`](https://cefet-rj-dal.github.io/heimdall/reference/rare_keep.md)
+    (neutral) /
+    [`rare_drop()`](https://cefet-rj-dal.github.io/heimdall/reference/rare_drop.md)
+    (family `rare_policy`). Replaces `rare_batches`.
+  - **Learned-limit recording**:
+    [`rec_always()`](https://cefet-rj-dal.github.io/heimdall/reference/rec_always.md)
+    (neutral) /
+    [`rec_stable()`](https://cefet-rj-dal.github.io/heimdall/reference/rec_stable.md)
+    (family `record_policy`). Replaces `history_rule`.
+  - **Check ranking**:
+    [`rank_ratio()`](https://cefet-rj-dal.github.io/heimdall/reference/rank_ratio.md)
+    /
+    [`rank_psi()`](https://cefet-rj-dal.github.io/heimdall/reference/rank_psi.md)
+    (family `concept_ranker`). Replaces `check_rank`.
+- Concept management:
+  [`concept_pool()`](https://cefet-rj-dal.github.io/heimdall/reference/concept_pool.md)
+  (stores and reuses) and
+  [`concept_pool_inactive()`](https://cefet-rj-dal.github.io/heimdall/reference/concept_pool_inactive.md)
+  (never reuses); selectors
+  [`slct_psi()`](https://cefet-rj-dal.github.io/heimdall/reference/slct_psi.md),
+  [`slct_ae()`](https://cefet-rj-dal.github.io/heimdall/reference/slct_ae.md),
+  [`slct_error_metrics()`](https://cefet-rj-dal.github.io/heimdall/reference/slct_error_metrics.md),
+  [`slct_psi_then_error()`](https://cefet-rj-dal.github.io/heimdall/reference/slct_psi_then_error.md),
+  [`slct_psi_then_best()`](https://cefet-rj-dal.github.io/heimdall/reference/slct_psi_then_best.md)
+  with a
+  [`learned_limit()`](https://cefet-rj-dal.github.io/heimdall/reference/learned_limit.md)
+  (fixed or learned quantile); evictors
+  [`evt_least_used()`](https://cefet-rj-dal.github.io/heimdall/reference/evt_least_used.md)
+  and
+  [`evt_redundant()`](https://cefet-rj-dal.github.io/heimdall/reference/evt_redundant.md)
+  (generic
+  [`evict()`](https://cefet-rj-dal.github.io/heimdall/reference/evict.md)).
+  `concept` is an S3 class
+  ([`new_concept()`](https://cefet-rj-dal.github.io/heimdall/reference/new_concept.md)),
+  projected with
+  [`project()`](https://cefet-rj-dal.github.io/heimdall/reference/project.md).
+- Preprocessing of a concept is a configurable
+  [`trans_pipeline()`](https://cefet-rj-dal.github.io/heimdall/reference/trans_pipeline.md)
+  of `dal_transform` steps; new
+  [`one_hot()`](https://cefet-rj-dal.github.io/heimdall/reference/one_hot.md)
+  step. Default is `trans_pipeline(list(one_hot(), zscore()))`.
+- Shared base
+  [`drift_workflow()`](https://cefet-rj-dal.github.io/heimdall/reference/drift_workflow.md)
+  for
+  [`adp_retrain()`](https://cefet-rj-dal.github.io/heimdall/reference/adp_retrain.md)
+  and
+  [`adp_recurrent()`](https://cefet-rj-dal.github.io/heimdall/reference/adp_recurrent.md)
+  (the family of drift-adaptation workflows), with the shared drift step
+  [`drift_step()`](https://cefet-rj-dal.github.io/heimdall/reference/drift_step.md).
+
+#### Reference methods (ready-made derivations)
+
+- General drift baselines:
+  [`adapt_static()`](https://cefet-rj-dal.github.io/heimdall/reference/adapt_static.md),
+  [`adapt_retrain()`](https://cefet-rj-dal.github.io/heimdall/reference/adapt_retrain.md),
+  [`adapt_incremental()`](https://cefet-rj-dal.github.io/heimdall/reference/adapt_incremental.md)
+  and
+  [`adapt_reset()`](https://cefet-rj-dal.github.io/heimdall/reference/adapt_reset.md)
+  (single model, no concept reuse).
+- The recurrent-concept method with the published defaults:
+  [`recurrent_incremental()`](https://cefet-rj-dal.github.io/heimdall/reference/recurrent_incremental.md)
+  (REMIND-I) and
+  [`recurrent_ensemble()`](https://cefet-rj-dal.github.io/heimdall/reference/recurrent_ensemble.md)
+  (REMIND-E).
+
+### Dependencies
+
+- `smotefamily` is no longer needed: oversampling in
+  [`memory_oversampling()`](https://cefet-rj-dal.github.io/heimdall/reference/memory_oversampling.md)
+  now uses
+  [`daltoolbox::bal_oversampling()`](https://rdrr.io/pkg/daltoolbox/man/bal_oversampling.html).
+
 ## heimdall 1.4.0
 
 ### Breaking changes
@@ -59,9 +183,8 @@
   (it must now be between 0 and 1), and a new `threshold` argument for
   the `"psi"` and `"diff_threshold"` criteria, which compare the
   statistic directly.
-- [`stealthy()`](https://cefet-rj-dal.github.io/heimdall/reference/stealthy.md)
-  no longer has a `monitored_features` argument. Select the monitored
-  columns with the `target_feat` of the drifter instead.
+- `stealthy()` no longer has a `monitored_features` argument. Select the
+  monitored columns with the `target_feat` of the drifter instead.
 - The `drifter_output` columns of
   [`dfr_mcdd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mcdd.md)
   are now `old_shapiro_p`, `new_shapiro_p` and `comparison_p`, and the
@@ -90,10 +213,9 @@
   [`dfr_lbdd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_lbdd.md)
   and
   [`dfr_mcdd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mcdd.md).
-- [`stealthy()`](https://cefet-rj-dal.github.io/heimdall/reference/stealthy.md)
-  gained back a `reporting` argument (default `FALSE`). The accumulation
-  of `drifter_input` and `drifter_output` across every batch is now
-  opt-in, since those frames grow with the whole stream.
+- `stealthy()` gained back a `reporting` argument (default `FALSE`). The
+  accumulation of `drifter_input` and `drifter_output` across every
+  batch is now opt-in, since those frames grow with the whole stream.
 - [`fit()`](https://rdrr.io/pkg/daltoolbox/man/fit.html) on a univariate
   detector now monitors only `target_feat` when it is given a data
   frame. It used to concatenate every column into a single stream. A
@@ -147,9 +269,8 @@
   [`dfr_kldist()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_kldist.md)),
   with one row per observation and `NA` where the detector reported
   nothing.
-- [`stealthy()`](https://cefet-rj-dal.github.io/heimdall/reference/stealthy.md)
-  always exposes the diagnostics of its drifter in `obj$drifter_output`,
-  one row per row of `x` across every call to
+- `stealthy()` always exposes the diagnostics of its drifter in
+  `obj$drifter_output`, one row per row of `x` across every call to
   [`fit()`](https://rdrr.io/pkg/daltoolbox/man/fit.html), whatever the
   kind of drifter. `reporting = TRUE` now only controls the accumulation
   of the raw batches in `drifter_input`.
@@ -408,8 +529,8 @@
   computed yet, and called an unimported `cla_majority`.
   `obsolete_model` is now validated with
   [`match.arg()`](https://rdrr.io/r/base/match.arg.html).
-- [`stealthy()`](https://cefet-rj-dal.github.io/heimdall/reference/stealthy.md)
-  initialised `train_model` only when `class_balance = "buffer"`.
+- `stealthy()` initialised `train_model` only when
+  `class_balance = "buffer"`.
 - `stealthy(target_uni_drifter = TRUE)` works with factor targets; it
   used to feed `NA` to the detector, which then never detected anything.
 
@@ -546,10 +667,10 @@
 ### Dependencies
 
 - `caret` and `Metrics` were dropped from `Imports`. One-hot encoding in
-  [`stealthy()`](https://cefet-rj-dal.github.io/heimdall/reference/stealthy.md)
-  is now done internally with the same column names produced by
-  `caret::dummyVars()`, and precision and recall are computed
-  internally.
+  `stealthy()` is now done internally with the same column names
+  produced by
+  [`caret::dummyVars()`](https://rdrr.io/pkg/caret/man/dummyVars.html),
+  and precision and recall are computed internally.
 - The bundled `adwin.py` module was removed:
   [`dfr_adwin()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_adwin.md)
   no longer needs Python. `reticulate` stays in `Suggests` only for the
@@ -576,8 +697,7 @@
   baselines.
 - The README documents the output of each drifter, how each one selects
   its input, and which changes each one cannot see.
-- New tests cover every detector,
-  [`stealthy()`](https://cefet-rj-dal.github.io/heimdall/reference/stealthy.md),
+- New tests cover every detector, `stealthy()`,
   [`dfr_multi_criteria()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_multi_criteria.md),
   the metrics and the internal helpers, plus statistical tests of the
   false-alarm rate and the detection delay of every detector across

@@ -43,21 +43,21 @@ list with
 
 ``` r
 set.seed(3)
-stream <- dsg_stream(dsg_sea(), "--v--r", batch_size = 200)
+# small settings keep the example fast; use the defaults for real benchmarks
+source <- dsg_sea(n_perm = 200, test_size = 300, init_size = 300, n_clusters = 8)
+stream <- dsg_stream(source, "-v-r", batch_size = 100)
 head(stream$data)
-#>         x1       x2        x3 y segment drift
-#> 1 3.830383 0.290185 2.5192418 0       1     0
-#> 2 5.245535 4.662464 0.1638364 1       1     0
-#> 3 8.853655 1.666801 3.5478789 1       1     0
-#> 4 9.051492 7.012420 7.3198815 1       1     0
-#> 5 1.769911 9.263339 9.4843713 1       1     0
-#> 6 5.799461 4.700343 1.9476484 1       1     0
+#>         x1       x2       x3 y segment drift
+#> 1 4.898403 7.752566 4.128614 1       1     0
+#> 2 5.964602 2.215228 4.986057 1       1     0
+#> 3 7.262770 2.089304 2.865534 1       1     0
+#> 4 5.992622 6.907734 5.676627 1       1     0
+#> 5 5.970194 6.067377 7.072586 1       1     0
+#> 6 4.587036 7.158358 3.421249 1       1     0
 stream$segments
 #>   segment type drift virtual_state real_state p_value label_change
-#> 1       1    -     0             1          2      NA           NA
-#> 2       2    -     0             1          2      NA           NA
-#> 3       3    v     1             2          2       0           NA
-#> 4       4    -     0             2          2      NA           NA
-#> 5       5    -     0             2          2      NA           NA
-#> 6       6    r     2             2          3      NA        0.148
+#> 1       1    -     0             1          3      NA           NA
+#> 2       2    v     1             2          3       0           NA
+#> 3       3    -     0             2          3      NA           NA
+#> 4       4    r     2             2          2      NA    0.1233333
 ```

@@ -99,13 +99,12 @@ Computational Science*, 67, 101959. <doi:10.1016/j.jocs.2023.101959>
 library(daltoolbox)
 library(heimdall)
 set.seed(1)
-x <- c(rnorm(1000, 1, 1), rnorm(4000, 1.3, 1))
+x <- c(rnorm(500, 1, 1), rnorm(1000, 1.3, 1))
 detector <- fit(dfr_greedyks(cdf = function(q) pnorm(q, 1, 1)), x)
 which(detector$drifter_output$drift)
-#>  [1] 1534 1636 1742 1846 2169 2291 2392 2493 2689 2790 2891 2992 3093 3194 3296
-#> [16] 3397 3512 3704 3855 3962 4094 4214 4338 4439 4622 4723 4824
+#> [1]  890  991 1116 1284 1441
 # reference fitted to the first 300 observations
 detector <- fit(dfr_greedyks(cdf = "norm", reference_size = 300), x)
 which(detector$drifter_output$drift)
-#> [1] 1534 4654
+#> [1] 922
 ```

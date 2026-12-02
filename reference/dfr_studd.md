@@ -95,7 +95,7 @@ Labels are read only for the rows used to (re)train the teacher; every
 other row may have a missing label. The initial window is used only for
 training: no drift is checked on it. The rows of a drift alarm are
 included in the window used to retrain the teacher, as in the reference
-implementation (<https://github.com/vcerqueira/studd>,
+implementation (<https://github.com/vcerqueira/experiments-studd>,
 `studd_batch.py`).
 
 A model is always trained on the classes present in its training data,

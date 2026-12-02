@@ -30,7 +30,7 @@ website](https://cefet-rj-dal.github.io/heimdall/):
   how to monitor real and virtual concept drift;
 - [`vignette("adaptive-models")`](https://cefet-rj-dal.github.io/heimdall/articles/adaptive-models.md)
   shows how
-  [`stealthy()`](https://cefet-rj-dal.github.io/heimdall/reference/stealthy.md)
+  [`adp_retrain()`](https://cefet-rj-dal.github.io/heimdall/reference/adp_retrain.md)
   retrains a model automatically when a drift is detected;
 - [`vignette("configuring-detectors")`](https://cefet-rj-dal.github.io/heimdall/articles/configuring-detectors.md)
   shows how to read `drifter_output`, calibrate a threshold for your
@@ -124,7 +124,7 @@ Rows are `NA` when the detector reported nothing for that observation,
 for example while its window is still filling or when it skipped a
 missing value.
 
-[`stealthy()`](https://cefet-rj-dal.github.io/heimdall/reference/stealthy.md)
+[`adp_retrain()`](https://cefet-rj-dal.github.io/heimdall/reference/adp_retrain.md)
 exposes the output of its drifter in `obj$drifter_output` as well, with
 one row per row of `x` across every call to `fit()`. Rows are `NA` while
 the drifter is not monitoring (during the warmup, or after a drift until
@@ -198,12 +198,12 @@ Every distribution-based detector selects its input through
   `target_feat` is `NULL`.
 
 Inside
-[`stealthy()`](https://cefet-rj-dal.github.io/heimdall/reference/stealthy.md)
+[`adp_retrain()`](https://cefet-rj-dal.github.io/heimdall/reference/adp_retrain.md)
 and
 [`dfr_multi_criteria()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_multi_criteria.md),
 a univariate detector without a `target_feat` receives the mean of each
 row. In
-[`stealthy()`](https://cefet-rj-dal.github.io/heimdall/reference/stealthy.md),
+[`adp_retrain()`](https://cefet-rj-dal.github.io/heimdall/reference/adp_retrain.md),
 column names refer to the one-hot encoded, normalized columns, so
 numeric columns keep their names.
 
@@ -245,8 +245,8 @@ that degrades the predictions.
   run a statistical test or a comparison at every evaluation.
   `monitoring_step` is the main speed control: with
   `monitoring_step = 10`, the test runs once every ten observations.
-- `stealthy(history_size = )` bounds the rows kept in `drifter_output`
-  and `drifter_input`.
+- `adp_retrain(history_size = )` bounds the rows kept in
+  `drifter_output` and `drifter_input`.
 - `nrm_memory(max_size = )` bounds the history used to estimate the
   normalization.
 
@@ -263,7 +263,7 @@ examples:
   [`update_state()`](https://cefet-rj-dal.github.io/heimdall/reference/update_state.md)
   loop;
 - an **online prediction** example, where the detector is plugged into
-  [`stealthy()`](https://cefet-rj-dal.github.io/heimdall/reference/stealthy.md)
+  [`adp_retrain()`](https://cefet-rj-dal.github.io/heimdall/reference/adp_retrain.md)
   to retrain a classifier whenever a drift is reported.
 
 Each example is available as a rendered walkthrough and an extracted R

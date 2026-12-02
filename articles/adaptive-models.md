@@ -1,7 +1,7 @@
 # Adapting models to concept drift
 
 Detecting a drift is only useful if the model reacts to it.
-[`stealthy()`](https://cefet-rj-dal.github.io/heimdall/reference/stealthy.md)
+[`adp_retrain()`](https://cefet-rj-dal.github.io/heimdall/reference/adp_retrain.md)
 wraps a classifier and a drift detector: at every call to
 [`fit()`](https://rdrr.io/pkg/daltoolbox/man/fit.html) it checks the new
 batch for drift and, when one is found, discards the old training data
@@ -45,7 +45,7 @@ the model with it. The classifier is a naive Bayes model from
 ``` r
 
 run_stream <- function(detector) {
-  model <- stealthy(cla_nb("target", c("FALSE", "TRUE")), detector, warmup_size = 100)
+  model <- adp_retrain(cla_nb("target", c("FALSE", "TRUE")), detector, warmup_size = 100)
   results <- NULL
   for (b in 2:max(batch)) {
     train <- batch == (b - 1)
@@ -116,7 +116,7 @@ c(
 
 ## Choosing the detector
 
-[`stealthy()`](https://cefet-rj-dal.github.io/heimdall/reference/stealthy.md)
+[`adp_retrain()`](https://cefet-rj-dal.github.io/heimdall/reference/adp_retrain.md)
 decides what to feed the detector from its class:
 
 - error-based detectors (such as

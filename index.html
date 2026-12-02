@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">heimdall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.707</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,7 +71,7 @@
 <li>
 <code><a href="articles/heimdall.html">vignette("heimdall")</a></code> introduces the streaming workflow shared by every detector and shows how to monitor real and virtual concept drift;</li>
 <li>
-<code><a href="articles/adaptive-models.html">vignette("adaptive-models")</a></code> shows how <code><a href="reference/stealthy.html">stealthy()</a></code> retrains a model automatically when a drift is detected;</li>
+<code><a href="articles/adaptive-models.html">vignette("adaptive-models")</a></code> shows how <code><a href="reference/adp_retrain.html">adp_retrain()</a></code> retrains a model automatically when a drift is detected;</li>
 <li>
 <code><a href="articles/configuring-detectors.html">vignette("configuring-detectors")</a></code> shows how to read <code>drifter_output</code>, calibrate a threshold for your data, and choose between sliding and anchored windows.</li>
 </ul>
@@ -444,7 +444,7 @@
 <h2 id="drifter-outputs">Drifter outputs<a class="anchor" aria-label="anchor" href="#drifter-outputs"></a>
 </h2>
 <p>Besides the drift decision, every drifter exposes the statistic it monitors. After <code>fit()</code>, <code>obj$drifter_output</code> is a data frame with one row per observation, and <code>obj$last_drifter_output</code> holds the value for the last observation processed by <code><a href="reference/update_state.html">update_state()</a></code>. Rows are <code>NA</code> when the detector reported nothing for that observation, for example while its window is still filling or when it skipped a missing value.</p>
-<p><code><a href="reference/stealthy.html">stealthy()</a></code> exposes the output of its drifter in <code>obj$drifter_output</code> as well, with one row per row of <code>x</code> across every call to <code>fit()</code>. Rows are <code>NA</code> while the drifter is not monitoring (during the warmup, or after a drift until the model is retrained).</p>
+<p><code><a href="reference/adp_retrain.html">adp_retrain()</a></code> exposes the output of its drifter in <code>obj$drifter_output</code> as well, with one row per row of <code>x</code> across every call to <code>fit()</code>. Rows are <code>NA</code> while the drifter is not monitoring (during the warmup, or after a drift until the model is retrained).</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -661,7 +661,7 @@
 <li>univariate detectors (<code><a href="reference/dfr_adwin.html">dfr_adwin()</a></code>, <code><a href="reference/dfr_greedyks.html">dfr_greedyks()</a></code>, <code><a href="reference/dfr_page_hinkley.html">dfr_page_hinkley()</a></code>, <code><a href="reference/dfr_kswin.html">dfr_kswin()</a></code>, <code><a href="reference/dfr_lbdd.html">dfr_lbdd()</a></code>, <code><a href="reference/dfr_mcdd.html">dfr_mcdd()</a></code>, <code><a href="reference/dfr_onlinebcp.html">dfr_onlinebcp()</a></code>) take a single column name;</li>
 <li>multivariate detectors (<code><a href="reference/dfr_kldist.html">dfr_kldist()</a></code>, <code><a href="reference/dfr_aedd.html">dfr_aedd()</a></code>, <code><a href="reference/dfr_cosine.html">dfr_cosine()</a></code>, <code><a href="reference/dfr_dde.html">dfr_dde()</a></code>, <code><a href="reference/dfr_eikmeans.html">dfr_eikmeans()</a></code>, <code><a href="reference/dfr_iks.html">dfr_iks()</a></code>, <code><a href="reference/dfr_llr2.html">dfr_llr2()</a></code>, <code><a href="reference/dfr_mcd.html">dfr_mcd()</a></code>, <code><a href="reference/dfr_mmqt.html">dfr_mmqt()</a></code>, <code><a href="reference/dfr_padd.html">dfr_padd()</a></code>, <code><a href="reference/dfr_psi.html">dfr_psi()</a></code>, <code><a href="reference/dfr_qts.html">dfr_qts()</a></code>) take one or more column names, and monitor every numeric column when <code>target_feat</code> is <code>NULL</code>.</li>
 </ul>
-<p>Inside <code><a href="reference/stealthy.html">stealthy()</a></code> and <code><a href="reference/dfr_multi_criteria.html">dfr_multi_criteria()</a></code>, a univariate detector without a <code>target_feat</code> receives the mean of each row. In <code><a href="reference/stealthy.html">stealthy()</a></code>, column names refer to the one-hot encoded, normalized columns, so numeric columns keep their names.</p>
+<p>Inside <code><a href="reference/adp_retrain.html">adp_retrain()</a></code> and <code><a href="reference/dfr_multi_criteria.html">dfr_multi_criteria()</a></code>, a univariate detector without a <code>target_feat</code> receives the mean of each row. In <code><a href="reference/adp_retrain.html">adp_retrain()</a></code>, column names refer to the one-hot encoded, normalized columns, so numeric columns keep their names.</p>
 <hr>
 </div>
 <div class="section level2">
@@ -745,7 +745,7 @@
 <ul>
 <li>The window-based detectors (<code><a href="reference/dfr_kswin.html">dfr_kswin()</a></code>, <code><a href="reference/dfr_lbdd.html">dfr_lbdd()</a></code>, <code><a href="reference/dfr_mcdd.html">dfr_mcdd()</a></code>, <code><a href="reference/dfr_kldist.html">dfr_kldist()</a></code>, <code><a href="reference/dfr_aedd.html">dfr_aedd()</a></code>) run a statistical test or a comparison at every evaluation. <code>monitoring_step</code> is the main speed control: with <code>monitoring_step = 10</code>, the test runs once every ten observations.</li>
 <li>
-<code>stealthy(history_size = )</code> bounds the rows kept in <code>drifter_output</code> and <code>drifter_input</code>.</li>
+<code>adp_retrain(history_size = )</code> bounds the rows kept in <code>drifter_output</code> and <code>drifter_input</code>.</li>
 <li>
 <code>nrm_memory(max_size = )</code> bounds the history used to estimate the normalization.</li>
 </ul>
@@ -757,7 +757,7 @@
 <p>Heimdall usage examples are organized to help users learn the package progressively, not only to list detector names. Every drifter has two examples:</p>
 <ul>
 <li>a <strong>detection</strong> example, where the detector monitors a stream on its own through the <code><a href="reference/update_state.html">update_state()</a></code> loop;</li>
-<li>an <strong>online prediction</strong> example, where the detector is plugged into <code><a href="reference/stealthy.html">stealthy()</a></code> to retrain a classifier whenever a drift is reported.</li>
+<li>an <strong>online prediction</strong> example, where the detector is plugged into <code><a href="reference/adp_retrain.html">adp_retrain()</a></code> to retrain a classifier whenever a drift is reported.</li>
 </ul>
 <p>Each example is available as a rendered walkthrough and an extracted R script.</p>
 <p>Recommended starting points:</p>

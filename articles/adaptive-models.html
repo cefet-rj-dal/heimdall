@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">heimdall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.707</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@
     
     
 <p>Detecting a drift is only useful if the model reacts to it.
-<code><a href="../reference/stealthy.html">stealthy()</a></code> wraps a classifier and a drift detector: at
+<code><a href="../reference/adp_retrain.html">adp_retrain()</a></code> wraps a classifier and a drift detector: at
 every call to <code><a href="https://rdrr.io/pkg/daltoolbox/man/fit.html" class="external-link">fit()</a></code> it checks the new batch for drift and,
 when one is found, discards the old training data and retrains the model
 on the new concept.</p>
@@ -103,7 +103,7 @@ first used to test the current model and is then given to
 naive Bayes model from <code>daltoolbox</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">run_stream</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">detector</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/stealthy.html">stealthy</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/daltoolbox/man/cla_nb.html" class="external-link">cla_nb</a></span><span class="op">(</span><span class="st">"target"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"FALSE"</span>, <span class="st">"TRUE"</span><span class="op">)</span><span class="op">)</span>, <span class="va">detector</span>, warmup_size <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
+<span>  <span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/adp_retrain.html">adp_retrain</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/daltoolbox/man/cla_nb.html" class="external-link">cla_nb</a></span><span class="op">(</span><span class="st">"target"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"FALSE"</span>, <span class="st">"TRUE"</span><span class="op">)</span><span class="op">)</span>, <span class="va">detector</span>, warmup_size <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
 <span>  <span class="va">results</span> <span class="op">&lt;-</span> <span class="cn">NULL</span></span>
 <span>  <span class="kw">for</span> <span class="op">(</span><span class="va">b</span> <span class="kw">in</span> <span class="fl">2</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">batch</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">train</span> <span class="op">&lt;-</span> <span class="va">batch</span> <span class="op">==</span> <span class="op">(</span><span class="va">b</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
@@ -160,7 +160,7 @@ missing for one batch.</p>
 <div class="section level2">
 <h2 id="choosing-the-detector">Choosing the detector<a class="anchor" aria-label="anchor" href="#choosing-the-detector"></a>
 </h2>
-<p><code><a href="../reference/stealthy.html">stealthy()</a></code> decides what to feed the detector from its
+<p><code><a href="../reference/adp_retrain.html">adp_retrain()</a></code> decides what to feed the detector from its
 class:</p>
 <ul>
 <li>error-based detectors (such as <code><a href="../reference/dfr_ddm.html">dfr_ddm()</a></code>) receive the
