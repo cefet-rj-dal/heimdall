@@ -117,7 +117,22 @@ exercitando os dois ramos de cada flag) e pushado.
 - Código validado via `load_all` (executa e mostra o reuso). Render para `.md` (e do índice) fica para a
   F4 (conversor completo com o pacote 1.5.0 instalado).
 
-### 2026-12-02 — F3: decisão D1 (`mt_f1` × `mt_fscore`) — manter `mt_f1`
+### 2026-12-02 — F4: validação CRAN local (até antes da submissão)
+- `R CMD check --as-cran` (Windows, R 4.5.0): 1º run **0 erros, 1 warning, 5 notes**; 2º run (pós-correções)
+  **0/0/1**, e a única NOTE era o `check_run.log` (artefato do próprio run). Confirmado por `R CMD build`
+  que o tarball **não inclui** `check_run.log` nem `cran-comments.md` → check limpo **0/0/0** (resta só a
+  NOTE padrão de submissão que o CRAN adiciona).
+- Correções: documentados os genéricos `add_concept`/`check_concept`/`memory_balance` (WARNING);
+  `@importFrom graphics hist`; chaves escapadas em `adp_recurrent` (`\{...\}`); exemplos acelerados
+  (`dsg_stream` fonte leve, `dfr_greedyks` 5000→1500 obs, <5s); URL movida de `dfr_studd` corrigida
+  (`urlchecker` 0 inválidas); `check_run.log` no `.Rbuildignore`/`.gitignore`.
+- `cran-comments.md` criado (template para a submissão).
+- **Fora do escopo do CRAN:** `lintr` tem ~140 lints de estilo **pré-existente** (detectores + arquivos
+  REMIND) + 659 falsos positivos `object_usage` (pacote não instalado) → tratar com `styler::style_pkg()`
+  à parte. `spelling` não instalado localmente (opcional).
+- Pendente (autor): `win-builder`/`mac-builder`, workflows do GitHub, e a submissão ao CRAN.
+
+### 2026-12-02 — F3: decisão D1 (`mt_f1` × `mt_fscore`) — unificar em `mt_fscore`
 - Análise: `mt_f1()` e `mt_fscore(f=1)` dão o **mesmo valor quando definidos**, mas têm **contrato de
   borda diferente**. `mt_f1` devolve `0` quando há positivos e o conceito erra tudo (`TP=0, FP+FN>0`) e
   `NA` só quando não há positivo algum; `mt_fscore` devolve `NA` sempre que precision/recall é indefinido

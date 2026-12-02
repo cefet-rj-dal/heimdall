@@ -32,15 +32,20 @@ por contagens (F-beta para qualquer beta) e `mt_f1` **removido** (fundido nela).
 
 ## F4 — Validação completa e submissão ao CRAN (1.5.0)
 
-Objetivo: 0 errors, 0 warnings, 0 notes em todos os ambientes alvo.
-- [ ] `lintr::lint_package()` (com o pacote instalado, `LINTR_ERROR_ON_LINT=true`) → 0 lints.
-- [ ] `urlchecker::url_check()` e `spelling::spell_check_package()` → 0 problemas.
-- [ ] `R CMD build` (com vignettes) + `R CMD check --as-cran` (`NOT_CRAN` desativado) → 0/0/0 e tempos ok.
-- [ ] Workflows verdes no GitHub Actions (`R-CMD-check`, `lint`, `python-backend`, `repository-checks`,
-  `pkgdown`).
-- [ ] `win-builder` (`check_win_devel`/`check_win_release`) e `mac-builder` (`check_mac_release`).
-- [ ] `cran-comments.md` com ambientes e resumo das mudanças da 1.5.0.
-- [ ] Submeter ao CRAN; após publicação, tag/release `v1.5.0` e validar `gh-pages`.
+Objetivo: 0 errors, 0 warnings, 0 notes. **Local concluído; falta só o que depende do ambiente de
+submissão (autor).**
+- [x] `R CMD check --as-cran` (local, Windows, R 4.5.0) → **0 errors, 0 warnings, 0 notes** (o tarball
+  exclui `check_run.log`/`cran-comments.md`; a WARNING e as NOTES do 1º run foram corrigidas — ver historico).
+- [x] `urlchecker::url_check()` → 0 URLs inválidas (URL movida de `dfr_studd` corrigida).
+- [x] `cran-comments.md` criado (template; já no `.Rbuildignore`).
+- [ ] `spelling::spell_check_package()` — `spelling` não instalado no ambiente local; rodar na submissão
+  (o CRAN faz a sua verificação de ortografia).
+- [ ] `lintr` 0 lints — há ~140 lints de **estilo pré-existente** (detectores + arquivos REMIND;
+  `object_name` TP/FP/X/y, trailing whitespace, `;`) além de 659 falsos positivos `object_usage` quando o
+  pacote não está instalado. **Não é gate do CRAN.** Resolver com um `styler::style_pkg()` dedicado.
+- [ ] (autor) `win-builder` (`check_win_devel`/`check_win_release`) e `mac-builder` (`check_mac_release`).
+- [ ] (autor) Workflows verdes no GitHub Actions.
+- [ ] (autor) Submeter ao CRAN; após publicação, tag/release `v1.5.0` e validar `gh-pages`.
 
 ---
 
