@@ -51,6 +51,8 @@ train_retrain <- function() {
 #' @return A `train_incremental` object.
 #' @export
 train_incremental <- function(epochs = NULL) {
+  if (!is.null(epochs) && (!is.numeric(epochs) || length(epochs) != 1 || epochs < 1))
+    stop("epochs must be NULL or a single number >= 1")
   obj <- model_trainer()
   obj$epochs <- epochs
   class(obj) <- append("train_incremental", class(obj))

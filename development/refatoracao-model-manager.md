@@ -378,11 +378,37 @@ novos (os antigos não existem mais). Helpers internos `remind_*` (do `adp_recur
 - Validação: `load_all`, `inherits` nos dois, e2e `adp_recurrent` idêntico, `test-adp_retrain` 54/54
   (cobre fit/drift/reporting), `test-validation` 20/20.
 
+### Em andamento — E6-(i) (`fit` como workflow de atividades; flags → classes)
+
+Cada passo foi validado como **comportamento idêntico** (comparação new × old via `git stash`, com
+cenários que exercitam os dois ramos de cada flag) e commitado/pushado.
+- **Base `adaptive_model → drift_workflow`** (`31252e5`): a família de workflows de adaptação a desvio;
+  `adaptive_detect → drift_step`; `ac_adaptive.R → ac_drift_workflow.R`. Liberta `concept` (escopo
+  concept). Sem alias.
+- **`training_mode → train_*`** (`c995a7d`): `ac_trainer.R` com `model_trainer` + `train_static()`
+  (neutro), `train_retrain()`, `train_incremental(epochs)`; generic `advance_concept()`. O 1º treino de
+  um conceito novo é backbone; a evolução delega ao trainer. `epochs_incremental` migrou para dentro de
+  `train_incremental`. `slct_ae` usa `inherits(trainer,"train_incremental")`; callback `trainer →
+  fit_block`.
+- **`rare_batches`/`history_rule` → atividades opcionais** (`ac_policy.R`): admissão de lote
+  (`rare_keep` neutro / `rare_drop`, generic `rare_dropped()`, escopo drift_workflow) e registro de
+  limite (`rec_always` neutro / `rec_stable`, generic `record_limits()`, escopo concept).
+- **`check_rank → concept_ranker`** (em `ac_selector.R`): `rank_ratio()` / `rank_psi()`; generic
+  `rank_criterion()` (sem neutro: ambos são critérios reais).
+- **Regras de composição:** a maioria já estava no lugar certo (validações de tipo no construtor; a
+  regra inter-atividade `history_order="after" → history_init="blocks"` no construtor do `concept_pool`).
+  Formalizei a precondição de atividade `train_incremental → epochs ≥ 1` no próprio construtor. O guard
+  `history_init="blocks" → train_size ≥ 2·lote` é data-dependente (batch só é conhecido no 1º treino) —
+  fica como guard de runtime. Um conjunto `Rl` formal só se justifica se surgirem regras inter-atividade
+  (evolução ii).
+- **FALTA (i):** referências como **derivação + instanciação** (construtores nomeados no heimdall;
+  encolher o `config.R` do msc-rodrigo). Decisão de API pendente (quais referências, assinaturas,
+  fronteira heimdall × msc-rodrigo).
+
 ### Pendente — próximas fases
 
-- **E6** (EM ANDAMENTO) — `fit` como workflow de atividades (AEL): ver a seção E6 acima para o plano
-  definitivo. Escopo (i): base `drift_workflow` (rename de `adaptive_model`); `train_*` (ex-training_mode);
-  `rare_batches`/`history_rule` como opcionais com identidade; `rank_*` (ex-check_rank); `stop()`→regras;
-  referências como derivação+instanciação. Escopo (ii) documentado para depois.
+- **E6** (resto de i) — referências como derivação+instanciação (ver "Em andamento — E6-(i)").
+- **E6-(ii)** (evolução documentada na seção E6) — contrato de atividade uniforme + identidade única
+  `state → state`; `nrm_memory` como atividade de normalização online.
 - **mt_f1 × mt_fscore** (D1): mantive `mt_f1`; convergir muda o comportamento dos seletores ERR/HYB.
 - **adp_retrain na trans_pipeline / `nrm_memory` como atividade** (ver E5 e E6-(ii)).
