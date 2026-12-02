@@ -16,7 +16,7 @@ adp_recurrent(
   warmup_size = 100,
   rare_policy = rare_keep(),
   record_policy = rec_stable(),
-  check_rank = c("ratio", "psi"),
+  check_rank = rank_ratio(),
   preprocess = NULL,
   verbose = FALSE
 )
@@ -62,8 +62,9 @@ activity of the line). A \code{\link[=record_policy]{record_policy()}} object: \
 real detector does not record, but a passive detector never blocks it) or \code{\link[=rec_always]{rec_always()}} (neutral;
 every batch that reaches the concept pool records, used in the experiments).}
 
-\item{check_rank}{How the check picks the concept: \code{"ratio"} (default; smallest PSI/limit) or
-\code{"psi"} (smallest PSI). Both pick a concept even above its limit (no new concept at predict time).}
+\item{check_rank}{How the check picks the concept (a variation point of the line). A
+\code{\link[=concept_ranker]{concept_ranker()}} object: \code{\link[=rank_ratio]{rank_ratio()}} (default; smallest PSI/limit) or \code{\link[=rank_psi]{rank_psi()}} (smallest
+PSI). Both pick a concept even above its limit (no new concept at predict time).}
 
 \item{preprocess}{Preprocessing of each concept: a \code{\link[=trans_pipeline]{trans_pipeline()}} (or any fitted-able
 \code{dal_transform}) applied to the features before the model. \code{NULL} (default) uses

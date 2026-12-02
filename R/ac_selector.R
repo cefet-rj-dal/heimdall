@@ -120,3 +120,62 @@ slct_inactive <- function() {
 select_model.slct_inactive <- function(obj, concept_list, valid_indices, X, y) {
   list(cl = concept_list, sc = 1)
 }
+
+
+# =============================================================================
+# Concept ranker: how the check (at predict time) picks a concept among the
+# candidates it scored. A variation point of the line (no neutral element: both
+# criteria are genuine choices). Scope: concept/selection.
+# =============================================================================
+
+#' @title Concept ranker
+#' @description Base class of the concept rankers: how the `check` of [adp_recurrent()] picks, at
+#'  predict time, the concept to answer among the candidates it scored by PSI against their memory. The
+#'  variants are [rank_ratio()] (smallest PSI/limit) and [rank_psi()] (smallest PSI). New criteria plug
+#'  in by subclassing and implementing [rank_criterion()].
+#' @return A `concept_ranker` object.
+#' @import daltoolbox
+#' @export
+concept_ranker <- function() {
+  obj <- dal_base()
+  class(obj) <- append("concept_ranker", class(obj))
+  obj
+}
+
+#' @title Rank by PSI/limit ratio
+#' @description Ranker that picks the concept with the smallest ratio between its PSI and its limit.
+#' @return A `rank_ratio` object.
+#' @export
+rank_ratio <- function() {
+  obj <- concept_ranker()
+  class(obj) <- append("rank_ratio", class(obj))
+  obj
+}
+
+#' @title Rank by PSI
+#' @description Ranker that picks the concept with the smallest PSI, ignoring its limit.
+#' @return A `rank_psi` object.
+#' @export
+rank_psi <- function() {
+  obj <- concept_ranker()
+  class(obj) <- append("rank_psi", class(obj))
+  obj
+}
+
+#' @title Criterion to minimize when the check picks a concept
+#' @description Generic of the concept ranker: given, for each candidate, its PSI and its PSI/limit
+#'  ratio, return the vector the check minimizes to choose the answering concept.
+#' @param ranker A [concept_ranker()] object.
+#' @param psi Numeric vector: the PSI of each candidate.
+#' @param ratio Numeric vector: the PSI/limit ratio of each candidate.
+#' @return The numeric vector to minimize.
+#' @export
+rank_criterion <- function(ranker, psi, ratio) {
+  UseMethod("rank_criterion")
+}
+
+#' @export
+rank_criterion.rank_ratio <- function(ranker, psi, ratio) ratio
+
+#' @export
+rank_criterion.rank_psi <- function(ranker, psi, ratio) psi

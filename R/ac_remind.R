@@ -34,8 +34,9 @@
 #'  activity of the line). A [record_policy()] object: [rec_stable()] (default; a batch flagged by a
 #'  real detector does not record, but a passive detector never blocks it) or [rec_always()] (neutral;
 #'  every batch that reaches the concept pool records, used in the experiments).
-#' @param check_rank How the check picks the concept: `"ratio"` (default; smallest PSI/limit) or
-#'  `"psi"` (smallest PSI). Both pick a concept even above its limit (no new concept at predict time).
+#' @param check_rank How the check picks the concept (a variation point of the line). A
+#'  [concept_ranker()] object: [rank_ratio()] (default; smallest PSI/limit) or [rank_psi()] (smallest
+#'  PSI). Both pick a concept even above its limit (no new concept at predict time).
 #' @param rare_policy Admission activity for labeled batches with < 1% positives (an optional activity
 #'  of the line). A [rare_policy()] object: [rare_keep()] (default, neutral; the batch is used and only
 #'  the drift adaptation is postponed) or [rare_drop()] (the batch is ignored).
@@ -68,7 +69,7 @@ adp_recurrent <- function(method, drift_method, model_manager = concept_pool_ina
                    trainer = train_static(),
                    train_size, th = NULL, check = NULL,
                    warmup_size = 100, rare_policy = rare_keep(),
-                   record_policy = rec_stable(), check_rank = c("ratio", "psi"),
+                   record_policy = rec_stable(), check_rank = rank_ratio(),
                    preprocess = NULL, verbose = FALSE) {
   stopifnot(is.numeric(train_size), length(train_size) == 1, train_size > 0)
   if (!inherits(trainer, "model_trainer"))
@@ -77,6 +78,8 @@ adp_recurrent <- function(method, drift_method, model_manager = concept_pool_ina
     stop("rare_policy must be a rare_policy() object (rare_keep/rare_drop)")
   if (!inherits(record_policy, "record_policy"))
     stop("record_policy must be a record_policy() object (rec_always/rec_stable)")
+  if (!inherits(check_rank, "concept_ranker"))
+    stop("check_rank must be a concept_ranker() object (rank_ratio/rank_psi)")
   if (!is.null(check) && !inherits(check, "slct_psi"))
     stop("check must be NULL or a slct_psi() object")
 
@@ -91,7 +94,7 @@ adp_recurrent <- function(method, drift_method, model_manager = concept_pool_ina
   obj$check <- check
   obj$rare_policy <- rare_policy
   obj$record_policy <- record_policy
-  obj$rank_check <- match.arg(check_rank)   # not "check_*": obj$check (NULL) would partially match it
+  obj$rank_check <- check_rank   # named rank_check (not check_*): avoids $check partial matching
   obj$preprocess <- if (is.null(preprocess)) trans_pipeline(list(one_hot(), zscore())) else preprocess
 
   obj$buffer <- list(x = NULL, y = NULL)   # most recent rows, used to train new concepts
@@ -207,7 +210,7 @@ predict.adp_recurrent <- function(object, data, type = c("prob", "class"), ...) 
       c(psi, if (limit > 0) psi / limit else if (psi == 0) 0 else Inf)
     }, numeric(2))
     ratios <- vals[2, ]
-    crit <- if (identical(object$rank_check, "psi")) vals[1, ] else ratios
+    crit <- rank_criterion(object$rank_check, vals[1, ], ratios)
     
     if (any(is.finite(crit))) {
       best <- which.min(crit)
