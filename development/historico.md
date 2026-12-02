@@ -125,6 +125,11 @@ exercitando os dois ramos de cada flag) e pushado.
 - Decisivo: os experimentos do Rodrigo passam `metric = mt_f1()` aos seletores `slct_error_metrics`/
   `slct_psi_then_error` (`msc-rodrigo/.../executar.R:33,36`), com teste unitário fixando o contrato. Um
   seletor precisa **penalizar** (0) um conceito que erra tudo, não **pular** (NA) — senão escolhe pior.
-- **Decisão: manter `mt_f1`** (não convergir para `mt_fscore`). Corrigido o docstring de `mt_f1`
-  (o default dos seletores é `mt_accuracy()`; o REMIND passa `mt_f1()`) e documentada a distinção
-  `mt_f1` × `mt_fscore` para não as fundirem no futuro.
+- **Decisão do autor: unificar numa só métrica — `mt_fscore` — com o contrato do Rodrigo** (pontuar 0,
+  não `NA`, quando erra tudo havendo positivo; `NA` só sem positivo algum). O 0 "faz muito sentido em
+  seleção de modelos" (penalizar, não pular). `evaluate.mt_fscore` reimplementado **por contagens**,
+  `(1+f²)TP / ((1+f²)TP + f²FN + FP)`, válido para qualquer beta, mantendo a coerção robusta de rótulos
+  (`.as_binary`: fator/char/numérico). `mt_f1` **removido** (fundido em `mt_fscore`; nada no heimdall o
+  usava — só os experimentos do Rodrigo, que na migração passam `mt_fscore()`). Validado: casos de borda
+  0/0/NA, fator 2/3, `test-metrics` 35/0/0, `test-validation` 20/20, `test-adp_retrain` 54/54, e2e
+  `adp_recurrent` idêntico. `NEWS.md` registra a mudança de contrato (breaking, pois `mt_fscore` existia).

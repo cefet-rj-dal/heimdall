@@ -23,12 +23,12 @@ registrada a pasta no índice `notebooks/examples/Readme.Rmd`. Código validado 
 reuso: id de conceito volta ao reaparecer o regime). **Render para `.md` fica para a F4** (conversor
 completo, com o pacote 1.5.0 instalado).
 
-## ~~F3 — Decisão D1: `mt_f1` × `mt_fscore`~~ (RESOLVIDA — MANTER `mt_f1`; ver historico.md)
+## ~~F3 — Decisão D1: `mt_f1` × `mt_fscore`~~ (RESOLVIDA — UMA métrica: `mt_fscore`; ver historico.md)
 
-Análise concluiu que **não** são o mesmo (só o valor coincide quando definido; o contrato de borda
-difere) e que `mt_f1` deve ser **mantido**: os seletores ERR/HYB do REMIND dependem de penalizar (0) um
-conceito que erra tudo havendo positivos, onde `mt_fscore` devolveria `NA` (pular). Docstring do `mt_f1`
-corrigido para registrar a distinção.
+Decisão do autor: ter **uma só** métrica de F, com o comportamento do Rodrigo (pontuar 0, não `NA`,
+quando erra tudo havendo positivo — o que faz sentido em seleção de modelos). `mt_fscore` reimplementada
+por contagens (F-beta para qualquer beta) e `mt_f1` **removido** (fundido nela). Comportamento validado
+(test-metrics 35/0/0; casos de borda 0/0/NA; suporte a fator mantido).
 
 ## F4 — Validação completa e submissão ao CRAN (1.5.0)
 

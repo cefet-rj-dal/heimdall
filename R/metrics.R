@@ -37,36 +37,6 @@ f1_aggregate <- function(TP, FP, FN) {
   if (den > 0) 2 * sum(TP) / den else NA_real_
 }
 
-#' @title F1 Calculator
-#' @description Class for the F1 of one batch, `2TP / (2TP + FP + FN)`. Pass it as the `metric` of
-#' `slct_error_metrics()` or `slct_psi_then_error()` (whose own default is `mt_accuracy()`) to score a
-#' stored concept by F1 on the current batch; this is the metric REMIND uses for its error-based and
-#' hybrid selectors.
-#'
-#' It differs from `mt_fscore(f = 1)` only at the edges: both give the same value when defined, but
-#' `mt_f1` returns `0` when the batch has positives yet the concept gets them all wrong (`TP = 0`,
-#' `FP + FN > 0`), and `NA` only when the batch has no positive at all (real or predicted), while
-#' `mt_fscore()` returns `NA` whenever precision or recall is undefined. A selector must penalise an
-#' all-wrong concept (score `0`), not skip it (`NA`), so `mt_f1` is the right metric there — which is
-#' why both exist.
-#' @return Metric object
-#' @examples
-#' library(daltoolbox)
-#' obj <- mt_f1()
-#' evaluate(obj, c(TRUE, FALSE, TRUE), c(TRUE, TRUE, TRUE))
-#' @export
-mt_f1 <- function() {
-  obj <- metric()
-  class(obj) <- append("mt_f1", class(obj))
-  obj
-}
-
-#' @export
-evaluate.mt_f1 <- function(obj, y_pred, y_true, ...) {
-  y_pred <- as.logical(y_pred); y_true <- as.logical(y_true)
-  TP <- sum(y_pred & y_true, na.rm = TRUE)
-  FP <- sum(y_pred & !y_true, na.rm = TRUE)
-  FN <- sum(!y_pred & y_true, na.rm = TRUE)
-  d <- 2 * TP + FP + FN
-  if (d == 0) NA_real_ else 2 * TP / d
-}
+# The per-batch F1 is `mt_fscore(f = 1)` (see ac_metrics.R): computed from the confusion-matrix counts,
+# it returns 0 when a concept gets all positives wrong and NA only when a batch has no positive at all —
+# the behaviour the error-based and hybrid selectors need. The former `mt_f1()` was merged into it.

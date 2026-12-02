@@ -286,7 +286,8 @@ família de detector, **sem `if (inherits(...))`**; `dummy` (passive/inactive) c
 | `recurrent_incremental` / `recurrent_ensemble` | `ac_reference.R` | **Referências — método recorrente** (REMIND-I / REMIND-E), sobre `concept_pool`, defaults do artigo. |
 | `memory_manager` | `ac_memory_manager.R` | Janela de dados do conceito + contrato de balanceamento. |
 | `memory_basic` / `memory_undersampling` / `memory_oversampling` | idem / `memory_*.R` | Sem balanceamento / undersampling / SMOTE. |
-| `mt_f1`, `cm_metrics`, `f1_aggregate` | `metrics.R` | Métricas de F1 (aliases antigos removidos; sem `f1_agregado`). |
+| `mt_fscore` | `ac_metrics.R` | F-beta por contagens: `0` quando erra tudo havendo positivo, `NA` só sem positivo algum (contrato de seleção; `mt_f1` foi fundido nele). |
+| `cm_metrics`, `f1_aggregate` | `metrics.R` | Métricas de F1 a partir de contagens (lote e agregado). |
 | `drifter_input` (generic) | `ac_drifter.R` | Decide, por família de detector, o sinal monitorado; costura entre wrappers e detectores. |
 
 ---

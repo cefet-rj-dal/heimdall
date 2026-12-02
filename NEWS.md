@@ -12,6 +12,14 @@ pluggable class.
   drift is reported). There is **no deprecated alias**: `stealthy()` is gone and
   code that calls it must be updated. The behaviour is unchanged; the test file
   moved from `test-stealthy.R` to `test-adp_retrain.R`.
+* `mt_fscore()` is now computed from the confusion-matrix counts,
+  `(1 + f^2) TP / ((1 + f^2) TP + f^2 FN + FP)`. It therefore returns `0` (not
+  `NA`) when a batch has positives but the prediction gets them all wrong
+  (`TP = 0`, `FP + FN > 0`), and `NA` only when the batch has no positive at all
+  (real or predicted). Previously it returned `NA` whenever precision or recall
+  was undefined. The new contract is what model selection needs — penalise an
+  all-wrong model (score `0`), do not skip it (`NA`) — and matches
+  `f1_aggregate()`. The value is unchanged wherever the old one was defined.
 
 ## New features
 

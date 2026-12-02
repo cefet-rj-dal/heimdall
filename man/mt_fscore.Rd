@@ -7,13 +7,22 @@
 mt_fscore(f = 1)
 }
 \arguments{
-\item{f}{The beta parameter of the F-beta score. \code{f = 1} (the default) gives the usual F1 score, values below 1 weight precision more heavily and values above 1 weight recall more heavily.}
+\item{f}{The beta parameter of the F-beta score (a single positive number).}
 }
 \value{
 Metric object
 }
 \description{
-Class for FScore calculation
+Class for the F-beta score of one batch. \code{f = 1} (the default) gives the usual F1 score;
+values below 1 weight precision more heavily and values above 1 weight recall more heavily.
+
+It is computed from the confusion-matrix counts,
+\verb{(1 + f^2) TP / ((1 + f^2) TP + f^2 FN + FP)}, so it returns \code{0} when the batch has positives yet the
+prediction gets them all wrong (\code{TP = 0}, \code{FP + FN > 0}) and \code{NA} only when the batch has no positive
+at all (real or predicted). This is the behaviour needed to score a model in \strong{model selection}:
+penalise an all-wrong model (score \code{0}), do not skip it (\code{NA}). It is the metric the \code{adp_recurrent()}
+error-based and hybrid selectors (\code{slct_error_metrics()}, \code{slct_psi_then_error()}) use, and it matches
+the aggregate \code{f1_aggregate()}.
 }
 \examples{
 library(daltoolbox)

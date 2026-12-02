@@ -82,8 +82,17 @@ evaluate.mt_recall <- function(obj, y_pred, y_true, ...) {
 }
 
 #' @title FScore Calculator
-#' @description Class for FScore calculation
-#' @param f The beta parameter of the F-beta score. `f = 1` (the default) gives the usual F1 score, values below 1 weight precision more heavily and values above 1 weight recall more heavily.
+#' @description Class for the F-beta score of one batch. `f = 1` (the default) gives the usual F1 score;
+#' values below 1 weight precision more heavily and values above 1 weight recall more heavily.
+#'
+#' It is computed from the confusion-matrix counts,
+#' `(1 + f^2) TP / ((1 + f^2) TP + f^2 FN + FP)`, so it returns `0` when the batch has positives yet the
+#' prediction gets them all wrong (`TP = 0`, `FP + FN > 0`) and `NA` only when the batch has no positive
+#' at all (real or predicted). This is the behaviour needed to score a model in **model selection**:
+#' penalise an all-wrong model (score `0`), do not skip it (`NA`). It is the metric the `adp_recurrent()`
+#' error-based and hybrid selectors (`slct_error_metrics()`, `slct_psi_then_error()`) use, and it matches
+#' the aggregate `f1_aggregate()`.
+#' @param f The beta parameter of the F-beta score (a single positive number).
 #' @return Metric object
 #' @examples
 #' library(daltoolbox)
@@ -102,22 +111,25 @@ mt_fscore <- function(f = 1) {
 
 #' @export
 evaluate.mt_fscore <- function(obj, y_pred, y_true, ...) {
+  .check_same_length(y_pred, y_true)
   beta <- obj$f
   if (is.null(beta)) {
     beta <- 1
   }
 
-  precision <- evaluate(mt_precision(), y_pred, y_true)
-  recall <- evaluate(mt_recall(), y_pred, y_true)
+  pred <- .as_binary(y_pred, "y_pred")
+  true <- .as_binary(y_true, "y_true")
 
-  denominator <- (beta^2 * precision) + recall
-  if (is.na(denominator) || (denominator == 0)) {
+  tp <- sum(pred & true, na.rm = TRUE)
+  fp <- sum(pred & !true, na.rm = TRUE)
+  fn <- sum(!pred & true, na.rm = TRUE)
+
+  denominator <- (1 + beta^2) * tp + (beta^2) * fn + fp
+  if (denominator == 0) {
     return(NA_real_)
   }
 
-  fscore <- (1 + beta^2) * (precision * recall) / denominator
-
-  return(fscore)
+  return((1 + beta^2) * tp / denominator)
 }
 
 #' @title ROC AUC Calculator
