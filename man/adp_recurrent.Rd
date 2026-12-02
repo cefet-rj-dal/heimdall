@@ -14,8 +14,8 @@ adp_recurrent(
   th = NULL,
   check = NULL,
   warmup_size = 100,
-  rare_batches = c("keep", "drop"),
-  history_rule = c("no_drift", "always"),
+  rare_policy = rare_keep(),
+  record_policy = rec_stable(),
   check_rank = c("ratio", "psi"),
   preprocess = NULL,
   verbose = FALSE
@@ -53,11 +53,14 @@ The limit is the fixed \code{max_psi} of the object or, when \code{NULL}, learne
 \item{warmup_size}{Minimum number of rows to train a model, to run the drift detector and to
 apply the check.}
 
-\item{rare_batches}{Labeled batches with < 1\% positives. \code{"keep"}: used, only the drift
-adaptation is postponed. \code{"drop"}: ignored (\code{fit()} returns the object unchanged).}
+\item{rare_policy}{Admission activity for labeled batches with < 1\% positives (an optional activity
+of the line). A \code{\link[=rare_policy]{rare_policy()}} object: \code{\link[=rare_keep]{rare_keep()}} (default, neutral; the batch is used and only
+the drift adaptation is postponed) or \code{\link[=rare_drop]{rare_drop()}} (the batch is ignored).}
 
-\item{history_rule}{Which labeled batches enter the learned limits. \code{"no_drift"} (default): every batch when the detector is passive, otherwise only the batches without
-drift. \code{"always"} (used in the experiments): every batch that reaches the concept_pool, whatever the detector.}
+\item{record_policy}{Recording activity: which labeled batches enter the learned limits (an optional
+activity of the line). A \code{\link[=record_policy]{record_policy()}} object: \code{\link[=rec_stable]{rec_stable()}} (default; a batch flagged by a
+real detector does not record, but a passive detector never blocks it) or \code{\link[=rec_always]{rec_always()}} (neutral;
+every batch that reaches the concept pool records, used in the experiments).}
 
 \item{check_rank}{How the check picks the concept: \code{"ratio"} (default; smallest PSI/limit) or
 \code{"psi"} (smallest PSI). Both pick a concept even above its limit (no new concept at predict time).}

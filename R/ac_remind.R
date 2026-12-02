@@ -30,12 +30,15 @@
 #'  (quantile `tol_quantile`). Uses also the `n_tiles` and `numerical_cols` of the object.
 #' @param warmup_size Minimum number of rows to train a model, to run the drift detector and to
 #'  apply the check.
-#' @param history_rule Which labeled batches enter the learned limits. `"no_drift"` (default): every batch when the detector is passive, otherwise only the batches without
-#'  drift. `"always"` (used in the experiments): every batch that reaches the concept_pool, whatever the detector.
+#' @param record_policy Recording activity: which labeled batches enter the learned limits (an optional
+#'  activity of the line). A [record_policy()] object: [rec_stable()] (default; a batch flagged by a
+#'  real detector does not record, but a passive detector never blocks it) or [rec_always()] (neutral;
+#'  every batch that reaches the concept pool records, used in the experiments).
 #' @param check_rank How the check picks the concept: `"ratio"` (default; smallest PSI/limit) or
 #'  `"psi"` (smallest PSI). Both pick a concept even above its limit (no new concept at predict time).
-#' @param rare_batches Labeled batches with < 1% positives. `"keep"`: used, only the drift
-#'  adaptation is postponed. `"drop"`: ignored (`fit()` returns the object unchanged).
+#' @param rare_policy Admission activity for labeled batches with < 1% positives (an optional activity
+#'  of the line). A [rare_policy()] object: [rare_keep()] (default, neutral; the batch is used and only
+#'  the drift adaptation is postponed) or [rare_drop()] (the batch is ignored).
 #' @param preprocess Preprocessing of each concept: a [trans_pipeline()] (or any fitted-able
 #'  `dal_transform`) applied to the features before the model. `NULL` (default) uses
 #'  `trans_pipeline(list(one_hot(), zscore()))` (one-hot encoding then z-score normalization). Pass
@@ -64,12 +67,16 @@ adp_recurrent <- function(method, drift_method, model_manager = concept_pool_ina
                    memory = memory_basic(),
                    trainer = train_static(),
                    train_size, th = NULL, check = NULL,
-                   warmup_size = 100, rare_batches = c("keep", "drop"),
-                   history_rule = c("no_drift", "always"), check_rank = c("ratio", "psi"),
+                   warmup_size = 100, rare_policy = rare_keep(),
+                   record_policy = rec_stable(), check_rank = c("ratio", "psi"),
                    preprocess = NULL, verbose = FALSE) {
   stopifnot(is.numeric(train_size), length(train_size) == 1, train_size > 0)
   if (!inherits(trainer, "model_trainer"))
     stop("trainer must be a model_trainer() object (train_static/train_retrain/train_incremental)")
+  if (!inherits(rare_policy, "rare_policy"))
+    stop("rare_policy must be a rare_policy() object (rare_keep/rare_drop)")
+  if (!inherits(record_policy, "record_policy"))
+    stop("record_policy must be a record_policy() object (rec_always/rec_stable)")
   if (!is.null(check) && !inherits(check, "slct_psi"))
     stop("check must be NULL or a slct_psi() object")
 
@@ -82,8 +89,8 @@ adp_recurrent <- function(method, drift_method, model_manager = concept_pool_ina
   obj$th <- th
   if (!is.null(check)) check$limit$key <- "check_psi"   # own history, independent of the selector
   obj$check <- check
-  obj$rare_batches <- match.arg(rare_batches)
-  obj$history_rule <- match.arg(history_rule)
+  obj$rare_policy <- rare_policy
+  obj$record_policy <- record_policy
   obj$rank_check <- match.arg(check_rank)   # not "check_*": obj$check (NULL) would partially match it
   obj$preprocess <- if (is.null(preprocess)) trans_pipeline(list(one_hot(), zscore())) else preprocess
 
@@ -131,10 +138,11 @@ fit.adp_recurrent <- function(obj, x, y, ...) {
   if (is.factor(target)) target <- as.logical(target)
   usable <- mean(target) >= 0.01
   
-  # Batch with < 1% positives: set aside without a model; ignored with "drop".
-  if (!usable && (is.null(obj$act_concept$model) || obj$rare_batches == "drop")) {
+  # Batch with < 1% positives: set aside without a model; discarded by the admission policy.
+  dropped <- rare_dropped(obj$rare_policy, usable)
+  if (!usable && (is.null(obj$act_concept$model) || dropped)) {
     obj$postponed <- TRUE
-    obj$dropped <- obj$rare_batches == "drop"
+    obj$dropped <- dropped
     obj$total_time <- proc.time()[["elapsed"]] - start
     return(obj)
   }
@@ -257,11 +265,10 @@ remind_drift <- function(obj, x, y) {
 #' @description Called at every batch. On drift, stores the active concept and asks the concept_pool for
 #'  a stored concept similar to the batch (or starts a new one). Before and after this decision,
 #'  the concept_pool updates the learned limits of the active concept (see `history_order` in
-#'  `concept_pool()`). With `history_rule = "no_drift"`, a batch flagged by a real detector never enters
-#'  these histories; with `"always"`, every batch that reaches the concept_pool does.
+#'  `concept_pool()`). With `rec_stable()`, a batch flagged by a real detector never enters these
+#'  histories; with `rec_always()`, every batch that reaches the concept_pool does.
 remind_manage <- function(obj, x, y) {
-  record <- identical(obj$history_rule, "always") ||
-    !(obj$drifted && !inherits(obj$drift_method, "dfr_passive"))
+  record <- record_limits(obj$record_policy, obj$drifted, obj$drift_method)
   
   obj$act_concept <- update_concept(obj$model_manager, obj$act_concept, x, y, stage = "before",
                                     record = record, trainer = obj$trainer)
