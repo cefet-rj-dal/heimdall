@@ -16,18 +16,8 @@ plot(x=seq_len(nrow(serie)), y=serie$serie)
 model <- dfr_passive()
 
 # Run the usual streaming loop.
-detection <- NULL
-output <- list(obj=model, drift=FALSE)
-for (i in seq_len(nrow(serie))){
-  output <- update_state(output$obj, serie$serie[i])
-  if (output$drift){
-    type <- 'drift'
-    output$obj <- reset_state(output$obj)
-  } else {
-    type <- ''
-  }
-  detection <- rbind(detection, data.frame(idx=i, event=output$drift, type=type))
-}
+sim <- daltoolbox::fit(stream_detection(model), serie$serie)
+detection <- sim$events
 
 # The baseline reports a drift on every observation.
 sum(detection$event)

@@ -80,5 +80,5 @@ it skipped, such as error-based rows without a prediction.
 \examples{
 # See ?dfr_ddm for a drift detector that can be plugged here, and the
 # online prediction walkthroughs at
-# https://github.com/cefet-rj-dal/heimdall/tree/main/examples/2_online_prediction
+# https://github.com/cefet-rj-dal/heimdall/tree/main/examples/online-prediction
 }

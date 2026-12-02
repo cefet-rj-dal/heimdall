@@ -23,6 +23,20 @@ This example shows how to plug `dfr_cosine()` into `adp_retrain()` for adaptive 
 ``` r
 # Load daltoolbox and Heimdall.
 library(daltoolbox)
+```
+
+```
+## 
+## Attaching package: 'daltoolbox'
+```
+
+```
+## The following object is masked from 'package:base':
+## 
+##     transform
+```
+
+``` r
 library(heimdall)
 ```
 
@@ -47,10 +61,6 @@ slevels <- levels(df[[target]])
 ``` r
 # Partition the stream into sequential batches of 50 observations.
 batch_size <- 50
-n_batches <- as.integer(nrow(df) / batch_size)
-df <- head(df, n_batches * batch_size)
-df$batch_index <- rep(seq_len(n_batches), each = batch_size)
-ordered_batches <- sort(unique(df$batch_index))
 
 model <- adp_retrain(
   model = daltoolbox::cla_dtree(target, slevels),
@@ -69,72 +79,33 @@ model <- adp_retrain(
 ``` r
 # Run the prequential batch loop (fit on previous batch, predict on current batch).
 th <- 0.5
-results <- NULL
-for (batch in ordered_batches[-1]) {
-  new_batch <- df[df$batch_index == batch, ]
-  last_batch <- df[df$batch_index == (batch - 1), ]
-
-  x_train <- last_batch[, features, drop = FALSE]
-  y_train <- last_batch[, target, drop = FALSE]
-  x_test <- new_batch[, features, drop = FALSE]
-  y_test <- new_batch[, target]
-
-  model <- daltoolbox::fit(model, x_train, y_train)
-
-  if (model$fitted) {
-    preds <- predict(model, x_test)
-    if (ncol(preds) == 1) {
-      y_pred <- factor(if ("TRUE" %in% colnames(preds)) preds[, 1] >= th else preds[, 1] < th)
-    } else {
-      y_pred <- factor(preds[, 2] >= th)
-    }
-    levels(y_pred) <- slevels
-    yp <- as.numeric(y_pred)
-    yt <- as.numeric(y_test)
-    tp <- sum(yp == 2 & yt == 2)
-    fp <- sum(yp == 2 & yt == 1)
-    tn <- sum(yp == 1 & yt == 1)
-    fn <- sum(yp == 1 & yt == 2)
-  } else {
-    tp <- fp <- tn <- fn <- 0
-  }
-
-  results <- rbind(results, data.frame(
-    batch = batch, tp = tp, fp = fp, tn = tn, fn = fn, drifted = as.integer(model$drifted)
-  ))
-}
+sim <- daltoolbox::fit(stream_prediction(model, features=features, target=target, batch_size=batch_size, th=th), df)
+results <- sim$results[, setdiff(names(sim$results), "elapsed")]
 print(results)
 ```
 
 ```
-##   batch tp fp tn fn drifted
-## 1     2  0  0  0  0       0
-## 2     3 20  0 26  4       0
-## 3     4 20  0 29  1       0
-## 4     5 20  3 23  4       0
-## 5     6  0  0 19 31       0
-## 6     7  0  0 32 18       0
-## 7     8  0  0 29 21       0
-## 8     9  0  0 21 29       0
-## 9    10  0  0 26 24       0
+##    batch tp fp tn fn drifted accuracy precision    recall        f1
+## 1      1  0  0  0  0   FALSE      NaN        NA        NA        NA
+## 2      2  0  0  0  0   FALSE      NaN        NA        NA        NA
+## 3      3 20  0 26  4   FALSE     0.92 1.0000000 0.8333333 0.9090909
+## 4      4 20  0 29  1   FALSE     0.98 1.0000000 0.9523810 0.9756098
+## 5      5 20  3 23  4   FALSE     0.86 0.8695652 0.8333333 0.8510638
+## 6      6 31 19  0  0   FALSE     0.62 0.6200000 1.0000000 0.7654321
+## 7      7 18 32  0  0   FALSE     0.36 0.3600000 1.0000000 0.5294118
+## 8      8 21 29  0  0   FALSE     0.42 0.4200000 1.0000000 0.5915493
+## 9      9 29 21  0  0   FALSE     0.58 0.5800000 1.0000000 0.7341772
+## 10    10 24 26  0  0   FALSE     0.48 0.4800000 1.0000000 0.6486486
 ```
 
 
 ``` r
 # Compute overall online classification metrics.
-tp_sum <- sum(results$tp)
-fp_sum <- sum(results$fp)
-tn_sum <- sum(results$tn)
-fn_sum <- sum(results$fn)
-precision <- tp_sum / max(1, tp_sum + fp_sum)
-recall <- tp_sum / max(1, tp_sum + fn_sum)
-accuracy <- (tp_sum + tn_sum) / max(1, tp_sum + fp_sum + tn_sum + fn_sum)
-f1 <- if ((precision + recall) > 0) 2 * precision * recall / (precision + recall) else 0
-print(sprintf("Precision=%.3f Recall=%.3f F1=%.3f Accuracy=%.3f", precision, recall, f1, accuracy))
+print(sprintf("Precision=%.3f Recall=%.3f F1=%.3f Accuracy=%.3f", sim$summary$precision, sim$summary$recall, sim$summary$f1, sim$summary$accuracy))
 ```
 
 ```
-## [1] "Precision=0.952 Recall=0.312 F1=0.471 Accuracy=0.662"
+## [1] "Precision=0.585 Recall=0.953 F1=0.725 Accuracy=0.652"
 ```
 
 
@@ -148,7 +119,7 @@ abline(v = 250, col = "blue", lty = 2)
 ![plot of chunk unnamed-chunk-7](fig/dfr_cosine/unnamed-chunk-7-1.png)
 
 ``` r
-for (b in results$batch[results$drifted == 1]) {
+for (b in sim$drifts) {
   abline(v = b * batch_size, col = "red", lty = 2)
 }
 ```
@@ -159,6 +130,6 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 13:28:46.111379"
+## [1] "Successfull run at 2026-12-02 15:54:41.394338"
 ```
 

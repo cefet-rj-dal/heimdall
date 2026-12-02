@@ -54,18 +54,8 @@ model <- dfr_page_hinkley(target_feat='serie')
 
 ``` r
 # Update the detector sequentially and record every drift alarm.
-detection <- NULL
-output <- list(obj=model, drift=FALSE)
-for (i in seq_len(nrow(serie))){
-  output <- update_state(output$obj, serie$serie[i])
-  if (output$drift){
-    type <- 'drift'
-    output$obj <- reset_state(output$obj)
-  } else {
-    type <- ''
-  }
-  detection <- rbind(detection, data.frame(idx=i, event=output$drift, type=type))
-}
+sim <- daltoolbox::fit(stream_detection(model), serie$serie)
+detection <- sim$events
 ```
 
 
@@ -101,5 +91,5 @@ print(paste('Successfull run at', Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 13:28:38.630399"
+## [1] "Successfull run at 2026-12-02 15:54:19.057794"
 ```

@@ -76,7 +76,7 @@ pooling all columns into a single sample.
 \examples{
 # Training an autoencoder is too slow for an inline example. A rendered
 # walkthrough is available at
-# https://github.com/cefet-rj-dal/heimdall/blob/main/examples/1_detection/dfr_aedd.md
+# https://github.com/cefet-rj-dal/heimdall/blob/main/examples/detection/neural/dfr_aedd.md
 }
 \references{
 Kaminskyi, D., Li, B., and Muller, E. (2022). Reconstruction-based unsupervised drift detection over multivariate streaming data. In \emph{2022 IEEE International Conference on Data Mining Workshops (ICDMW)}. \url{doi:10.1109/ICDMW58026.2022.00109}

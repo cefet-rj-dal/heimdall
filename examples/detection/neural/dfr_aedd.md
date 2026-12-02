@@ -90,18 +90,8 @@ model <- dfr_aedd(
 
 ``` r
 # Update AEDD row by row using only the selected monitored features.
-detection <- NULL
-output <- list(obj=model, drift=FALSE)
-for (i in seq_len(nrow(serie))){
-  output <- update_state(output$obj, serie[i, monitored_features])
-  if (output$drift){
-    type <- 'drift'
-    output$obj <- reset_state(output$obj)
-  } else {
-    type <- ''
-  }
-  detection <- rbind(detection, data.frame(idx=i, event=output$drift, type=type))
-}
+sim <- daltoolbox::fit(stream_detection(model), serie[, monitored_features])
+detection <- sim$events
 ```
 
 
@@ -113,7 +103,7 @@ detection[detection$type == 'drift',]
 
 ```
 ##     idx event  type
-## 260 260  TRUE drift
+## 270 270  TRUE drift
 ```
 
 ```
@@ -139,5 +129,5 @@ print(paste('Successfull run at', Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 14:17:40.32889"
+## [1] "Successfull run at 2026-12-02 15:54:07.366836"
 ```

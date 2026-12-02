@@ -51,26 +51,15 @@ slevels  <- levels(batches[[1]]$target)
 ```
 
 ```{r}
-# A helper that streams the batches through a model and records, per batch,
-# which concept answered (its id) and the aggregated F1.
+# A helper that streams the batches through a model with stream_prediction and
+# records, per batch, which concept answered (its id) and the F1.
 run_stream <- function(model) {
-  concept_id <- integer()
-  f1 <- numeric()
-  for (b in seq_along(batches)) {
-    x <- batches[[b]][, features]
-    y <- batches[[b]][, target, drop = FALSE]
-
-    pred <- predict(model, x, type = "class")
-    concept_id <- c(concept_id, attr(pred, "concept_uid"))
-
-    truth <- as.logical(y[, 1])
-    tp <- sum(pred & truth); fp <- sum(pred & !truth); fn <- sum(!pred & truth)
-    f1 <- c(f1, f1_aggregate(tp, fp, fn))
-
-    model <- fit(model, x, y)
-  }
-  data.frame(batch = seq_along(batches), regime = regimes,
-             concept = concept_id, f1 = round(f1, 3))
+  df <- do.call(rbind, batches)
+  sim <- daltoolbox::fit(stream_prediction(model, features = features, target = target, batch_size = 100), df)
+  res <- sim$results
+  concept <- if ("concept" %in% names(res)) res$concept else rep(NA_integer_, nrow(res))
+  data.frame(batch = res$batch, regime = regimes,
+             concept = concept, f1 = round(res$f1, 3))
 }
 ```
 

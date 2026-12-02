@@ -17,18 +17,8 @@ plot(x=seq_len(nrow(data)), y=data$prediction)
 model <- dfr_ecdd()
 
 # Update the detector sequentially and store the detected alarms.
-detection <- NULL
-output <- list(obj=model, drift=FALSE)
-for (i in seq_len(nrow(data))){
-  output <- update_state(output$obj, data$prediction[i])
-  if (output$drift){
-    type <- 'drift'
-    output$obj <- reset_state(output$obj)
-  } else {
-    type <- ''
-  }
-  detection <- rbind(detection, data.frame(idx=i, event=output$drift, type=type))
-}
+sim <- daltoolbox::fit(stream_detection(model), data$prediction)
+detection <- sim$events
 
 # Print the drift points signaled by ECDD.
 detection[detection$type == 'drift',]

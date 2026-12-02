@@ -62,29 +62,12 @@ target <- 'target'
 df[paste0(target)] <- factor(df[[target]])
 slevels <- levels(df[[target]])
 
-# Objects used to aggregate explainability data
-results <- c()
-norm_df <- c()
-drift_input_df <- c()
-hist_proj <- c()
-recent_proj <- c()
-
 # Model threshold
 th <- 0.5
 
-# Define batches
-batch_size <- 50
-batch_index <- c()
-for(c in (1:(as.integer(nrow(df)/batch_size)))){
-  batch_index <- cbind(batch_index, as.vector(rep(c, batch_size)))
-}
-df <- head(df, length(as.vector(batch_index)))
-df['batch_index'] <- as.vector(batch_index)
-ordered_batches <- sort(unique(df$batch_index))
-old_start_batch <- ordered_batches[1]
 # Simulation parameters
-warmup_size <- batch_size * 2 # 
-monitoring_step <- batch_size # Process data in batch_size frequency
+batch_size <- 50
+warmup_size <- batch_size * 2
 # Define the adp_retrain model
 model <- adp_retrain(
   model=daltoolbox::cla_dtree(target, slevels), # Naive Bayes Classifier
@@ -103,88 +86,15 @@ model <- adp_retrain(
 
 ``` r
  # Simulation
-start_time <- Sys.time()
-for (batch in ordered_batches[2:length(ordered_batches)]){
-  start_batch_time <- Sys.time()
-  
-  print(paste0('Time Step:', batch))
-  
-  # Define batches
-  new_batch <- df[df$batch_index == batch,]
-  last_batch <- df[(df$batch_index < batch) & (df$batch_index >= old_start_batch),]
-  old_start_batch <- batch
-  
-  # Define Training Data
-  x_train <- last_batch[, features]
-  y_train <- last_batch[, target, drop=FALSE]
-  
-  # Define Test Data
-  x_test <- new_batch[, features]
-  y_test <- new_batch[, target]
-  
-  model <- daltoolbox::fit(model, x_train, y_train)
-  
-  # If there is a model, predict and calculate metrics
-  if(model$fitted){
-    test_predictions <- predict(model, x_test)
-    y_pred <- factor(test_predictions[, 2] > th)
-    levels(y_pred) <- slevels
-    
-    # Metrics calculation
-    y_pred <- as.numeric(y_pred)
-    y_test <- as.numeric(y_test)
-
-    true_positives <- sum((y_pred == 2) & (y_test == 2))
-    false_positives <- sum((y_pred == 2) & (y_test == 1))
-    true_negatives <- sum((y_pred == 1) & (y_test == 1))
-    false_negatives <- sum((y_pred == 1) & (y_test == 2))
-  }else{
-    true_positives <- 0
-    false_positives <- 0
-    true_negatives <- 0
-    false_negatives <- 0
-  }
-  
-  elap_batch_time <- Sys.time() - start_batch_time
-  
-  # Aggregate results
-  results <- rbind(results, 
-                   c(
-                     batch,
-                     true_positives,
-                     false_positives,
-                     true_negatives,
-                     false_negatives,
-                     model$drifted,
-                     elap_batch_time
-                   )
-  )
-  
-}
-```
-
-```
-## [1] "Time Step:2"
-## [1] "Time Step:3"
-## [1] "Time Step:4"
-## [1] "Time Step:5"
-## [1] "Time Step:6"
-## [1] "Time Step:7"
+sim <- daltoolbox::fit(stream_prediction(model, features=features, target=target, batch_size=batch_size, th=th), df)
 ```
 
 ```
 ## adp_retrain detected a drift, discarding old data
 ```
 
-```
-## [1] "Time Step:8"
-## [1] "Time Step:9"
-## [1] "Time Step:10"
-```
-
 ``` r
-results<- as.data.frame(results)
-names(results) <- c('Batch Index', 'tp', 'fp', 'tn', 'fn', 'drifted', 'elap')
+results <- sim$results[, setdiff(names(sim$results), "elapsed")]
 ```
 
 
@@ -195,32 +105,23 @@ results
 ```
 
 ```
-##   Batch Index tp fp tn fn drifted        elap
-## 1           2  0  0  0  0       0 0.001670122
-## 2           3 20  0 26  4       0 0.015601158
-## 3           4 20  0 29  1       0 0.016856909
-## 4           5 20  3 23  4       0 0.013941050
-## 5           6  2 18  1 29       0 0.013314962
-## 6           7  0  0  0  0       1 0.013720989
-## 7           8 18  4 25  3       0 0.019733906
-## 8           9 21  4 17  8       0 0.016440868
-## 9          10 20  1 25  4       0 0.020603895
+##    batch tp fp tn fn drifted accuracy precision     recall         f1
+## 1      1  0  0  0  0   FALSE      NaN        NA         NA         NA
+## 2      2  0  0  0  0   FALSE      NaN        NA         NA         NA
+## 3      3 20  0 26  4   FALSE     0.92 1.0000000 0.83333333 0.90909091
+## 4      4 20  0 29  1   FALSE     0.98 1.0000000 0.95238095 0.97560976
+## 5      5 20  3 23  4   FALSE     0.86 0.8695652 0.83333333 0.85106383
+## 6      6  2 18  1 29    TRUE     0.06 0.1000000 0.06451613 0.07843137
+## 7      7  0  0  0  0   FALSE      NaN        NA         NA         NA
+## 8      8 18  4 25  3   FALSE     0.86 0.8181818 0.85714286 0.83720930
+## 9      9 21  4 17  8   FALSE     0.76 0.8400000 0.72413793 0.77777778
+## 10    10 20  1 25  4   FALSE     0.90 0.9523810 0.83333333 0.88888889
 ```
 
 
 ``` r
 # Calculate metrics
-beta <- 1
-tp_sum <- sum(results['tp'])
-fp_sum <- sum(results['fp'])
-tn_sum <- sum(results['tn'])
-fn_sum <- sum(results['fn'])
-precision <- tp_sum/(tp_sum + fp_sum)
-recall <- tp_sum/(tp_sum + fn_sum)
-accuracy <- (tp_sum + tn_sum)/(tp_sum + fp_sum + tn_sum + fn_sum)
-f1 <- (1 + beta^2) * (precision * recall) / (((beta^2)*precision) + recall)
-
-print(paste('Precision', precision, 'Recall', recall, 'F1', f1, 'Accuracy', accuracy))
+print(paste('Precision', sim$summary$precision, 'Recall', sim$summary$recall, 'F1', sim$summary$f1, 'Accuracy', sim$summary$accuracy))
 ```
 
 ```
@@ -230,7 +131,7 @@ print(paste('Precision', precision, 'Recall', recall, 'F1', f1, 'Accuracy', accu
 ``` r
 plot(x=seq_len(nrow(df)), y=df$serie2, col=as.numeric(df[[target]]))
 abline(v=250, col='blue', lty=2)
-for (drift_index in results[results['drifted'] == 1, 'Batch Index']) {
+for (drift_index in sim$drifts) {
   abline(v=drift_index*batch_size, col='red', lty=2)
 }
 ```

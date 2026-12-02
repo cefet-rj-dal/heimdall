@@ -54,18 +54,8 @@ model <- dfr_lbdd(target_feat='serie', window_size=100)
 
 ``` r
 # Update the detector over the stream and record each drift alarm.
-detection <- NULL
-output <- list(obj=model, drift=FALSE)
-for (i in seq_len(nrow(serie))){
-  output <- update_state(output$obj, serie$serie[i])
-  if (output$drift){
-    type <- 'drift'
-    output$obj <- reset_state(output$obj)
-  } else {
-    type <- ''
-  }
-  detection <- rbind(detection, data.frame(idx=i, event=output$drift, type=type))
-}
+sim <- daltoolbox::fit(stream_detection(model), serie$serie)
+detection <- sim$events
 ```
 
 

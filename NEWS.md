@@ -1,3 +1,22 @@
+# heimdall 1.5.717
+
+## New features
+
+* Added two stream simulators that encapsulate the `for` loops the examples used
+  to hand-roll, keeping each example focused on the detector or workflow being
+  demonstrated:
+  * `stream_detection()` replays a stream through a single detector one
+    observation at a time, resetting it after each alarm; `fit()` fills
+    `$drifts` (the alarm positions) and `$events` (the per-observation log).
+  * `stream_prediction()` replays a labelled stream batch by batch through an
+    `adp_retrain()` or `adp_recurrent()` workflow, prequentially (predict the
+    current batch with the model trained on the previous batches, then fit it);
+    `fit()` fills `$results` (per-batch confusion counts and metrics),
+    `$summary` (aggregated metrics) and `$drifts`.
+* The detection, online-prediction and concept-management examples were
+  rewritten on top of these simulators (kept 1:1 with the Python `dalheimdall`
+  port).
+
 # heimdall 1.5.0
 
 This release incorporates the REMIND recurrent-concept model manager (Machado's

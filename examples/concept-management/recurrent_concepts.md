@@ -66,26 +66,15 @@ slevels  <- levels(batches[[1]]$target)
 
 
 ``` r
-# A helper that streams the batches through a model and records, per batch,
-# which concept answered (its id) and the aggregated F1.
+# A helper that streams the batches through a model with stream_prediction and
+# records, per batch, which concept answered (its id) and the F1.
 run_stream <- function(model) {
-  concept_id <- integer()
-  f1 <- numeric()
-  for (b in seq_along(batches)) {
-    x <- batches[[b]][, features]
-    y <- batches[[b]][, target, drop = FALSE]
-
-    pred <- predict(model, x, type = "class")
-    concept_id <- c(concept_id, attr(pred, "concept_uid"))
-
-    truth <- as.logical(y[, 1])
-    tp <- sum(pred & truth); fp <- sum(pred & !truth); fn <- sum(!pred & truth)
-    f1 <- c(f1, f1_aggregate(tp, fp, fn))
-
-    model <- fit(model, x, y)
-  }
-  data.frame(batch = seq_along(batches), regime = regimes,
-             concept = concept_id, f1 = round(f1, 3))
+  df <- do.call(rbind, batches)
+  sim <- daltoolbox::fit(stream_prediction(model, features = features, target = target, batch_size = 100), df)
+  res <- sim$results
+  concept <- if ("concept" %in% names(res)) res$concept else rep(NA_integer_, nrow(res))
+  data.frame(batch = res$batch, regime = regimes,
+             concept = concept, f1 = round(res$f1, 3))
 }
 ```
 
@@ -105,15 +94,15 @@ res_remind
 
 ```
 ##   batch regime concept    f1
-## 1     1      A      NA 0.000
-## 2     2      A      NA 0.000
-## 3     3      A      NA 0.000
-## 4     4      B       1 0.000
-## 5     5      B       2 0.283
+## 1     1      A      NA    NA
+## 2     2      A      NA    NA
+## 3     3      A      NA    NA
+## 4     4      B       1    NA
+## 5     5      B       2 0.051
 ## 6     6      B       2 1.000
-## 7     7      A       2 0.000
-## 8     8      A       1 0.988
-## 9     9      A       1 1.000
+## 7     7      A       2    NA
+## 8     8      A       1 0.976
+## 9     9      A       1 0.980
 ```
 
 
@@ -129,14 +118,14 @@ res_base
 
 ```
 ##   batch regime concept    f1
-## 1     1      A      NA 0.000
-## 2     2      A      NA 0.000
-## 3     3      A      NA 0.000
-## 4     4      B       1 0.000
+## 1     1      A      NA    NA
+## 2     2      A      NA    NA
+## 3     3      A      NA    NA
+## 4     4      B       1    NA
 ## 5     5      B       1 1.000
 ## 6     6      B       1 1.000
-## 7     7      A       1 0.000
-## 8     8      A       1 0.963
+## 7     7      A       1    NA
+## 8     8      A       1 0.976
 ## 9     9      A       1 0.980
 ```
 

@@ -23,6 +23,20 @@ This example shows how to plug `dfr_psi()` into `adp_retrain()` for adaptive onl
 ``` r
 # Load daltoolbox and Heimdall.
 library(daltoolbox)
+```
+
+```
+## 
+## Attaching package: 'daltoolbox'
+```
+
+```
+## The following object is masked from 'package:base':
+## 
+##     transform
+```
+
+``` r
 library(heimdall)
 ```
 
@@ -47,10 +61,6 @@ slevels <- levels(df[[target]])
 ``` r
 # Partition the stream into sequential batches of 50 observations.
 batch_size <- 50
-n_batches <- as.integer(nrow(df) / batch_size)
-df <- head(df, n_batches * batch_size)
-df$batch_index <- rep(seq_len(n_batches), each = batch_size)
-ordered_batches <- sort(unique(df$batch_index))
 
 model <- adp_retrain(
   model = daltoolbox::cla_dtree(target, slevels),
@@ -69,40 +79,7 @@ model <- adp_retrain(
 ``` r
 # Run the prequential batch loop (fit on previous batch, predict on current batch).
 th <- 0.5
-results <- NULL
-for (batch in ordered_batches[-1]) {
-  new_batch <- df[df$batch_index == batch, ]
-  last_batch <- df[df$batch_index == (batch - 1), ]
-
-  x_train <- last_batch[, features, drop = FALSE]
-  y_train <- last_batch[, target, drop = FALSE]
-  x_test <- new_batch[, features, drop = FALSE]
-  y_test <- new_batch[, target]
-
-  model <- daltoolbox::fit(model, x_train, y_train)
-
-  if (model$fitted) {
-    preds <- predict(model, x_test)
-    if (ncol(preds) == 1) {
-      y_pred <- factor(if ("TRUE" %in% colnames(preds)) preds[, 1] >= th else preds[, 1] < th)
-    } else {
-      y_pred <- factor(preds[, 2] >= th)
-    }
-    levels(y_pred) <- slevels
-    yp <- as.numeric(y_pred)
-    yt <- as.numeric(y_test)
-    tp <- sum(yp == 2 & yt == 2)
-    fp <- sum(yp == 2 & yt == 1)
-    tn <- sum(yp == 1 & yt == 1)
-    fn <- sum(yp == 1 & yt == 2)
-  } else {
-    tp <- fp <- tn <- fn <- 0
-  }
-
-  results <- rbind(results, data.frame(
-    batch = batch, tp = tp, fp = fp, tn = tn, fn = fn, drifted = as.integer(model$drifted)
-  ))
-}
+sim <- daltoolbox::fit(stream_prediction(model, features=features, target=target, batch_size=batch_size, th=th), df)
 ```
 
 ```
@@ -111,34 +88,28 @@ for (batch in ordered_batches[-1]) {
 ```
 
 ``` r
+results <- sim$results[, setdiff(names(sim$results), "elapsed")]
 print(results)
 ```
 
 ```
-##   batch tp fp tn fn drifted
-## 1     2  0  0  0  0       0
-## 2     3 20  0 26  4       0
-## 3     4 20  0 29  1       0
-## 4     5 20  3 23  4       0
-## 5     6  0  0  0  0       1
-## 6     7 15  3 29  3       0
-## 7     8 18  2 27  3       0
-## 8     9 24  0 21  5       0
-## 9    10  0  0  0  0       1
+##    batch tp fp tn fn drifted accuracy precision    recall        f1
+## 1      1  0  0  0  0   FALSE      NaN        NA        NA        NA
+## 2      2  0  0  0  0   FALSE      NaN        NA        NA        NA
+## 3      3 20  0 26  4   FALSE     0.92 1.0000000 0.8333333 0.9090909
+## 4      4 20  0 29  1   FALSE     0.98 1.0000000 0.9523810 0.9756098
+## 5      5 20  3 23  4    TRUE     0.86 0.8695652 0.8333333 0.8510638
+## 6      6  0  0  0  0   FALSE      NaN        NA        NA        NA
+## 7      7 15  3 29  3   FALSE     0.88 0.8333333 0.8333333 0.8333333
+## 8      8 18  2 27  3   FALSE     0.90 0.9000000 0.8571429 0.8780488
+## 9      9 24  0 21  5    TRUE     0.90 1.0000000 0.8275862 0.9056604
+## 10    10  0  0  0  0   FALSE      NaN        NA        NA        NA
 ```
 
 
 ``` r
 # Compute overall online classification metrics.
-tp_sum <- sum(results$tp)
-fp_sum <- sum(results$fp)
-tn_sum <- sum(results$tn)
-fn_sum <- sum(results$fn)
-precision <- tp_sum / max(1, tp_sum + fp_sum)
-recall <- tp_sum / max(1, tp_sum + fn_sum)
-accuracy <- (tp_sum + tn_sum) / max(1, tp_sum + fp_sum + tn_sum + fn_sum)
-f1 <- if ((precision + recall) > 0) 2 * precision * recall / (precision + recall) else 0
-print(sprintf("Precision=%.3f Recall=%.3f F1=%.3f Accuracy=%.3f", precision, recall, f1, accuracy))
+print(sprintf("Precision=%.3f Recall=%.3f F1=%.3f Accuracy=%.3f", sim$summary$precision, sim$summary$recall, sim$summary$f1, sim$summary$accuracy))
 ```
 
 ```
@@ -151,7 +122,7 @@ print(sprintf("Precision=%.3f Recall=%.3f F1=%.3f Accuracy=%.3f", precision, rec
 plot(seq_len(nrow(df)), df[["serie1"]], col = as.numeric(df[[target]]),
      xlab = "Observation", ylab = "serie1", main = "dfr_psi online prediction")
 abline(v = 250, col = "blue", lty = 2)
-for (b in results$batch[results$drifted == 1]) {
+for (b in sim$drifts) {
   abline(v = b * batch_size, col = "red", lty = 2)
 }
 ```
@@ -164,6 +135,6 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 13:28:50.597833"
+## [1] "Successfull run at 2026-12-02 15:54:57.226315"
 ```
 
