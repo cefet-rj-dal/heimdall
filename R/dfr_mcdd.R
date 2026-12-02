@@ -23,7 +23,7 @@
 #' @return `dfr_mcdd` object
 #' @importFrom stats shapiro.test t.test wilcox.test
 #' @importFrom utils head tail
-#' @example examples/1_detection/r/dfr_mcdd.R
+#' @example examples/detection/univariate/r/dfr_mcdd.R
 #' @export
 dfr_mcdd <- function(target_feat = NULL, alpha = 1e-04, normality_alpha = 0.05, window_size = 300, window_type = "sliding", monitoring_step = 1, data = NULL) {
   .check_probability(alpha, "alpha")

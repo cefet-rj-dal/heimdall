@@ -12,7 +12,7 @@
 # Page Hinkley detection implementation: Scikit-Multiflow, https://github.com/scikit-multiflow/scikit-multiflow/blob/a7e316d/src/skmultiflow/drift_detection/page_hinkley.py#L4
 #' @references Page, E. S. (1954). Continuous inspection schemes. *Biometrika*, 41(1/2), 100-115. <doi:10.2307/2333009>
 #' @return `dfr_page_hinkley` object
-#' @example examples/1_detection/r/dfr_page_hinkley.R
+#' @example examples/detection/univariate/r/dfr_page_hinkley.R
 #' @export
 dfr_page_hinkley <- function(target_feat = NULL, min_instances = 30, delta = 0.005, threshold = 50, alpha = 1 - 1e-04, direction = "increase") {
   .check_positive_integer(min_instances, "min_instances", min_value = 1L)

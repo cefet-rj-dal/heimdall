@@ -11,7 +11,7 @@
 # DDM implementation: Scikit-Multiflow, https://github.com/scikit-multiflow/scikit-multiflow/blob/a7e316d/src/skmultiflow/drift_detection/ddm.py
 #' @references Gama, J., Medas, P., Castillo, G., and Rodrigues, P. P. (2004). Learning with drift detection. In *Advances in Artificial Intelligence - SBIA 2004*, 286-295. <doi:10.1007/978-3-540-28645-5_29>
 #' @return `dfr_ddm` object
-#' @example examples/1_detection/r/dfr_ddm.R
+#' @example examples/detection/error-based/r/dfr_ddm.R
 #' @export
 dfr_ddm <- function(min_instances = 30, warning_level = 2, out_control_level = 3) {
   .check_positive_integer(min_instances, "min_instances", min_value = 1L)

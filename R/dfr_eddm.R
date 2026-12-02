@@ -13,7 +13,7 @@
 # EDDM implementation: Scikit-Multiflow, https://github.com/scikit-multiflow/scikit-multiflow/blob/a7e316d/src/skmultiflow/drift_detection/eddm.py
 #' @references Baena-Garcia, M., del Campo-Avila, J., Fidalgo, R., Bifet, A., Gavalda, R., and Morales-Bueno, R. (2006). Early drift detection method. In *Fourth International Workshop on Knowledge Discovery from Data Streams*.
 #' @return `dfr_eddm` object
-#' @example examples/1_detection/r/dfr_eddm.R
+#' @example examples/detection/error-based/r/dfr_eddm.R
 #' @export
 dfr_eddm <- function(min_instances = 30, min_num_errors = 30, warning_level = 0.95, out_control_level = 0.9) {
   .check_positive_integer(min_instances, "min_instances", min_value = 1L)

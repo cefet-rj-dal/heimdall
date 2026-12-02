@@ -17,7 +17,7 @@
 # CUMSUM: S. Muthukrishnan, Eric Berg, Yihua Wu: Sequential Change Detection on Data Streams. Seventh IEEE International Conference on Data Mining Workshops (ICDMW 2007), DOI:10.1109/ICDMW.2007.89
 #' @references Muthukrishnan, S., Berg, E., and Wu, Y. (2007). Sequential change detection on data streams. In *Seventh IEEE International Conference on Data Mining Workshops (ICDMW 2007)*. <doi:10.1109/ICDMW.2007.89>
 #' @return `dfr_cusum` object
-#' @example examples/1_detection/r/dfr_cusum.R
+#' @example examples/detection/error-based/r/dfr_cusum.R
 #' @export
 dfr_cusum <- function(lambda = 50, delta = 0.005, min_instances = 30) {
   .check_number(lambda, "lambda", min_value = 0)

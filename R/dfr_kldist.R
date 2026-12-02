@@ -25,7 +25,7 @@
 #' @references Kullback, S., and Leibler, R. A. (1951). On information and sufficiency. *The Annals of Mathematical Statistics*, 22(1), 79-86. <doi:10.1214/aoms/1177729694>
 #' @return `dfr_kldist` object
 #' @importFrom utils head tail
-#' @example examples/1_detection/r/dfr_kldist.R
+#' @example examples/detection/multivariate/r/dfr_kldist.R
 #' @export
 dfr_kldist <- function(target_feat = NULL, window_size = 100, threshold = 0.12, window_type = "sliding", breaks = 20, monitoring_step = 1, data = NULL, p_th = NULL) {
   if (!is.null(p_th)) {

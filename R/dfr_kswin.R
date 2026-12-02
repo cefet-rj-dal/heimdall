@@ -29,7 +29,7 @@
 #' @return `dfr_kswin` object
 #' @importFrom stats ks.test
 #' @importFrom utils head tail
-#' @example examples/1_detection/r/dfr_kswin.R
+#' @example examples/detection/univariate/r/dfr_kswin.R
 #' @export
 dfr_kswin <- function(target_feat = NULL, window_size = 300, stat_size = 100, alpha = 1e-04, window_type = "sliding", monitoring_step = 1, exact = NULL, data = NULL, seed = NULL) {
   .check_probability(alpha, "alpha")
