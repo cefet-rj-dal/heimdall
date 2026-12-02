@@ -1,3 +1,65 @@
+# heimdall 1.5.0
+
+This release incorporates the REMIND recurrent-concept model manager (Machado's
+MSc work) into heimdall and refactors the adaptive-model layer so that the
+`fit()` of a recurrent-concept model reads as an *experiment line*: every
+behaviour that used to be a string flag with branching code is now a small,
+pluggable class.
+
+## Breaking changes
+
+* `stealthy()` was renamed to `adp_retrain()` (a single model retrained when a
+  drift is reported). There is **no deprecated alias**: `stealthy()` is gone and
+  code that calls it must be updated. The behaviour is unchanged; the test file
+  moved from `test-stealthy.R` to `test-adp_retrain.R`.
+
+## New features
+
+### Recurrent-concept model manager (REMIND)
+
+* New `adp_recurrent()`: a drift-adaptive classifier that stores and reuses
+  *concepts* across recurring regimes (the method formerly packaged as
+  `remind`). At every labelled batch it runs the drift detector, lets a concept
+  pool keep, reuse or create a concept, trains the active concept and, with a
+  `check`, can answer `predict()` with the concept chosen from the batch
+  features alone.
+* Its `fit()` is an **experiment line**: a workflow of activities, each a
+  pluggable class instead of a string flag.
+  - **Training** (how an existing concept evolves): `train_static()`,
+    `train_retrain()`, `train_incremental(epochs)` (family `model_trainer`,
+    generic `advance_concept()`). Replaces the old `training_mode`/
+    `epochs_incremental` arguments.
+  - **Rare-batch admission**: `rare_keep()` (neutral) / `rare_drop()` (family
+    `rare_policy`). Replaces `rare_batches`.
+  - **Learned-limit recording**: `rec_always()` (neutral) / `rec_stable()`
+    (family `record_policy`). Replaces `history_rule`.
+  - **Check ranking**: `rank_ratio()` / `rank_psi()` (family `concept_ranker`).
+    Replaces `check_rank`.
+* Concept management: `concept_pool()` (stores and reuses) and
+  `concept_pool_inactive()` (never reuses); selectors `slct_psi()`, `slct_ae()`,
+  `slct_error_metrics()`, `slct_psi_then_error()`, `slct_psi_then_best()` with a
+  `learned_limit()` (fixed or learned quantile); evictors `evt_least_used()` and
+  `evt_redundant()` (generic `evict()`). `concept` is an S3 class
+  (`new_concept()`), projected with `project()`.
+* Preprocessing of a concept is a configurable `trans_pipeline()` of
+  `dal_transform` steps; new `one_hot()` step. Default is
+  `trans_pipeline(list(one_hot(), zscore()))`.
+* Shared base `drift_workflow()` for `adp_retrain()` and `adp_recurrent()` (the
+  family of drift-adaptation workflows), with the shared drift step
+  `drift_step()`.
+
+### Reference methods (ready-made derivations)
+
+* General drift baselines: `adapt_static()`, `adapt_retrain()`,
+  `adapt_incremental()` and `adapt_reset()` (single model, no concept reuse).
+* The recurrent-concept method with the published defaults:
+  `recurrent_incremental()` (REMIND-I) and `recurrent_ensemble()` (REMIND-E).
+
+## Dependencies
+
+* `smotefamily` is no longer needed: oversampling in `memory_oversampling()`
+  now uses `daltoolbox::bal_oversampling()`.
+
 # heimdall 1.4.0
 
 ## Breaking changes

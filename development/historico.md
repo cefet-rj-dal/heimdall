@@ -94,3 +94,15 @@ exercitando os dois ramos de cada flag) e pushado.
   Smoke test: os 6 montam e rodam, comportamentos distintos.
 - Princípio de escopo/nomenclatura: o nome segue a abstração (`drift_workflow`/`concept`), nunca a classe
   `adp_recurrent`; prefixo de contexto reservado a vazamento de estado.
+
+### 2026-12-02 — F1: `NEWS.md` 1.5.0 e coerência da documentação
+- Criada a seção **`# heimdall 1.5.0`** no `NEWS.md`: incorporação do REMIND (model manager), o único
+  breaking change real para o usuário (`stealthy()`→`adp_retrain()`, sem alias), a API de atividades do
+  `adp_recurrent` (train_*/rare_*/rec_*/concept_ranker e demais classes como *new features*, pois chegaram
+  agora), os construtores de referência `adapt_*`/`recurrent_*` e a saída de `smotefamily` dos Imports.
+- Verificada a **coerência dos docs executáveis** com a API nova por varredura estática: nenhum símbolo
+  removido/renomeado (`stealthy`, `remind`, `manager`, `slct_less_used/redundant`, `training_mode`,
+  `rare_batches`, `history_rule`, `check_rank`, `adaptive_model`) aparece em `notebooks/`, `examples/`,
+  `vignettes/` ou `README`. Os `norm_class` encontrados são do `adp_retrain` (parâmetro que ele mantém),
+  não do antigo `adp_recurrent`. O re-render completo via `conversor.R` (precisa do backend Python p/
+  `dfr_aedd`) fica para a validação no dev container (F4).

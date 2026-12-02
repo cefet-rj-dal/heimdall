@@ -10,15 +10,10 @@ autor: **fechar o heimdall primeiro** (antes de mexer no `msc-rodrigo`).
 
 ---
 
-## F1 — Reconciliar a documentação com a API nova  *(bloqueia o CRAN da 1.5.0)*
+## ~~F1 — Reconciliar a documentação com a API nova~~ (CONCLUÍDA — ver historico.md)
 
-- [ ] **`NEWS.md`**: criar a seção **`# heimdall 1.5.0`** documentando: incorporação do REMIND (model
-  manager), as renomeações sem alias (`stealthy→adp_retrain`, `remind→adp_recurrent`,
-  `manager→concept_pool`, `slct_less_used/redundant→evt_*`, `f1_agregado→f1_aggregate`), as flags que
-  viraram classes (E6: `train_*`, `rare_*`, `rec_*`, `concept_ranker`), e a nova API de referências
-  (`adapt_*`, `recurrent_*`). Deixar claro o que **quebra** para quem usava a 1.4.x.
-- [ ] Confirmar que `README`, vignettes e notebooks (já migrados para a API nova no E7) continuam
-  coerentes após E6 — reexecutar `Rscript notebooks/conversor.R` e conferir 0 `## Error`.
+`NEWS.md` 1.5.0 escrito e coerência dos docs executáveis verificada por varredura estática. Resta apenas
+o **re-render completo via `conversor.R`** (backend Python p/ `dfr_aedd`) — passou para a F4 (dev container).
 
 ## F2 — Exemplos/notebooks da API de model manager  *(lacuna de documentação)*
 
