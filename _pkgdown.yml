@@ -118,7 +118,18 @@ reference:
       - dfr_passive
   - title: Adaptive models
     contents:
-      - stealthy
+      - drift_workflow
+      - adp_retrain
+      - adp_recurrent
+      - recurrent_incremental
+      - recurrent_ensemble
+      - adapt_static
+      - adapt_retrain
+      - adapt_incremental
+      - adapt_reset
+      - concept_pool
+      - concept_pool_inactive
+      - new_concept
   - title: Metrics
     contents:
       - metric
