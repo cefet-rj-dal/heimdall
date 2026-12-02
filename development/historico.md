@@ -1,99 +1,96 @@
-# Histórico — heimdall (preparação para CRAN 1.4.0)
+# Histórico — heimdall
 
-Relato cronológico do trabalho realizado na preparação da versão `1.4.0` do pacote
-**heimdall** (CEFET/RJ, lab DAL) para atualização no CRAN e alinhamento de documentação ao
-padrão `notebooks/` → `examples/` adotado no `daltoolbox` e no `harbinger`.
+Relato cronológico do que já foi feito. O que falta fica em `development/planejamento.md`; o
+contexto para retomar, em `development/nextprompt.md`. Mapa de classes: `development/classes.md`.
+Detalhe do desenho da refatoração do model manager: `development/refatoracao-model-manager.md`.
 
-Os próximos passos ficam em `development/planejamento.md`. Ao concluir cada fase ou tarefa,
-registramos o resumo aqui.
+Duas trilhas correram em paralelo sobre a `main` e foram consolidadas aqui:
+- **A) Preparação CRAN + documentação** (detectores, notebooks, empacotamento).
+- **B) Incorporação do REMIND + refatoração do model manager** (versão 1.5.0).
 
 ---
 
-## 2026-12-01 — Diagnóstico inicial para atualização no CRAN (1.4.0)
-- **Auditoria do repositório e do empacotamento:**
-  - Confirmado que a base de código e os testes (`testthat::test_local()`) passam sem falhas,
-    todas as 84 páginas em `man/*.Rd` possuem `\examples` e `\value` (exceto dataset
-    `st_drift_examples.Rd`), sem `\dontrun{}`, e `daltoolboxdp` (em `Suggests`) está no CRAN.
-  - Identificados bloqueios para o CRAN: `Rplots.pdf` versionado na raiz (495 KB), `notebooks/`
-    fora do `.Rbuildignore` (já ajustado manualmente pelo Eduardo), URL 404 de repositório
-    privado em `R/dfr_dde.R` / `man/dfr_dde.Rd` (`DominoDriftEffect`), e 3 exemplos de
-    `eikmeans` excedendo 5 s no `R CMD check` (`eikmeans_test` 10.8s, `eikmeans` 9.5s,
-    `dfr_eikmeans` 8.9s).
-  - Verificado que o apontamento antigo de linha > 100 chars em `man/cpd_ensemble.Rd` já havia
-    sido resolvido em commit anterior (`0` linhas > 100 chars em todos os `man/*.Rd`).
-  - Mapeadas pendências da migração `Rmd/` → `notebooks/` + `conversor.R` (referências em
-    `.github/workflows/python-backend.yaml`, `.gitattributes`, `CONTRIBUTING.md`,
-    `development/testing/*.R`, 30 arquivos `.docx` legados em `examples/*/doc/`, checagem
-    case-sensitive de `README.R` no `conversor.R`) e ausência de notebooks/exemplos para os
-    18 novos detectores da 1.4.0.
-- **Organização do acompanhamento:**
-  - Criados `development/planejamento.md` e `development/historico.md` inspirados em
-    `pydaltoolbox/develop/`.
+## Trilha A — Preparação CRAN e documentação
 
-## 2026-12-01 — Fase 1 concluída (bloqueios imediatos do CRAN)
-- **Empacotamento e arquivos temporários:**
-  - `.Rbuildignore`: `^notebooks$` (ajustado pelo Eduardo) + adicionado `^cran-comments\.md$`.
-  - Removido `Rplots.pdf` da raiz do repositório e adicionado `Rplots.pdf` ao `.gitignore`.
-  - Validado via `R CMD build --no-build-vignettes .` que o tarball contém apenas diretórios e
-    arquivos padrão do CRAN (`DESCRIPTION`, `LICENSE`, `NAMESPACE`, `NEWS.md`, `R/`, `README.md`,
-    `data/`, `inst/`, `man/`, `tests/`, `vignettes/`).
-- **Documentação (`R/` e `man/`):**
-  - `R/dfr_dde.R` e `man/dfr_dde.Rd`: removida a marcação `\url{}` do repositório privado
-    `github.com/marcellnemeth/DominoDriftEffect` (404), substituída por `\code{...}`.
-  - `R/dfr_eikmeans.R` e `man/{eikmeans,eikmeans_test,dfr_eikmeans}.Rd`: reduzidos os tamanhos
-    de amostra dos exemplos para execução rápida abaixo de 5 s preservando a detecção de drift:
-    - `eikmeans`: `9.55s` → **`0.18s`**
-    - `eikmeans_test`: `10.82s` → **`0.32s`**
-    - `dfr_eikmeans`: `8.94s` → **`0.24s`**
-  - Verificado que nenhum arquivo `man/*.Rd` possui linha de `\examples` > 100 caracteres e que
-    os 4 `.Rd` atualizados passam em `tools::checkRd()` com 0 problemas.
-  - Executados `test-dde.R` e `test-eikmeans.R` com 0 falhas.
-  - *Nota:* `roxygen2` não está instalado nesta sessão Windows local; ao rodar no dev container
-    (com `roxygen2` 8.1.1), vale executar `roxygen2::roxygenise()` apenas para confirmar diff
-    nulo nos `.Rd`.
+### 2026-12-01 — Diagnóstico inicial (CRAN)
+- Auditoria do repositório/empacotamento: testes `testthat` verdes; `man/*.Rd` com `\examples` e
+  `\value` (exceto o dataset `st_drift_examples`), sem `\dontrun{}`; `daltoolboxdp` (Suggests) no CRAN.
+- Bloqueios identificados e tratados nas fases seguintes: `Rplots.pdf` versionado, `notebooks/` fora do
+  `.Rbuildignore`, URL 404 em `dfr_dde`, 3 exemplos de `eikmeans` > 5 s.
+- Criados `development/planejamento.md` e `development/historico.md` (inspirados em `pydaltoolbox/develop/`).
 
-## 2026-12-01 — Fase 2 concluída (reorganização `notebooks/` + `conversor.R`)
-- **Remoção de artefatos Word legados:**
-  - Removidos os diretórios `examples/1_detection/doc/` e `examples/2_online_prediction/doc/`
-    (30 arquivos `.docx` legados).
-- **Correção no `notebooks/conversor.R`:**
-  - Linha 240 atualizada para `tolower(basename(rfile)) == "readme.r"`, evitando extrair
-    `examples/r/Readme.R` para `notebooks/examples/Readme.Rmd`.
-- **Atualização de referências `Rmd/` → `notebooks/` (e remoção de menções a `doc/`/Word):**
-  - `.github/workflows/python-backend.yaml` (`Rscript notebooks/conversor.R`)
-  - `.gitattributes` (comentário atualizado e linha `examples/**/doc/*.docx` removida)
-  - `CONTRIBUTING.md`
-  - `notebooks/examples/Readme.Rmd` e `examples/Readme.md`
-  - `README.Rmd` e `README.md`
-  - `development/testing/detectors_st.R` e `development/testing/online_prediction_st.R`
-- **Validação:**
-  - `git grep` confirmou 0 referências remanescentes a `Rmd/examples`, `Rmd/conversor`, `.docx`
-    ou `Word document` fora de `development/` e 0 arquivos `.docx` sob `examples/`.
+### 2026-12-01 — Fase 1 (bloqueios imediatos do CRAN)
+- `.Rbuildignore` + `.gitignore` ajustados; `Rplots.pdf` removido da raiz; tarball limpo validado.
+- `dfr_dde`: `\url{}` do repo privado (404) → `\code{...}`.
+- `eikmeans`/`eikmeans_test`/`dfr_eikmeans`: amostras dos exemplos reduzidas (de ~9–11 s para < 0.35 s)
+  preservando a detecção; `tools::checkRd()` 0 problemas; `test-dde.R`/`test-eikmeans.R` verdes.
 
-## 2026-12-01 — Fase 3 concluída (exemplos dos 18 novos detectores e documentação)
-- **Notebooks de detecção (`notebooks/examples/1_detection/`):**
-  - Criados os **18 novos notebooks** cobrindo todos os detectores da 1.4.0:
-    `dfr_cosine`, `dfr_dde`, `dfr_eikmeans`, `dfr_ensemble`, `dfr_fastlr`, `dfr_greedyks`,
-    `dfr_iks`, `dfr_indid`, `dfr_llr2`, `dfr_mcd`, `dfr_mmqt`, `dfr_onlinebcp`, `dfr_padd`,
-    `dfr_proton`, `dfr_psi`, `dfr_qts`, `dfr_studd`, `dfr_wwaggr`.
-- **Notebooks de predição online (`notebooks/examples/2_online_prediction/`):**
-  - Criados os **13 novos notebooks** integrados ao `stealthy()` para todos os novos detectores
-    compatíveis com a hierarquia `error_based`/`dist_based`/`mv_dist_based`:
-    `dfr_fastlr`, `dfr_greedyks`, `dfr_onlinebcp`, `dfr_cosine`, `dfr_dde`, `dfr_eikmeans`,
-    `dfr_iks`, `dfr_llr2`, `dfr_mcd`, `dfr_mmqt`, `dfr_padd`, `dfr_psi`, `dfr_qts`.
-  - Os 5 detectores especializados/autônomos (`dfr_ensemble`, `dfr_indid`, `dfr_proton`,
-    `dfr_studd`, `dfr_wwaggr`) ficam documentados em `1_detection/` com indicação explícita
-    na tabela de `Readme.Rmd`.
-- **Renderização e validação (`conversor.R`):**
-  - Instalado `heimdall 1.4.0` em biblioteca temporária e renderizados todos os **31 novos
-    notebooks** + `notebooks/examples/Readme.Rmd` via `notebooks/conversor.R`:
-    - `1_detection`: 18/18 `.md`, `fig/` e `r/*.R` com **0 `## Error`**.
-    - `2_online_prediction`: 13/13 `.md`, `fig/` e `r/*.R` com **0 `## Error`**.
-    - Validação isolada (1 processo `Rscript` por script): **31/31 scripts `.R` passaram com
-      0 falhas** (espelhando `.github/workflows/python-backend.yaml`).
-- **Documentação geral:**
-  - Atualizados `notebooks/examples/Readme.Rmd` e `examples/Readme.md` com todos os 33 drifters.
-  - Atualizados `README.Rmd` e `README.md` (seções *Drifter outputs* e *Choosing what a detector
-    monitors* cobrindo todos os 18 novos detectores).
-  - Revisados `_pkgdown.yml` (já referencia todos os novos detectores e utilitários) e as 3
-    vignettes em `vignettes/`.
+### 2026-12-01 — Fase 2 (reorganização `notebooks/` + `conversor.R`)
+- Removidos 30 `.docx` legados (`examples/*/doc/`); `conversor.R` corrigido (`readme.r` case-insensitive).
+- Referências `Rmd/`→`notebooks/` atualizadas no CI, `.gitattributes`, `CONTRIBUTING.md`, README,
+  `examples/Readme.md` e scripts de teste. `git grep` confirmou 0 referências remanescentes.
+
+### 2026-12-01 — Fase 3 (exemplos dos 18 novos detectores)
+- Criados 18 notebooks em `1_detection/` + 13 em `2_online_prediction/`; renderizados via `conversor.R`
+  com 0 `## Error`; 31/31 scripts `.R` verdes em execução isolada.
+- README, `_pkgdown.yml` e vignettes revisados para os 33 drifters.
+- *Nota:* reexecutar `conversor.R` completo no dev container regenera também `dfr_aedd` (backend Python).
+
+---
+
+## Trilha B — Incorporação do REMIND e refatoração (1.5.0)
+
+### 2026-12-01 — Incorporação do REMIND (commit `7c3d693`, v1.5.0)
+- Os 14 fontes do pacote `remind` (de `msc-rodrigo/R/`) copiados para `heimdall/R/`; `@import heimdall`
+  removido; NAMESPACE+man/ regenerados (roxygen2 8.1.1) sem churn. Exemplo mínimo (`cla_nb`) roda
+  idêntico ao fonte original (incorporação fiel).
+- Apagados os branches remotos obsoletos: `model_manager`, `detec_cooldown`, `soccer_drifts`, `update`
+  (restam `main` e `gh-pages`). Rodrigo Machado adicionado como autor.
+
+### 2026-12-01 — Refino OO do `drifter_input` (commit `d566413`)
+- Generic `drifter_input()` em `ac_drifter.R` (métodos error_based/dist_based/default): removeu a cadeia
+  de `if (inherits(...))` em `remind_drift` e no `fit.stealthy`, e o caso especial `dummy`.
+  `dfr_passive`/`dfr_inactive` caem no default e são alimentados (REMIND volta a adaptar sob `dfr_passive`).
+
+### 2026-12-01 — Refatoração do model manager (E1–E8)
+Plano e desenho em `development/refatoracao-model-manager.md`; mapa em `classes.md`.
+- **E8/E2** (`872d19b`): `f1_agregado`→`f1_aggregate`; `memory_oversampling` via `daltoolbox::bal_oversampling`
+  (remove `smotefamily`).
+- **E7** (`133708f`): renomeação de famílias — `remind`→`adp_recurrent`, `stealthy`→`adp_retrain`,
+  `manager`/`manager_inactive`→`concept_pool`/`concept_pool_inactive`,
+  `slct_less_used`/`slct_redundant`→`evt_least_used`/`evt_redundant`.
+- **Aliases removidos** (`eea1f54`): a pedido do autor, nomes antigos quebram (proposital). Rename
+  propagado em todo o repo (mensagens, descrições, vignettes, README, notebooks, exemplos);
+  `test-stealthy.R`→`test-adp_retrain.R`. Mantidas só notas "(formerly named …)".
+- **E1** (`9bf7de0`): pré-processamento vira `trans_pipeline` configurável; novos `one_hot()` e
+  `trans_pipeline()`; `project()` único ponto de projeção; `caret` removido dos Imports.
+- **E3** (`2f7d491`): `concept` vira classe S3 (`new_concept()`, `project()`); `learned_limit` encapsula
+  os limites aprendidos (`limit_record/value/init/empty`).
+- **E4** (`a5f9f0e`): separa `select_model()` (base `selector`) de `evict()` (nova base `evictor`);
+  `evt_least_used`/`evt_redundant` migram para `evictor`.
+- **E5** (`bc5df34`): base comum dos dois modelos adaptáveis + passo de drift compartilhado.
+- Validação de cada fase: `load_all`, e2e `adp_recurrent` idêntico, `test-adp_retrain` 54/54,
+  `test-validation` 20/20.
+
+### 2026-12-02 — E6-(i): o `fit` como linha de experimento (AEL)
+Modelado sobre o formalismo de Algebraic Experiment Line (Marinho et al., FGCS 68:111–127, 2017).
+Cada passo validado como **comportamento idêntico** (comparação new × old via `git stash`, com cenários
+exercitando os dois ramos de cada flag) e pushado.
+- **Base `adaptive_model → drift_workflow`** (`31252e5`): a família de workflows de adaptação a desvio;
+  `adaptive_detect → drift_step`; `ac_adaptive.R → ac_drift_workflow.R`. Liberta `concept` (escopo concept).
+- **`training_mode → train_*`** (`c995a7d`): `ac_trainer.R` — `model_trainer` + `train_static()` (neutro)
+  / `train_retrain()` / `train_incremental(epochs)`; generic `advance_concept()`. O 1º treino de um
+  conceito novo é backbone; a evolução delega ao trainer. `epochs_incremental` migrou para
+  `train_incremental`. `slct_ae` usa `inherits(trainer,"train_incremental")`; callback `trainer → fit_block`.
+- **`rare_batches`/`history_rule` → atividades opcionais** (`b…`; `ac_policy.R`): admissão de lote
+  (`rare_keep` neutro / `rare_drop`; `rare_dropped()`) e registro de limite (`rec_always` neutro /
+  `rec_stable`; `record_limits()`).
+- **`check_rank → concept_ranker`** (em `ac_selector.R`): `rank_ratio()` / `rank_psi()`; `rank_criterion()`.
+- **Regras de composição** (`de9bd6b`): já estavam no lugar (validações no construtor; a inter-atividade
+  `history_order="after" → history_init="blocks"` no `concept_pool`). Formalizada `train_incremental → epochs ≥ 1`.
+- **Referências = derivação + instanciação** (`7c51afe`; `ac_reference.R`): baselines `adapt_*`
+  (`adapt_static/retrain/incremental/reset`, sobre `concept_pool_inactive`) e método recorrente
+  `recurrent_incremental` (REMIND-I) / `recurrent_ensemble` (REMIND-E), com os defaults do artigo.
+  Smoke test: os 6 montam e rodam, comportamentos distintos.
+- Princípio de escopo/nomenclatura: o nome segue a abstração (`drift_workflow`/`concept`), nunca a classe
+  `adp_recurrent`; prefixo de contexto reservado a vazamento de estado.

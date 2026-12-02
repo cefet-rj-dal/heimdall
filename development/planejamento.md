@@ -1,44 +1,70 @@
-# Planejamento — heimdall 1.4.0 (atualização CRAN e documentação)
+# Planejamento — heimdall (fechar a 1.5.0)
 
-Somente o que está em aberto ou em andamento. O que já foi concluído fica registrado em
-`development/historico.md`. Ao concluir cada fase ou tarefa, mover o relato para
-`historico.md` e atualizar este arquivo.
+Documento vivo: **somente o que falta**. O concluído vai para `development/historico.md`; o mapa de
+classes está em `development/classes.md`; o desenho da refatoração, em
+`development/refatoracao-model-manager.md`; o contexto de retomada, em `development/nextprompt.md`.
 
-**Estado de partida:** pacote `heimdall` na versão `1.4.0` (branch `main`), com 30 detectores
-em `R/dfr_*.R` (12 clássicos + 18 novos detectores validados em `development/validation/`),
-suíte `testthat` verde e **Fases 1, 2 e 3 concluídas** (ver `development/historico.md`).
-
----
-
-## Fase 1 — Corrigir bloqueios imediatos do CRAN (CONCLUÍDA)
-Ver relato completo em `development/historico.md`. Tarball limpo (sem `Rplots.pdf` nem `notebooks/`), URL 404 de `dfr_dde` removida de `\url{}`, exemplos de `eikmeans` reduzidos para `< 0.35s` cada e `.Rd` validados.
+**Estado atual:** `main`, versão `1.5.0`. REMIND incorporado; refatoração E1–E8 + E6-(i) concluída
+(ver histórico). Testes verdes (`test-adp_retrain` 54/54, `test-validation` 20/20). Prioridade do
+autor: **fechar o heimdall primeiro** (antes de mexer no `msc-rodrigo`).
 
 ---
 
-## Fase 2 — Concluir a reorganização `notebooks/` + `conversor.R` (CONCLUÍDA)
-Ver relato completo em `development/historico.md`. 30 `.docx` legados removidos, `notebooks/conversor.R` corrigido para `readme.r` case-insensitive e todas as referências de `Rmd/` e `doc/` atualizadas no CI, `.gitattributes`, `CONTRIBUTING.md`, `README`, `examples/Readme.md` e scripts de teste. *(Pendente apenas `git add` + `git commit` das mudanças pelo Eduardo.)*
+## F1 — Reconciliar a documentação com a API nova  *(bloqueia o CRAN da 1.5.0)*
+
+- [ ] **`NEWS.md`**: criar a seção **`# heimdall 1.5.0`** documentando: incorporação do REMIND (model
+  manager), as renomeações sem alias (`stealthy→adp_retrain`, `remind→adp_recurrent`,
+  `manager→concept_pool`, `slct_less_used/redundant→evt_*`, `f1_agregado→f1_aggregate`), as flags que
+  viraram classes (E6: `train_*`, `rare_*`, `rec_*`, `concept_ranker`), e a nova API de referências
+  (`adapt_*`, `recurrent_*`). Deixar claro o que **quebra** para quem usava a 1.4.x.
+- [ ] Confirmar que `README`, vignettes e notebooks (já migrados para a API nova no E7) continuam
+  coerentes após E6 — reexecutar `Rscript notebooks/conversor.R` e conferir 0 `## Error`.
+
+## F2 — Exemplos/notebooks da API de model manager  *(lacuna de documentação)*
+
+Hoje há notebooks dos detectores (`1_detection/`) e de predição online com `adp_retrain`
+(`2_online_prediction/`), mas **nenhum** para a gestão de conceitos recorrentes.
+- [ ] Criar notebook(s) de `adp_recurrent` / `recurrent_incremental` (REMIND-I) mostrando reuso de
+  conceitos recorrentes; idealmente um baseline `adapt_*` para contraste.
+- [ ] Renderizar via `conversor.R` e validar execução isolada.
+
+## F3 — Decisão D1: `mt_f1` × `mt_fscore`
+
+- [ ] Decidir convergir para `mt_fscore` (heimdall já o tem) ou manter `mt_f1`. Os seletores ERR/HYB
+  dependem do contrato "NA quando não há positivo" — confirmar que `mt_fscore` atende ou parametrizar.
+  Recomendação anterior: convergir e aposentar `mt_f1` (muda comportamento → re-validar).
+
+## F4 — Validação completa e submissão ao CRAN (1.5.0)
+
+Objetivo: 0 errors, 0 warnings, 0 notes em todos os ambientes alvo.
+- [ ] `lintr::lint_package()` (com o pacote instalado, `LINTR_ERROR_ON_LINT=true`) → 0 lints.
+- [ ] `urlchecker::url_check()` e `spelling::spell_check_package()` → 0 problemas.
+- [ ] `R CMD build` (com vignettes) + `R CMD check --as-cran` (`NOT_CRAN` desativado) → 0/0/0 e tempos ok.
+- [ ] Workflows verdes no GitHub Actions (`R-CMD-check`, `lint`, `python-backend`, `repository-checks`,
+  `pkgdown`).
+- [ ] `win-builder` (`check_win_devel`/`check_win_release`) e `mac-builder` (`check_mac_release`).
+- [ ] `cran-comments.md` com ambientes e resumo das mudanças da 1.5.0.
+- [ ] Submeter ao CRAN; após publicação, tag/release `v1.5.0` e validar `gh-pages`.
 
 ---
 
-## Fase 3 — Completar exemplos e documentação da versão 1.4.0 (CONCLUÍDA)
-Ver relato completo em `development/historico.md`. Criados e renderizados 31 novos notebooks (18 em `1_detection/` + 13 compatíveis com `stealthy()` em `2_online_prediction/`), 0 erros em `.md` e 31/31 scripts `.R` verdes em execução isolada; `notebooks/examples/Readme.Rmd`, `examples/Readme.md`, `README.Rmd` e `README.md` atualizados; `_pkgdown.yml` e `vignettes/` revisados. *(Nota: reexecutar `Rscript notebooks/conversor.R` completo no dev container/CI para regerar também `dfr_aedd` com o backend Python.)*
+## Evolução documentada (não bloqueia a 1.5.0)
 
----
-
-## Fase 4 — Validação completa e submissão ao CRAN
-Objetivo: garantir 0 errors, 0 warnings e 0 notes em todos os ambientes alvo antes do envio.
-- [ ] Rodar `lintr::lint_package()` com `heimdall` instalado (`LINTR_ERROR_ON_LINT=true`) → 0 lints.
-- [ ] Rodar `urlchecker::url_check()` e `spelling::spell_check_package()` → 0 links quebrados.
-- [ ] Rodar `R CMD build` (com vignettes) e `R CMD check --as-cran` com `NOT_CRAN` **desativado** → 0 errors, 0 warnings, 0 notes e tempo total adequado ao CRAN.
-- [ ] Confirmar workflows verdes no GitHub Actions (`R-CMD-check`, `lint`, `python-backend`, `repository-checks`, `pkgdown`).
-- [ ] Validar no `win-builder` (`devtools::check_win_devel()`, `check_win_release()`) e `mac-builder` (`devtools::check_mac_release()`).
-- [ ] Redigir `cran-comments.md` com ambientes testados, resumo das mudanças da 1.4.0 e confirmação dos checks.
-- [ ] Submeter ao CRAN (`devtools::submit_cran()` ou formulário web), confirmar e-mail do mantenedor e, após publicação, criar tag/release `v1.4.0` e validar `gh-pages`.
-
----
+- **E6-(ii)** — contrato de atividade **uniforme** para todo o backbone do `fit` (cada etapa um objeto
+  com schema explícito de leitura/escrita do estado) + a **identidade única `state → state`** (hoje cada
+  família tem seu neutro); e `nrm_memory` como atividade de normalização online, o que permitiria
+  `adp_retrain` colapsar em derivação de `adp_recurrent`. Desenho em `refatoracao-model-manager.md` (E6).
+- **`adp_retrain` na `trans_pipeline`** — depende da pipeline com normalizador online (ver E6-ii).
 
 ## Convenções permanentes
-- **Documentação executável:** fontes em `notebooks/`, artefatos renderizados em `examples/` via `Rscript notebooks/conversor.R` (somente `.md`, `fig/` e `r/*.R`; sem Word/`.docx`), espelhando `daltoolbox` e `harbinger`.
-- **Roxygen2:** manter `man/` e `NAMESPACE` sempre regenerados a partir de `R/` via `roxygen2::roxygenise()`.
-- **Qualidade:** zero lints no `lintr::lint_package()`, exemplos `< 5s` no `R CMD check --as-cran`, zero URLs quebradas, nenhum arquivo temporário (`Rplots.pdf`, logs, tarballs) versionado na raiz.
-- **Histórico:** registrar cada bloco concluído em `development/historico.md` e remover/marcar o item correspondente neste planejamento.
+
+- **Sem alias para nomes antigos** (decisão do autor): o código quebra de propósito para quem usa a API
+  velha; documentar a quebra no `NEWS.md`.
+- **Nomenclatura por abstração:** o nome de uma atividade segue a abstração de que ela depende
+  (`drift_workflow`/`concept`), nunca a classe que a usa; prefixo de contexto só contra vazamento de estado.
+- **Fidelidade de comportamento:** toda refatoração sem mudança de resultado é comprovada por comparação
+  new × old (e2e + testes); mudanças de resultado exigem re-rodar os experimentos do `msc-rodrigo`.
+- **Roxygen2:** `man/` e `NAMESPACE` sempre regenerados de `R/` via `roxygen2::roxygenise()`.
+- **Editar com a ferramenta Edit (não `sed -i`):** `sed -i` troca fim-de-linha e faz o git marcar todos
+  os `.R` como modificados.
+- **Autorização:** sem `git push`/release/submissão CRAN sem autorização explícita do autor.
