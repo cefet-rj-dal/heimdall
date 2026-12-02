@@ -19,6 +19,14 @@ fit.memory_manager <- function(obj, X, y, ...) {
   obj
 }
 
+#' @title Balance the training data
+#' @description Generic that returns the (balanced) training data of a full training from the projected
+#'  features of a concept's memory. The prototype decides the balancing: [memory_basic()] (none),
+#'  [memory_undersampling()] or [memory_oversampling()] (SMOTE).
+#' @param obj A [memory_manager()] prototype.
+#' @param X Projected (numeric) features.
+#' @param y Labels.
+#' @return `list(X = <features>, y = <labels>)` after balancing.
 #' @export
 memory_balance <- function(obj, X, y) {
   UseMethod("memory_balance")

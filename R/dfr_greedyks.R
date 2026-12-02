@@ -217,7 +217,7 @@ print.greedyks <- function(x, ...) {
 #' library(daltoolbox)
 #' library(heimdall)
 #' set.seed(1)
-#' x <- c(rnorm(1000, 1, 1), rnorm(4000, 1.3, 1))
+#' x <- c(rnorm(500, 1, 1), rnorm(1000, 1.3, 1))
 #' detector <- fit(dfr_greedyks(cdf = function(q) pnorm(q, 1, 1)), x)
 #' which(detector$drifter_output$drift)
 #' # reference fitted to the first 300 observations

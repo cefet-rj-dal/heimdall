@@ -11,6 +11,7 @@
 #' @param rank_by Order of the accepted concepts: `"psi"` (smallest PSI) or `"ratio"` (smallest
 #'  PSI/limit, ties broken by the PSI). Both coincide with a fixed `max_psi`.
 #' @return A `slct_psi` object.
+#' @importFrom graphics hist
 #' @export
 slct_psi <- function(max_psi = NULL, tol_quantile = 0.8, numerical_cols = NULL, n_tiles = 10,
                      rank_by = c("psi", "ratio")) {

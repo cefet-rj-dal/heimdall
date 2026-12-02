@@ -32,7 +32,9 @@ Builds a stream segment by segment. Each character of
 }
 \examples{
 set.seed(3)
-stream <- dsg_stream(dsg_sea(), "--v--r", batch_size = 200)
+# small settings keep the example fast; use the defaults for real benchmarks
+source <- dsg_sea(n_perm = 200, test_size = 300, init_size = 300, n_clusters = 8)
+stream <- dsg_stream(source, "-v-r", batch_size = 100)
 head(stream$data)
 stream$segments
 }

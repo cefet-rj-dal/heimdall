@@ -37,11 +37,24 @@ concept_pool <- function(model_selector, model_deleter, n_slots = 1,
   obj
 }
 
+#' @title Store a concept in the pool
+#' @description Generic called on drift: store the concept that was active into the pool (a no-op for
+#'  [concept_pool_inactive()], which never reuses concepts).
+#' @param obj A [concept_pool()] (or [concept_pool_inactive()]) object.
+#' @param concept The [new_concept()] to store.
+#' @return The updated pool.
 #' @export
 add_concept <- function(obj, concept) {
   UseMethod("add_concept")
 }
 
+#' @title Reuse a stored concept for the current batch
+#' @description Generic called on drift: ask the pool's selector for a stored concept that fits the
+#'  current batch, or none (so a new concept is created). [concept_pool_inactive()] never reuses.
+#' @param obj A [concept_pool()] (or [concept_pool_inactive()]) object.
+#' @param X Features of the current batch.
+#' @param y Labels of the current batch.
+#' @return `list(mm = <updated pool>, sc = <chosen concept or NULL>)`.
 #' @export
 check_concept <- function(obj, X, y) {
   UseMethod("check_concept")

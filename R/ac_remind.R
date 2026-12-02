@@ -21,7 +21,7 @@
 #' @param train_size Number of rows needed to train a new concept. It is also the size of the
 #'  sliding windows: the buffer of recent rows and the memory of each concept.
 #' @param th Decision threshold. `NULL` (default): each concept uses the threshold in
-#'  {0.05, ..., 0.95} with the highest F1 on its own memory, recomputed when its model or data
+#'  \{0.05, ..., 0.95\} with the highest F1 on its own memory, recomputed when its model or data
 #'  change. A number fixes the threshold for every concept.
 #' @param check `NULL` (default) disables the check. A `slct_psi()` object enables it: `predict()`
 #'  picks, from the batch features only, the concept with the smallest ratio between its PSI and its
