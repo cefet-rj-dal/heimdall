@@ -1,11 +1,16 @@
-# Classes da família de modelos adaptáveis a desvio (ex-REMIND) no heimdall
+# Classes da família de modelos adaptáveis a desvio no heimdall
 
-Mapa das classes incorporadas do REMIND e de como elas se encaixam na hierarquia de detectores do
-heimdall. Objetivo: servir de base para análise e refatoração de orientação a objetos. É um retrato
-do **estado atual** (heimdall 1.5.0, commit `d566413`), não uma proposta.
+Referência **didática** de todas as classes dos modelos adaptáveis a desvio (`adp_retrain`,
+`adp_recurrent` e suas peças), e de como se encaixam na hierarquia de detectores do heimdall. Estado:
+heimdall **1.5.0** (pós-refatoração E1–E8 + E6). Para entender o `fit` como **linha de experimento**
+(variabilidade, opcionalidade, derivação × instanciação), leia antes [`workflows.md`](workflows.md).
 
-Todas as classes são S3 sobre `daltoolbox::dal_base()` e são construídas pelo padrão
+Todas as classes são S3 sobre `daltoolbox::dal_base()`, construídas pelo padrão
 `class(obj) <- append("<classe>", class(obj))`. "Herança" abaixo significa essa cadeia de classes.
+
+**Como ler este documento:** §1 mostra a composição do `adp_recurrent` (a linha completa); §2 a gestão de
+conceitos; §3 a memória; §4 os dois modelos e a integração com os detectores; §5 as métricas; §6 traz a
+tabela com **todas as classes** e seu papel; §7 os genéricos S3; §8 o histórico das decisões de design.
 
 ---
 
@@ -19,7 +24,8 @@ classDiagram
       +model_manager : concept_pool
       +memory : memory_manager
       +check : slct_psi|NULL
-      +training_mode : static|retrain|incremental
+      +trainer : model_trainer
+      +rare_policy / record_policy / rank_check
       +act_concept : concept
       +fallback_concept : concept|NULL
       +fit(x, y)
@@ -252,9 +258,12 @@ família de detector, **sem `if (inherits(...))`**; `dummy` (passive/inactive) c
 
 | Função | Papel |
 |---|---|
-| `mt_f1()` | Classe de métrica (`metric` do daltoolbox); `evaluate.mt_f1` dá o F1 de um lote. É o que os seletores ERR/HYB usam. |
+| `mt_fscore(f)` | Classe de métrica (`metric` do daltoolbox); `evaluate.mt_fscore` dá a F-beta de um lote **a partir das contagens**: `0` quando há positivos e o modelo erra tudo, `NA` só quando não há positivo algum. É o contrato que os seletores ERR/HYB precisam (penalizar, não pular); o antigo `mt_f1` foi fundido nela (ver §8/F3). |
 | `cm_metrics()` | Accuracy/precision/recall/F1 a partir das contagens da matriz de confusão (vetorizado). |
-| `f1_aggregate()` | F1 agregado (soma as matrizes de confusão de vários lotes e calcula o F1 uma vez). |
+| `f1_aggregate()` | F1 agregado (soma as matrizes de confusão de vários lotes e calcula o F1 uma vez; mesmo contrato de borda do `mt_fscore`). |
+
+As demais métricas da família (`mt_accuracy`, `mt_precision`, `mt_recall`, `mt_rocauc`) estão em
+`ac_metrics.R`.
 
 ---
 
@@ -296,14 +305,19 @@ família de detector, **sem `if (inherits(...))`**; `dummy` (passive/inactive) c
 
 | Genérico | Definido por | Métodos |
 |---|---|---|
-| `fit`, `predict`, `transform`, `evaluate` | daltoolbox | `fit.adp_recurrent`, `predict.adp_recurrent`, `fit.memory_manager`, `evaluate.mt_f1` |
-| `select_model` | REMIND | `slct_inactive/psi/ae/error_metrics/psi_then_error/psi_then_best` |
-| `evict` | REMIND | `evt_least_used`, `evt_redundant` |
-| `project` | REMIND | `concept` |
-| `add_concept`, `check_concept` | REMIND | `concept_pool`, `concept_pool_inactive` |
-| `update_concept` | REMIND | `default`, `concept_pool`, `slct_psi/ae/error_metrics/psi_then_error/psi_then_best` |
-| `init_history` | REMIND | `default`, `concept_pool`, `slct_psi/ae/error_metrics/psi_then_error/psi_then_best` |
-| `memory_balance` | REMIND | `memory_manager`, `memory_undersampling`, `memory_oversampling` |
+| `fit`, `predict`, `transform`, `evaluate` | daltoolbox | `fit.adp_recurrent`, `fit.adp_retrain`, `predict.adp_recurrent`, `fit.memory_manager`, `evaluate.mt_fscore` |
+| `drift_step` | heimdall | passo de drift compartilhado por `adp_retrain` e `adp_recurrent` |
+| `advance_concept` | heimdall | `train_static`, `train_retrain`, `train_incremental` (atividade de treino) |
+| `rare_dropped` | heimdall | `rare_keep`, `rare_drop` (admissão de lote) |
+| `record_limits` | heimdall | `rec_always`, `rec_stable` (registro no limite) |
+| `rank_criterion` | heimdall | `rank_ratio`, `rank_psi` (critério do check) |
+| `select_model` | heimdall | `slct_inactive/psi/ae/error_metrics/psi_then_error/psi_then_best` |
+| `evict` | heimdall | `evt_least_used`, `evt_redundant` |
+| `project` | heimdall | `concept` |
+| `add_concept`, `check_concept` | heimdall | `concept_pool`, `concept_pool_inactive` |
+| `update_concept` | heimdall | `default`, `concept_pool`, `slct_psi/ae/error_metrics/psi_then_error/psi_then_best` |
+| `init_history` | heimdall | `default`, `concept_pool`, `slct_psi/ae/error_metrics/psi_then_error/psi_then_best` |
+| `memory_balance` | heimdall | `memory_manager`, `memory_undersampling`, `memory_oversampling` |
 | `drifter_input` | heimdall | `drifter` (default), `error_based`, `dist_based` |
 
 ---
@@ -326,8 +340,13 @@ família de detector, **sem `if (inherits(...))`**; `dummy` (passive/inactive) c
   passou a usar `daltoolbox::bal_oversampling()` (SMOTE do próprio daltoolbox), sem dependência nova.
 - ~~**Nome em português:** `f1_agregado`.~~ **Resolvido (E7/E8):** renomeado para `f1_aggregate` (sem
   alias — nomes antigos foram removidos de propósito).
-- **`mt_f1` × `mt_fscore`:** o heimdall já tem `mt_fscore`; avaliar se `mt_f1` deve coexistir ou ser
-  substituído (decisão D1 — em aberto).
+- ~~**`mt_f1` × `mt_fscore`** (decisão D1).~~ **Resolvido (F3):** unificado numa só métrica, `mt_fscore`,
+  reimplementada por contagens com o contrato de seleção (0 quando erra tudo havendo positivo; `NA` só sem
+  positivo algum); `mt_f1` foi removido (fundido nela).
+- ~~**Flags em string + `if/else`** (`training_mode`, `rare_batches`, `history_rule`, `check_rank`).~~
+  **Resolvido (E6):** cada uma virou uma família de atividades plugável (`train_*`, `rare_*`, `rec_*`,
+  `concept_ranker`), com elemento neutro onde cabe; o `fit` é uma linha de experimento (ver
+  [`workflows.md`](workflows.md)). Referências (`adapt_*`, `recurrent_*`) como derivação + instanciação.
 - ~~**lógica de limites aprendidos solta (`slct_history_*`).**~~ **Resolvido (E3):** encapsulada no
   componente **`learned_limit`** (fixo ou quantil) que cada seletor compõe; `history`/`cache` seguem
   como dicionários no conceito (o `history` precisa continuar lá para o *pooling* entre conceitos).
