@@ -130,6 +130,59 @@ reference:
       - concept_pool
       - concept_pool_inactive
       - new_concept
+      - predict.adp_recurrent
+      - drift_step
+  - title: Concept management
+    contents:
+      - selector
+      - select_model
+      - slct_inactive
+      - slct_psi
+      - slct_ae
+      - slct_error_metrics
+      - slct_psi_then_error
+      - slct_psi_then_best
+      - evictor
+      - evict
+      - evt_least_used
+      - evt_redundant
+      - learned_limit
+      - add_concept
+      - check_concept
+      - update_concept
+      - init_history
+      - project
+      - drifter_input
+  - title: Experiment-line activities
+    contents:
+      - model_trainer
+      - train_static
+      - train_retrain
+      - train_incremental
+      - advance_concept
+      - rare_policy
+      - rare_keep
+      - rare_drop
+      - rare_dropped
+      - record_policy
+      - rec_always
+      - rec_stable
+      - record_limits
+      - concept_ranker
+      - rank_ratio
+      - rank_psi
+      - rank_criterion
+  - title: Concept preprocessing
+    contents:
+      - trans_pipeline
+      - one_hot
+  - title: Memory
+    contents:
+      - memory_manager
+      - memory_basic
+      - memory_undersampling
+      - memory_oversampling
+      - memory_balance
   - title: Metrics
     contents:
       - metric
@@ -138,6 +191,8 @@ reference:
       - mt_recall
       - mt_fscore
       - mt_rocauc
+      - cm_metrics
+      - f1_aggregate
   - title: Normalization
     contents:
       - nrm_base
