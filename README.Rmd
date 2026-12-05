@@ -222,9 +222,8 @@ install.packages("heimdall")
 You can install the development version directly from GitHub:
 
 ```r
-# install.packages("devtools")
-library(devtools)
-devtools::install_github("cefet-rj-dal/heimdall", force = TRUE, upgrade = "never")
+# install.packages("pak")
+pak::pak("cefet-rj-dal/heimdall")
 ```
 
 ---
