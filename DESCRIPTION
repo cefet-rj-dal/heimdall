@@ -1,6 +1,6 @@
 Package: heimdall
 Title: Drift Adaptable Models
-Version: 1.5.717
+Version: 1.5.727
 Authors@R: 
   c(
     person(given = "Lucas", family = "Tavares", role = c("aut"), email = "lucas.giusti@eic.cefet-rj.br"),
@@ -12,7 +12,7 @@ Authors@R:
     person(given = "Fabio", family = "Porto", role = c("ctb"), email = "fporto@lncc.br"),
     person(given = "Eduardo", family = "Ogasawara", role = c("aut", "ths", "cre"), 
                email = "eogasawara@ieee.org", comment = c(ORCID = "0000-0002-0466-0626")),
-    person(given = "CEFET/RJ", role = "cph")
+    person(given = "UFCIRJ", role = "cph")
   )
 Description: 
   In streaming data analysis, it is crucial to detect significant shifts in the data distribution or the accuracy of predictive models over time, a phenomenon known as concept drift. The package aims to identify when concept drift occurs and provide methodologies for adapting models in non-stationary environments. 
