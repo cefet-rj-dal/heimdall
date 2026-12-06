@@ -54,43 +54,70 @@ also accepted). Rows whose monitored values are all missing are skipped
 instead of being imputed.
 }
 \examples{
-# Load Heimdall and the example data stream.
+# Load Heimdall and the built-in synthetic data streams.
+library(daltoolbox)
 library(heimdall)
 
-# Fix the seed to keep the example reproducible.
+# Fix the seed to make the example reproducible.
 seed <- 1
 set.seed(seed)
 
-# Load the univariate stream monitored in this walkthrough.
+# Load the synthetic streams and choose the monitored features.
 data(st_drift_examples)
-serie <- st_drift_examples$uv_virtual_drift
+features <- c("serie1", "serie2")
 
-# Plot the monitored numeric signal before detection.
-plot(x=seq_len(nrow(serie)), y=serie$serie)
+# Load the stream with a mean shift.
+data <- st_drift_examples$mv_vct_real_drift
 
-# Instantiate the KL-divergence-based detector.
-model <- dfr_kldist(window_size=100, threshold=0.10)
-
-# Update the detector sequentially and store drift alarms.
-detection <- NULL
-output <- list(obj=model, drift=FALSE)
-for (i in seq_len(nrow(serie))){
-  output <- update_state(output$obj, serie[i, 'serie', drop=FALSE])
-  if (output$drift){
-    type <- 'drift'
-    output$obj <- reset_state(output$obj)
-  } else {
-    type <- ''
-  }
-  detection <- rbind(detection, data.frame(idx=i, event=output$drift, type=type))
+# Plot the features monitored by KLDIST.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
 }
 
-# Print the points where KLDIST detected drift.
-detection[detection$type == 'drift',]
-# Overlay the detected drifts on the original numeric stream.
-plot(x=seq_len(nrow(serie)), y=serie$serie)
-for (drift_index in detection[detection$type == 'drift', 'idx']) {
-  abline(v=drift_index, col='red', lty=2)
+# Instantiate the KLDIST detector.
+# Compare windows of 100 rows using histograms with 10 bins.
+model <- dfr_kldist(window_size = 100, threshold = 0.1, breaks = 10)
+
+# Process the stream sequentially and store the drift alarms.
+sim <- fit(stream_detection(model), data[, features])
+detection <- sim$events
+
+# Print the positions where KLDIST detected drift.
+detection[detection$type == "drift", ]
+
+# Show the detected drifts over each monitored feature.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+  for (drift_index in detection[detection$type == "drift", "idx"]) {
+    abline(v = drift_index, col = "red", lty = 2)
+  }
+}
+
+# Load the stream with a variance shift.
+data <- st_drift_examples$mv_vdp_real_drift
+
+# Plot the features monitored by KLDIST.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+}
+
+# Instantiate the KLDIST detector.
+# Compare windows of 100 rows using histograms with 10 bins.
+model <- dfr_kldist(window_size = 100, threshold = 0.1, breaks = 10)
+
+# Process the stream sequentially and store the drift alarms.
+sim <- fit(stream_detection(model), data[, features])
+detection <- sim$events
+
+# Print the positions where KLDIST detected drift.
+detection[detection$type == "drift", ]
+
+# Show the detected drifts over each monitored feature.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+  for (drift_index in detection[detection$type == "drift", "idx"]) {
+    abline(v = drift_index, col = "red", lty = 2)
+  }
 }
 }
 \references{

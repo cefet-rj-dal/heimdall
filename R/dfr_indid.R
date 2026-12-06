@@ -476,6 +476,14 @@ print.indid <- function(x, ...) {
 #' observations, so that the stream is read as consecutive sequences of the
 #' training length (`model$seq_len` is a natural choice). `NULL` (default) never
 #' resets it except after a drift.
+#' @param reference_size If set, the number of observations collected after
+#' each reset (at the start and after every drift) to estimate the mean and
+#' standard deviation of each feature in the current regime. These
+#' observations are not scored (`probability` is `NA`); the later ones are
+#' standardized with these statistics before entering the network, so the
+#' regime that follows a drift becomes the new normal. Train the model on
+#' standardized sequences when using it. `NULL` (default) feeds the raw
+#' observations.
 #' @details After a drift the state of the network is reset, so the data after
 #' the change are read as the start of a new sequence. The model has learned
 #' what the beginning of a sequence without change looks like, so it keeps
@@ -501,7 +509,7 @@ print.indid <- function(x, ...) {
 #' detector <- fit(dfr_indid(model), stream)
 #' which(detector$drifter_output$probability > 0.5)[1]
 #' @export
-dfr_indid <- function(model, threshold = 0.5, target_feat = NULL, horizon = NULL) {
+dfr_indid <- function(model, threshold = 0.5, target_feat = NULL, horizon = NULL, reference_size = NULL) {
   if (!inherits(model, "indid")) {
     stop("dfr_indid: model must be an indid object", call. = FALSE)
   }
@@ -509,13 +517,17 @@ dfr_indid <- function(model, threshold = 0.5, target_feat = NULL, horizon = NULL
   if (!is.null(horizon)) {
     .check_positive_integer(horizon, "horizon", min_value = 1L)
   }
+  if (!is.null(reference_size)) {
+    .check_positive_integer(reference_size, "reference_size", min_value = 1L)
+  }
   if (is.null(target_feat)) {
     target_feat <- model$features
   }
   obj <- mv_dist_based(target_feat = target_feat)
   obj$model <- model
   # The network state (hidden and cell) is `fresh` at the start and after a drift.
-  obj$state <- list(threshold = threshold, horizon = horizon, network = NULL, fresh = TRUE, steps = 0L)
+  obj$state <- list(threshold = threshold, horizon = horizon, network = NULL, fresh = TRUE, steps = 0L,
+                    reference_size = reference_size, reference = list())
   obj$last_drifter_output <- NULL
   obj$drifter_output <- NULL
   class(obj) <- append("dfr_indid", class(obj))
@@ -534,6 +546,13 @@ update_state.dfr_indid <- function(obj, value, ...) {
   if (anyNA(row)) {
     return(list(obj = obj, drift = FALSE))
   }
+  standardized <- .reference_standardize(state$reference, unname(row), state$reference_size)
+  state$reference <- standardized$reference
+  if (is.null(standardized$row)) {
+    obj$state <- state
+    return(list(obj = obj, drift = FALSE))
+  }
+  row <- standardized$row
   if (state[["fresh"]] || (!is.null(state[["horizon"]]) && (state[["steps"]] >= state[["horizon"]]))) {
     state[["network"]] <- NULL
     state[["fresh"]] <- FALSE
@@ -547,6 +566,7 @@ update_state.dfr_indid <- function(obj, value, ...) {
   drift <- probability > state$threshold
   if (drift) {
     state[["fresh"]] <- TRUE
+    state$reference <- list()
     obj$drifted <- TRUE
   }
   obj$state <- state
@@ -566,7 +586,33 @@ reset_state.dfr_indid <- function(obj) {
   obj$drifted <- FALSE
   obj$state[["fresh"]] <- TRUE
   obj$state$steps <- 0L
+  obj$state$reference <- list()
   obj$last_drifter_output <- NULL
   obj$drifter_output <- NULL
   return(obj)
+}
+
+# Standardizes `row` with the statistics of a reference period collected after
+# each reset. While fewer than `reference_size` rows have been collected, the
+# row is stored and `row = NULL` is returned (nothing is scored). The last
+# reference row fixes the mean and standard deviation of each feature; later
+# rows are returned as (row - mean) / sd. With `reference_size = NULL` the row
+# is returned unchanged. `reference` is a list of rows while collecting, and
+# list(mean, sd) afterwards.
+#' @noRd
+.reference_standardize <- function(reference, row, reference_size) {
+  if (is.null(reference_size)) {
+    return(list(reference = reference, row = row))
+  }
+  if (is.null(reference$mean)) {
+    reference[[length(reference) + 1L]] <- row
+    if (length(reference) == reference_size) {
+      mat <- do.call(rbind, reference)
+      sd <- if (reference_size > 1L) apply(mat, 2, stats::sd) else rep(1, ncol(mat))
+      sd[!is.finite(sd) | (sd <= 0)] <- 1
+      reference <- list(mean = colMeans(mat), sd = sd)
+    }
+    return(list(reference = reference, row = NULL))
+  }
+  list(reference = reference, row = (row - reference$mean) / reference$sd)
 }

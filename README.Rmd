@@ -68,7 +68,7 @@ The reproductions of the recent detectors (scripts, logs and result tables) are 
 
 | Detector | Proposed in | Validation | How it works | Drift |
 |---|---|---|---|---|
-| `dfr_ensemble()` (CEDD / FEDD) | Giusti Tavares et al. (2025), IJCNN | The published member detections on 3W are combined: the crisp ensembles match the reference files exactly (28 of 28 examples), and Table IV is reproduced within 0.01 | Members vote with the EFER, majority or threshold rule; FEDD gives each detection a triangular fuzzy score over a tolerance k | Depends on the members |
+| `dfr_fedd()` (CEDD / FEDD) | Giusti Tavares et al. (2025), IJCNN | The published member detections on 3W are combined: the crisp ensembles match the reference files exactly (28 of 28 examples), and Table IV is reproduced within 0.01 | Members vote with the EFER, majority or threshold rule; FEDD gives each detection a triangular fuzzy score over a tolerance k | Depends on the members |
 | `dfr_mmqt()` | Stucchi et al. (2023), *IEEE TNNLS* | QuantTree port identical to the reference code; MMQT written from the paper (not in the reference repository). FPR kept at 5% on synthetic data; CWRU bearing results of Table VI reproduced | Batch-wise test with one QuantTree histogram per modality (found by k-means); each batch is tested against its closest modality | Virtual |
 | `dfr_eikmeans()` | Liu, Lu & Zhang (2021), *IEEE Trans. Cybernetics* | Equivalent to the reference code (16,000 of 16,000 decisions identical); Tables III-V and X-XI reproduced | Equal-intensity k-means partition of the training data; chi-square test on the bin counts of each window | Virtual |
 | `dfr_mcd()` (MCD-DD) | Wan, Liang & Yoon (2024), KDD | Step-by-step trace against the reference within 1e-14 (encoder, gradients, Adam, decisions); Table 2 matches the reference on 6 of 7 synthetic data sets | Contrastive encoder of sample sets of sub-windows; drift when the discrepancy between consecutive sub-window concepts exceeds a learned quantile | Virtual |
@@ -98,7 +98,7 @@ Each date is the day the detector was added to heimdall: the first commit of its
 | 2024-06-20 | `ecc4970` | `dfr_lbdd()`, `dfr_mcdd()` |
 | 2024-08-21 | `8798455` | `dfr_aedd()` |
 | 2026-11-16 | `27c1d54` | `dfr_mmqt()`, `dfr_eikmeans()` |
-| 2026-11-16 | `0079de3` | `dfr_mcd()`, `dfr_psi()`, `dfr_ensemble()` |
+| 2026-11-16 | `0079de3` | `dfr_mcd()`, `dfr_psi()`, `dfr_fedd()` |
 | 2026-11-16 | `1fb1194` | `dfr_dde()`, `dfr_proton()`, `dfr_qts()` |
 | 2026-11-17 | `03be450` | `dfr_indid()`, `dfr_llr2()`, `dfr_onlinebcp()` |
 | 2026-11-20 | `d8fe9b9` | `dfr_cosine()`, `dfr_padd()`, `dfr_studd()`, `dfr_wwaggr()` |
@@ -143,8 +143,8 @@ Besides the drift decision, every drifter exposes the statistic it monitors. Aft
 | `dfr_proton()` | OOD / VLM | `score`, `base_score`, `proto_score`, `alpha`, `variance`, `calibrated`, `class`, `enqueued` |
 | `dfr_studd()` | student-teacher | `teacher`, `student`, `error`, `statistic`, `drift`: predictions, mimicking error and detector output |
 | `dfr_wwaggr()` | deep ensemble | `score`, `drift`: aggregated Wasserstein/MMD score across ensemble members |
-| `dfr_ensemble()` | combined | member detections and crisp/fuzzy ensemble vote |
-| `dfr_multi_criteria()` | combined | one logical column per drifter in `drifter_list`, with its decision on that observation |
+| `dfr_fedd()` | combined | member detections and crisp/fuzzy ensemble vote |
+| `dfr_crisp()` | combined | one logical column per drifter in `drifter_list`, with its decision on that observation |
 | `dfr_inactive()`, `dfr_passive()` | baseline | no columns: they monitor nothing |
 
 ---
@@ -156,13 +156,13 @@ Every distribution-based detector selects its input through `target_feat`:
 - univariate detectors (`dfr_adwin()`, `dfr_greedyks()`, `dfr_page_hinkley()`, `dfr_kswin()`, `dfr_lbdd()`, `dfr_mcdd()`, `dfr_onlinebcp()`) take a single column name;
 - multivariate detectors (`dfr_kldist()`, `dfr_aedd()`, `dfr_cosine()`, `dfr_dde()`, `dfr_eikmeans()`, `dfr_iks()`, `dfr_llr2()`, `dfr_mcd()`, `dfr_mmqt()`, `dfr_padd()`, `dfr_psi()`, `dfr_qts()`) take one or more column names, and monitor every numeric column when `target_feat` is `NULL`.
 
-Inside `adp_retrain()` and `dfr_multi_criteria()`, a univariate detector without a `target_feat` receives the mean of each row. In `adp_retrain()`, column names refer to the one-hot encoded, normalized columns, so numeric columns keep their names.
+Inside `adp_retrain()` and `dfr_crisp()`, a univariate detector without a `target_feat` receives the mean of each row. In `adp_retrain()`, column names refer to the one-hot encoded, normalized columns, so numeric columns keep their names.
 
 ---
 
 ## What each detector cannot see
 
-Each detector is blind to some kinds of change. Combine detectors with `dfr_multi_criteria()` when several kinds of change matter.
+Each detector is blind to some kinds of change. Combine detectors with `dfr_crisp()` when several kinds of change matter.
 
 | Drifter | Reacts to | Does not see |
 |---|---|---|

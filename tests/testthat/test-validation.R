@@ -25,10 +25,10 @@ test_that("adp_retrain validates its strategy arguments", {
 })
 
 test_that("multi criteria validates its arguments", {
-  expect_error(dfr_multi_criteria(drifter_list = list()), "non-empty list")
-  expect_error(dfr_multi_criteria(drifter_list = list(bad = dfr_ddm())), "dist_based")
+  expect_error(dfr_crisp(drifter_list = list()), "non-empty list")
+  expect_error(dfr_crisp(drifter_list = list(bad = dfr_ddm())), "dist_based")
   expect_error(
-    dfr_multi_criteria(drifter_list = list(ph = dfr_page_hinkley()), combination = "xor"),
+    dfr_crisp(drifter_list = list(ph = dfr_page_hinkley()), combination = "xor"),
     NULL
   )
 })

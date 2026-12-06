@@ -66,3 +66,13 @@ test_that("dfr_studd can monitor a fitted teacher without labels", {
   expect_error(dfr_studd(teacher, detector = dfr_padd()), "univariate")
   expect_error(dfr_studd(teacher, window_size = 1), "window_size")
 })
+
+test_that("dfr_studd receives the batch labels inside a workflow", {
+  model <- dfr_studd(daltoolbox::cla_knn("y", c("a", "b"), k = 1))
+  ctx <- list(features = data.frame(x1 = 1:3, x2 = 4:6), y = data.frame(y = c("a", "b", NA)))
+  input <- drifter_input(model, ctx)
+  expect_equal(input$value$y, c("a", "b", NA))
+  expect_equal(input$rows, 1:3)
+  fixed <- dfr_studd(daltoolbox::cla_knn("y", c("a", "b"), k = 1), fit_teacher = FALSE)
+  expect_false("y" %in% names(drifter_input(fixed, ctx)$value))
+})

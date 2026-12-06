@@ -1,27 +1,28 @@
 ---
-title: "dfr_lbdd Example"
+title: "dfr_lbdd Online Prediction Example"
 output:
-  html_document: 
+  html_document:
     self_contained: true
 ---
-# LBDD Example
+```{r setup, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(fig.width = 8, fig.height = 4)
+```
 
-LBDD compares the variability of historical and recent windows using Levene's test. It is useful when the most relevant change is not the average level of the signal, but its dispersion.
+# Levene-Based Drift Detection (LBDD) Online Prediction Example
 
-In this example, LBDD is used for **virtual concept drift** detection.
+`dfr_lbdd()` compares the variability of a historical and a recent window of the monitored feature (`serie1`) with Levene's test, so it targets changes in the spread of the signal rather than in its level. In this online prediction workflow, `dfr_lbdd()` is plugged into `adp_retrain()` to monitor **virtual concept drift (univariate)** and retrain the classifier whenever a drift is reported.
 
-Reference: Giusti, L., Carvalho, L., Gomes, A. T., Coutinho, R., Soares, J., and Ogasawara, E. (2021). *Analysing flight delay under concept drift*. Evolving Systems. <doi:10.1007/s12530-021-09415-z>
+**Reference:** Giusti, L., Carvalho, L., Gomes, A. T., Coutinho, R., Soares, J., and Ogasawara, E. (2021). *Analysing flight delay under concept drift*. Evolving Systems. <doi:10.1007/s12530-021-09415-z>
 
 ## Learning goal
 
-This example is a compact template for online prediction with distribution-based dispersion drift monitoring with Heimdall.
-
+This example is a compact template for online prediction with univariate distribution-based drift monitoring with Heimdall. LBDD is applied to two bivariate streams whose distribution changes at observation 250: a mean shift (`mv_vct_real_drift`) and a variance shift (`mv_vdp_real_drift`). The detector monitors the feature `serie1`. With these settings, LBDD detects both shifts right after observation 250.
 
 ```{r}
-# Load Heimdall and the built-in synthetic data stream.
+# Load daltoolbox, Heimdall and the built-in synthetic data streams.
+library(daltoolbox)
 library(heimdall)
 ```
-
 
 ```{r}
 # Fix the seed to make the example reproducible.
@@ -29,27 +30,11 @@ seed <- 1
 set.seed(seed)
 ```
 
-
 ```{r}
-# Load the univariate stream and derive the binary monitored signal.
+# Load the synthetic streams and define the features, the target and the simulation parameters.
 data(st_drift_examples)
-df <- st_drift_examples$uv_vdp_real_drift
-```
-
-
-```{r}
-# Plot the binary stream monitored by ADWIN.
-plot(x=seq_len(nrow(df)), y=df$serie, col=df$target)
-```
-
-```{r}
-# Define features
-features <- c('serie')
-
-## Force Target as Factor
-target <- 'target'
-df[paste0(target)] <- factor(df[[target]])
-slevels <- levels(df[[target]])
+features <- c("serie1", "serie2")
+target <- "target"
 
 # Model threshold
 th <- 0.5
@@ -57,41 +42,187 @@ th <- 0.5
 # Simulation parameters
 batch_size <- 50
 warmup_size <- batch_size * 2
+```
+
+## Mean shift (`mv_vct_real_drift`)
+
+Both features shift their mean by +15 at observation 250.
+
+```{r}
+# Load the stream with a mean shift and force the target as a factor.
+df <- st_drift_examples$mv_vct_real_drift
+df[[target]] <- factor(df[[target]])
+slevels <- levels(df[[target]])
+```
+
+```{r}
+# Plot the features, coloured by the target.
+for (feature in features) {
+  plot(seq_len(nrow(df)), df[[feature]], pch = 20, col = ifelse(df[[target]] == "TRUE", "red", "black"),
+       xlab = "", ylab = feature)
+}
+```
+
+```{r}
+# Instantiate the LBDD detector.
+drifter <- dfr_lbdd(target_feat = "serie1", alpha = 0.01, window_size = 200)
+
 # Define the adp_retrain model
 model <- adp_retrain(
-  model=daltoolbox::cla_dtree(target, slevels), # Naive Bayes Classifier
-  drift_method=dfr_lbdd(target_feat='serie', alpha=0.05, window_size=100), # Using LBDD
-  norm_class=nrm_memory(norm_class = daltoolbox::zscore()), # Normalization with Z-Score
-  warmup_size=warmup_size, # Warmup size used to train models
-  incremental_memory=FALSE, # Do not force retrain in each batch
-  class_balance='inactive', # No class balancing
-  target_uni_drifter=FALSE, # Uses each features individually
-  active_warmup = FALSE, # Only trains when warmup_size rows are available
-  verbose=TRUE # Shows status messages
+  model = cla_knn(target, slevels, k = 1),  # 1-nearest-neighbour classifier (same predictions in R and Python)
+  drift_method = drifter,  # Using the LBDD detector
+  norm_class = nrm_memory(norm_class = minmax()),  # Normalization with minmax
+  warmup_size = warmup_size,  # Warmup size used to train models
+  incremental_memory = FALSE,  # Do not force retrain in each batch
+  class_balance = "inactive",  # No class balancing
+  target_uni_drifter = FALSE,  # Uses each features individually
+  active_warmup = FALSE,  # Only trains when warmup_size rows are available
+  verbose = TRUE  # Shows status messages
 )
 ```
 
-
 ```{r}
- # Simulation
-sim <- daltoolbox::fit(stream_prediction(model, features=features, target=target, batch_size=batch_size, th=th), df)
+# Simulation
+sim <- fit(stream_prediction(model, features = features, target = target, batch_size = batch_size, th = th), df)
 results <- sim$results[, setdiff(names(sim$results), "elapsed")]
 ```
 
-
 ```{r}
-# Print the positions where DDM detected drift.
+# Print the results of each batch and the batches where a drift was reported.
 results
 ```
 
 ```{r}
 # Calculate metrics
-print(paste('Precision', sim$summary$precision, 'Recall', sim$summary$recall, 'F1', sim$summary$f1, 'Accuracy', sim$summary$accuracy))
+print(paste("Precision", sim$summary$precision, "Recall", sim$summary$recall, "F1", sim$summary$f1,
+            "Accuracy", sim$summary$accuracy))
 ```
+
 ```{r}
-plot(x=seq_len(nrow(df)), y=df$serie, col=as.numeric(df[[target]]))
-abline(v=250, col='blue', lty=2)
-for (drift_index in sim$drifts) {
-  abline(v=drift_index*batch_size, col='red', lty=2)
+# Show the detected drifts over each feature.
+for (feature in features) {
+  plot(seq_len(nrow(df)), df[[feature]], pch = 20, col = ifelse(df[[target]] == "TRUE", "red", "black"),
+       xlab = "", ylab = feature)
+  abline(v = 250, col = "blue", lty = 2)
+  for (drift_index in sim$drifts) {
+    abline(v = drift_index * batch_size, col = "red", lty = 3)
+  }
 }
 ```
+
+```{r}
+# Count the missing predictions: rows of each batch that the model could not classify
+# because it was not trained yet (initial warmup, or waiting for new data after a drift).
+missing <- batch_size - rowSums(results[, c("tp", "fp", "tn", "fn")])
+total <- nrow(results) * batch_size
+print(sprintf("Missing predictions: %d of %d (%.0f%%)", sum(missing), total, 100 * sum(missing) / total))
+```
+
+```{r}
+# Plot the classification performance over time (accuracy of each batch). Grey areas are
+# batches with missing predictions; dotted red lines mark the detected drifts (retraining).
+plot(results$batch * batch_size, results$accuracy, type = "b", pch = 19, ylim = c(0, 1.05),
+     xlab = "Observation", ylab = "Batch accuracy",
+     main = sprintf("Missing predictions: %d of %d (%.0f%%)", sum(missing), total, 100 * sum(missing) / total))
+for (b in results$batch[missing > 0]) {
+  rect((b - 1) * batch_size, -1, b * batch_size, 2, col = grDevices::adjustcolor("grey", alpha.f = 0.3), border = NA)
+}
+abline(v = 250, col = "blue", lty = 2)
+for (drift_index in sim$drifts) {
+  abline(v = drift_index * batch_size, col = "red", lty = 3)
+}
+```
+
+## Variance shift (`mv_vdp_real_drift`)
+
+The standard deviation of both features grows from 1 to 2 at observation 250.
+
+```{r}
+# Load the stream with a variance shift and force the target as a factor.
+df <- st_drift_examples$mv_vdp_real_drift
+df[[target]] <- factor(df[[target]])
+slevels <- levels(df[[target]])
+```
+
+```{r}
+# Plot the features, coloured by the target.
+for (feature in features) {
+  plot(seq_len(nrow(df)), df[[feature]], pch = 20, col = ifelse(df[[target]] == "TRUE", "red", "black"),
+       xlab = "", ylab = feature)
+}
+```
+
+```{r}
+# Instantiate the LBDD detector.
+drifter <- dfr_lbdd(target_feat = "serie1", alpha = 0.01, window_size = 200)
+
+# Define the adp_retrain model
+model <- adp_retrain(
+  model = cla_knn(target, slevels, k = 1),  # 1-nearest-neighbour classifier (same predictions in R and Python)
+  drift_method = drifter,  # Using the LBDD detector
+  norm_class = nrm_memory(norm_class = minmax()),  # Normalization with minmax
+  warmup_size = warmup_size,  # Warmup size used to train models
+  incremental_memory = FALSE,  # Do not force retrain in each batch
+  class_balance = "inactive",  # No class balancing
+  target_uni_drifter = FALSE,  # Uses each features individually
+  active_warmup = FALSE,  # Only trains when warmup_size rows are available
+  verbose = TRUE  # Shows status messages
+)
+```
+
+```{r}
+# Simulation
+sim <- fit(stream_prediction(model, features = features, target = target, batch_size = batch_size, th = th), df)
+results <- sim$results[, setdiff(names(sim$results), "elapsed")]
+```
+
+```{r}
+# Print the results of each batch and the batches where a drift was reported.
+results
+```
+
+```{r}
+# Calculate metrics
+print(paste("Precision", sim$summary$precision, "Recall", sim$summary$recall, "F1", sim$summary$f1,
+            "Accuracy", sim$summary$accuracy))
+```
+
+```{r}
+# Show the detected drifts over each feature.
+for (feature in features) {
+  plot(seq_len(nrow(df)), df[[feature]], pch = 20, col = ifelse(df[[target]] == "TRUE", "red", "black"),
+       xlab = "", ylab = feature)
+  abline(v = 250, col = "blue", lty = 2)
+  for (drift_index in sim$drifts) {
+    abline(v = drift_index * batch_size, col = "red", lty = 3)
+  }
+}
+```
+
+```{r}
+# Count the missing predictions: rows of each batch that the model could not classify
+# because it was not trained yet (initial warmup, or waiting for new data after a drift).
+missing <- batch_size - rowSums(results[, c("tp", "fp", "tn", "fn")])
+total <- nrow(results) * batch_size
+print(sprintf("Missing predictions: %d of %d (%.0f%%)", sum(missing), total, 100 * sum(missing) / total))
+```
+
+```{r}
+# Plot the classification performance over time (accuracy of each batch). Grey areas are
+# batches with missing predictions; dotted red lines mark the detected drifts (retraining).
+plot(results$batch * batch_size, results$accuracy, type = "b", pch = 19, ylim = c(0, 1.05),
+     xlab = "Observation", ylab = "Batch accuracy",
+     main = sprintf("Missing predictions: %d of %d (%.0f%%)", sum(missing), total, 100 * sum(missing) / total))
+for (b in results$batch[missing > 0]) {
+  rect((b - 1) * batch_size, -1, b * batch_size, 2, col = grDevices::adjustcolor("grey", alpha.f = 0.3), border = NA)
+}
+abline(v = 250, col = "blue", lty = 2)
+for (drift_index in sim$drifts) {
+  abline(v = drift_index * batch_size, col = "red", lty = 3)
+}
+```
+
+```{r}
+print(paste("Successfull run at", Sys.time()))
+```
+

@@ -15,7 +15,8 @@ dfr_wwaggr(
   bandwidth = NULL,
   q = 0.5,
   target_feat = NULL,
-  horizon = NULL
+  horizon = NULL,
+  reference_size = NULL
 )
 }
 \arguments{
@@ -35,6 +36,14 @@ numeric column when it has none.}
 \item{horizon}{If set, the members and the aggregation restart every
 \code{horizon} observations, so that the stream is read as consecutive sequences
 of the training length. \code{NULL} (default) restarts them only after a drift.}
+
+\item{reference_size}{If set, the number of observations collected after
+each reset (at the start and after every drift) to estimate the mean and
+standard deviation of each feature in the current regime. These
+observations are not scored; the later ones are standardized with these
+statistics before entering the members, so the regime that follows a drift
+becomes the new normal. Train the members on standardized sequences when
+using it. \code{NULL} (default) feeds the raw observations.}
 }
 \value{
 \code{dfr_wwaggr} object. After \code{fit()}, \code{drifter_output} holds, for

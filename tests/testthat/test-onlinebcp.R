@@ -55,3 +55,12 @@ test_that("dfr_onlinebcp reports each new change point once", {
   expect_false(model$drifted)
   expect_equal(nrow(model$changepoints), 0L)
 })
+
+test_that("dfr_onlinebcp with a target_feat monitors a plain vector (as inside adp_retrain)", {
+  set.seed(1)
+  x <- c(stats::rnorm(100), stats::rnorm(100, 10))
+  on_vector <- fit(dfr_onlinebcp(target_feat = "serie1", theta = 0.95), x)
+  on_frame <- fit(dfr_onlinebcp(target_feat = "serie1", theta = 0.95), data.frame(serie1 = x))
+  expect_true(on_vector$drifted)
+  expect_equal(on_vector$drifter_output, on_frame$drifter_output)
+})

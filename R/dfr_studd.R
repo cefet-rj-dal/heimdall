@@ -174,7 +174,13 @@ dfr_studd <- function(teacher, student = teacher, detector = dfr_page_hinkley(de
   if (!is.null(fitted$constant)) {
     return(rep(fitted$constant, nrow(x)))
   }
-  probabilities <- as.matrix(predict(fitted$model, as.data.frame(x)))
+  x <- as.data.frame(x)
+  # Some daltoolbox classifiers (cla_svm) drop the dimensions of a one-row
+  # prediction, so a single row is predicted twice and the first copy kept.
+  single <- nrow(x) == 1L
+  if (single) x <- x[c(1L, 1L), , drop = FALSE]
+  probabilities <- as.matrix(predict(fitted$model, x))
+  if (single) probabilities <- probabilities[1L, , drop = FALSE]
   colnames(probabilities)[max.col(probabilities, ties.method = "first")]
 }
 
@@ -267,4 +273,23 @@ reset_state.dfr_studd <- function(obj) {
   obj$drifted <- FALSE
   obj$detector <- reset_state(obj$detector)
   return(obj)
+}
+
+#' @title Drifter monitoring input of STUDD
+#' @description Inside a workflow such as [adp_retrain()], STUDD receives the
+#' batch features plus the batch labels under the teacher's `attribute`, so
+#' that the teacher can be trained on the initial window and retrained after
+#' every drift. The labels are never used for the monitoring itself. With
+#' `fit_teacher = FALSE` only the features are passed.
+#' @inheritParams drifter_input
+#' @return `list(value, rows)`, as [drifter_input()].
+#' @export
+drifter_input.dfr_studd <- function(obj, ctx) {
+  value <- as.data.frame(ctx$features)
+  attribute <- obj$settings$attribute
+  if (isTRUE(obj$settings$fit_teacher) && !is.null(ctx$y) && !(attribute %in% names(value))) {
+    labels <- as.character(ctx$y[, 1])
+    value[[attribute]] <- labels
+  }
+  list(value = value, rows = seq_len(nrow(value)))
 }

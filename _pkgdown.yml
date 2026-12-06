@@ -26,8 +26,8 @@ reference:
     contents:
       - dfr_aedd
       - dfr_kldist
-      - dfr_multi_criteria
-      - dfr_ensemble
+      - dfr_crisp
+      - dfr_fedd
       - ensemble_vote
       - dfr_proton
       - dfr_qts

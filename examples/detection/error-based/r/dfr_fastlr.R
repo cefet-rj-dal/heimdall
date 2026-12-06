@@ -1,26 +1,32 @@
-# Load daltoolbox and Heimdall.
+# Load Heimdall and the built-in synthetic data stream.
 library(daltoolbox)
 library(heimdall)
 
-# Fix the seed for reproducibility.
-set.seed(1)
+# Fix the seed to make the example reproducible.
+seed <- 1
+set.seed(seed)
 
-# Binary error stream with error rate 0.25 -> 0.75 -> 0.25.
-x <- c(stats::rbinom(1000, 1, 0.25), stats::rbinom(1000, 1, 0.75), stats::rbinom(1000, 1, 0.25))
+# Load the error stream: 1 = wrong prediction, 0 = correct prediction.
+# The error rate rises from about 10% to 50% at row 250 (real drift).
+data(st_drift_examples)
+data <- st_drift_examples$uv_error_real_drift
 
-# Run FastLR on the binary stream.
-detector <- fit(dfr_fastlr(tau = 6, eps = 0.1), x)
-out <- detector$drifter_output
-alarm_idx <- which(!is.na(out$change_point))
-cp_idx <- out$change_point[alarm_idx]
-print(data.frame(alarm = alarm_idx, estimated_change_point = cp_idx))
+# Plot the binary stream monitored by FastLR.
+plot(seq_len(nrow(data)), data$error, xlab = "", ylab = "error")
 
-# Plot a rolling error rate with alarm times (red) and estimated change points (blue).
-rolling_err <- stats::filter(x, rep(1 / 50, 50), sides = 1)
-plot(seq_along(x), rolling_err, type = "l",
-     xlab = "Observation", ylab = "Rolling error rate",
-     main = "dfr_fastlr detections")
-for (idx in alarm_idx) abline(v = idx, col = "red", lty = 2)
-for (idx in cp_idx) abline(v = idx, col = "blue", lty = 3)
+# Instantiate the FastLR detector.
+model <- dfr_fastlr()
 
-print(paste("Successfull run at", Sys.time()))
+# Process the stream sequentially and store the drift alarms.
+sim <- fit(stream_detection(model), data$error)
+detection <- sim$events
+
+# Print the positions where FastLR detected drift.
+detection[detection$type == "drift", ]
+
+# Show the detected drifts over the rolling error rate (window of 30 rows).
+rolling_error <- stats::filter(data$error, rep(1 / 30, 30), sides = 1)
+plot(seq_len(nrow(data)), rolling_error, type = "l", xlab = "", ylab = "Rolling error rate")
+for (drift_index in detection[detection$type == "drift", "idx"]) {
+  abline(v = drift_index, col = "red", lty = 2)
+}

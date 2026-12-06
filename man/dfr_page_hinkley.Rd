@@ -37,47 +37,38 @@ The Page-Hinkley test is a sequential change-point detector that monitors the cu
 Missing observations are skipped instead of being imputed.
 }
 \examples{
-# Load Heimdall and the synthetic stream example.
+# Load Heimdall so the detector and built-in datasets are available.
+library(daltoolbox)
 library(heimdall)
 
-# Fix the seed for reproducibility.
+# Fix the seed to keep the example reproducible.
 seed <- 1
 set.seed(seed)
 
-# Load the univariate numeric stream monitored in this example.
+# Load the synthetic univariate stream used in the walkthrough.
 data(st_drift_examples)
 serie <- st_drift_examples$uv_virtual_drift
 
-# Plot the monitored signal before detection.
-plot(x=seq_len(nrow(serie)), y=serie$serie)
+# Plot the monitored variable before starting the sequential updates.
+plot(seq_len(nrow(serie)), serie$serie, xlab = "", ylab = "serie")
 
-# Instantiate the Page-Hinkley detector.
-model <- dfr_page_hinkley(target_feat='serie')
+# Instantiate the Page-Hinkley detector, watching for both increases and decreases of the mean.
+model <- dfr_page_hinkley(target_feat = "serie", min_instances = 10, delta = 2.0, threshold = 15, direction = "both")
 
-# Update the detector sequentially and record every drift alarm.
-detection <- NULL
-output <- list(obj=model, drift=FALSE)
-for (i in seq_len(nrow(serie))){
-  output <- update_state(output$obj, serie$serie[i])
-  if (output$drift){
-    type <- 'drift'
-    output$obj <- reset_state(output$obj)
-  } else {
-    type <- ''
-  }
-  detection <- rbind(detection, data.frame(idx=i, event=output$drift, type=type))
+# Run the sequential detection loop and record every drift alarm.
+sim <- fit(stream_detection(model), serie$serie)
+detection <- sim$events
+
+# Print the drift positions detected by Page-Hinkley.
+detection[detection$type == "drift", ]
+
+# Overlay the detected drifts on the original numeric stream.
+plot(seq_len(nrow(serie)), serie$serie, xlab = "", ylab = "serie")
+for (drift_index in detection[detection$type == "drift", "idx"]) {
+  abline(v = drift_index, col = "red", lty = 2)
 }
 
-# Print the detected drift points.
-detection[detection$type == 'drift',]
-
-# Overlay those alarms on the original numeric stream.
-plot(x=seq_len(nrow(serie)), y=serie$serie)
-for (drift_index in detection[detection$type == 'drift', 'idx']) {
-  abline(v=drift_index, col='red', lty=2)
-}
-
-print(paste('Successfull run at', Sys.time()))
+print(paste("Successfull run at", Sys.time()))
 }
 \references{
 Page, E. S. (1954). Continuous inspection schemes. \emph{Biometrika}, 41(1/2), 100-115. \url{doi:10.2307/2333009}

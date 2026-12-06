@@ -26,7 +26,7 @@ that model wrappers (such as \code{\link[=adp_retrain]{adp_retrain()}} and \code
 family the same way, without branching on the detector's class. Each family
 implements its own method; a new detector inherits the right behaviour by
 belonging to a family (\code{error_based}, \code{dist_based}, \code{mv_dist_based},
-\code{multi_criteria}) or falls back to the default, which feeds the whole batch
+\code{dfr_crisp}) or falls back to the default, which feeds the whole batch
 (this also covers the \code{dummy} baselines \code{dfr_passive()} and \code{dfr_inactive()},
 whose own \code{update_state()} decides whether a drift is reported).
 }

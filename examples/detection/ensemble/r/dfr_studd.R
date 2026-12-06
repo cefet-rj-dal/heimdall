@@ -1,39 +1,83 @@
-# Load daltoolbox and Heimdall.
+# Load daltoolbox, Heimdall and the built-in synthetic data streams.
 library(daltoolbox)
 library(heimdall)
 
-# Fix the seed for reproducibility.
-set.seed(1)
+# Fix the seed to make the example reproducible.
+seed <- 1
+set.seed(seed)
 
-# Two classes separated by x1 + x2 = 0; after row 1200 points cluster near the boundary.
-n <- 2400
-x <- matrix(stats::rnorm(n * 2), ncol = 2)
-x[1201:n, 2] <- -x[1201:n, 1] + stats::rnorm(1200, 0, 0.2)
-y <- ifelse(x[, 1] + x[, 2] > 0, "a", "b")
-stream <- data.frame(x1 = x[, 1], x2 = x[, 2], class = y)
+# Load the synthetic streams and choose the monitored features.
+data(st_drift_examples)
+features <- c("serie1", "serie2")
 
-# Configure teacher classifier and run STUDD.
-teacher <- cla_rf("class", c("a", "b"), ntree = 20)
-detector <- dfr_studd(
-  teacher,
-  detector = dfr_page_hinkley(delta = 0.001, threshold = 20),
-  window_size = 400,
-  seed = 1
+# Load the stream with a mean shift and turn the boolean target into class labels.
+data <- st_drift_examples$mv_vct_real_drift
+data$target <- factor(ifelse(data$target, "yes", "no"), levels = c("no", "yes"))
+
+# Plot the features monitored by STUDD.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+}
+
+# Instantiate the STUDD detector.
+# Train an SVM teacher and a k-NN student on the first 150 rows, and monitor their
+# disagreements with Page-Hinkley.
+model <- dfr_studd(
+  cla_svm("target", c("no", "yes")),
+  student = cla_knn("target", c("no", "yes"), k = 5),
+  detector = dfr_page_hinkley(min_instances = 10, delta = 0.001, threshold = 4),
+  window_size = 150,
+  seed = seed
 )
-model <- fit(detector, stream)
-drifts <- which(model$drifter_output$drift == 1)
-print(drifts)
-print(paste("Labels used:", model$labels_used, "out of", nrow(stream)))
 
-# Plot the rolling student-teacher mimicking error and detected drifts.
-err <- model$drifter_output$error
-rolling_err <- stats::filter(ifelse(is.na(err), 0, err), rep(1 / 50, 50), sides = 1)
-plot(seq_along(rolling_err), rolling_err, type = "l",
-     xlab = "Observation", ylab = "Rolling mimicking error",
-     main = "dfr_studd mimicking error and alarms")
-abline(v = 1200, col = "blue", lty = 2)
-for (idx in drifts) {
-  abline(v = idx, col = "red", lty = 2)
+# Process the stream sequentially and store the drift alarms.
+sim <- fit(stream_detection(model), data[, c(features, "target")])
+detection <- sim$events
+
+# Print the positions where STUDD detected drift.
+detection[detection$type == "drift", ]
+
+# Show the detected drifts over each monitored feature.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+  for (drift_index in detection[detection$type == "drift", "idx"]) {
+    abline(v = drift_index, col = "red", lty = 2)
+  }
+}
+
+# Load the stream with a variance shift and turn the boolean target into class labels.
+data <- st_drift_examples$mv_vdp_real_drift
+data$target <- factor(ifelse(data$target, "yes", "no"), levels = c("no", "yes"))
+
+# Plot the features monitored by STUDD.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+}
+
+# Instantiate the STUDD detector.
+# Train an SVM teacher and a k-NN student on the first 150 rows, and monitor their
+# disagreements with Page-Hinkley.
+model <- dfr_studd(
+  cla_svm("target", c("no", "yes")),
+  student = cla_knn("target", c("no", "yes"), k = 5),
+  detector = dfr_page_hinkley(min_instances = 10, delta = 0.001, threshold = 4),
+  window_size = 150,
+  seed = seed
+)
+
+# Process the stream sequentially and store the drift alarms.
+sim <- fit(stream_detection(model), data[, c(features, "target")])
+detection <- sim$events
+
+# Print the positions where STUDD detected drift.
+detection[detection$type == "drift", ]
+
+# Show the detected drifts over each monitored feature.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+  for (drift_index in detection[detection$type == "drift", "idx"]) {
+    abline(v = drift_index, col = "red", lty = 2)
+  }
 }
 
 print(paste("Successfull run at", Sys.time()))

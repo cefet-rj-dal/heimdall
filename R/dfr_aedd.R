@@ -42,7 +42,7 @@
 #' @examples
 #' # Training an autoencoder is too slow for an inline example. A rendered
 #' # walkthrough is available at
-#' # https://github.com/cefet-rj-dal/heimdall/blob/main/examples/detection/neural/dfr_aedd.md
+#' # https://github.com/cefet-rj-dal/heimdall/blob/main/examples/detection/multivariate/dfr_aedd.md
 #' @export
 dfr_aedd <- function(encoding_size, ae_class = NULL, ae_params = list(batch_size = 32, num_epochs = 1000, learning_rate = 0.001, error_function = "mae"), window_size = 100, window_type = "sliding", monitoring_step = floor(window_size / 2), criteria = "mann_whitney", alpha = 0.01, threshold = 0.01, column_threshold = NULL, target_feat = NULL) {
   criteria <- match.arg(

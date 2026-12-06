@@ -1,28 +1,65 @@
-# Load daltoolbox and Heimdall.
+# Load Heimdall and the built-in synthetic data streams.
 library(daltoolbox)
 library(heimdall)
 
-# Fix the seed for reproducibility.
-set.seed(1)
+# Fix the seed to make the example reproducible.
+seed <- 1
+set.seed(seed)
 
-# Correlated features (a, b); b shifts by +2 starting at observation 2001.
-n <- 2600
-a <- stats::rnorm(n)
-b <- a + stats::rnorm(n, sd = 0.5)
-b[2001:n] <- b[2001:n] + 2
-stream <- data.frame(a = a, b = b)
+# Load the synthetic streams and choose the monitored features.
+data(st_drift_examples)
+features <- c("serie1", "serie2")
 
-# Fit LLR2 over the stream.
-detector <- dfr_llr2(n_baseline = 1000, window_size = 200, step = 50)
-model <- fit(detector, stream)
-print(model$drifts)
+# Load the stream with a mean shift.
+data <- st_drift_examples$mv_vct_real_drift
 
-# Plot feature 'b' and overlay the detected drifts.
-plot(seq_len(nrow(stream)), stream$b, pch = ".",
-     xlab = "Observation", ylab = "b", main = "dfr_llr2 detections")
-abline(v = 2000, col = "blue", lty = 2)
-for (idx in model$drifts) {
-  abline(v = idx, col = "red", lty = 2)
+# Plot the features monitored by LLR2.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
 }
 
-print(paste("Successfull run at", Sys.time()))
+# Instantiate the LLR2 detector.
+# Fit the Bayesian network on the first 200 rows; test windows of 25 rows every 10 rows.
+model <- dfr_llr2(n_baseline = 200, window_size = 25, step = 10)
+
+# Process the stream sequentially and store the drift alarms.
+sim <- fit(stream_detection(model), data[, features])
+detection <- sim$events
+
+# Print the positions where LLR2 detected drift.
+detection[detection$type == "drift", ]
+
+# Show the detected drifts over each monitored feature.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+  for (drift_index in detection[detection$type == "drift", "idx"]) {
+    abline(v = drift_index, col = "red", lty = 2)
+  }
+}
+
+# Load the stream with a variance shift.
+data <- st_drift_examples$mv_vdp_real_drift
+
+# Plot the features monitored by LLR2.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+}
+
+# Instantiate the LLR2 detector.
+# Fit the Bayesian network on the first 200 rows; test windows of 25 rows every 10 rows.
+model <- dfr_llr2(n_baseline = 200, window_size = 25, step = 10)
+
+# Process the stream sequentially and store the drift alarms.
+sim <- fit(stream_detection(model), data[, features])
+detection <- sim$events
+
+# Print the positions where LLR2 detected drift.
+detection[detection$type == "drift", ]
+
+# Show the detected drifts over each monitored feature.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+  for (drift_index in detection[detection$type == "drift", "idx"]) {
+    abline(v = drift_index, col = "red", lty = 2)
+  }
+}

@@ -4,7 +4,13 @@
 \alias{dfr_indid}
 \title{InDiD stream detector}
 \usage{
-dfr_indid(model, threshold = 0.5, target_feat = NULL, horizon = NULL)
+dfr_indid(
+  model,
+  threshold = 0.5,
+  target_feat = NULL,
+  horizon = NULL,
+  reference_size = NULL
+)
 }
 \arguments{
 \item{model}{A trained \code{indid} object.}
@@ -19,6 +25,15 @@ numeric column when the model has none.}
 observations, so that the stream is read as consecutive sequences of the
 training length (\code{model$seq_len} is a natural choice). \code{NULL} (default) never
 resets it except after a drift.}
+
+\item{reference_size}{If set, the number of observations collected after
+each reset (at the start and after every drift) to estimate the mean and
+standard deviation of each feature in the current regime. These
+observations are not scored (\code{probability} is \code{NA}); the later ones are
+standardized with these statistics before entering the network, so the
+regime that follows a drift becomes the new normal. Train the model on
+standardized sequences when using it. \code{NULL} (default) feeds the raw
+observations.}
 }
 \value{
 \code{dfr_indid} object. After \code{fit()}, \code{drifter_output} holds the

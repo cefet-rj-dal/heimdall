@@ -1,35 +1,65 @@
-# Load daltoolbox and Heimdall.
+# Load Heimdall and the built-in synthetic data streams.
 library(daltoolbox)
 library(heimdall)
 
-# Fix the seed for reproducibility.
-set.seed(1)
+# Fix the seed to make the example reproducible.
+seed <- 1
+set.seed(seed)
 
-# Batches of 64 points alternating between two modes; mode 1 shifts after batch 50.
-make_batch <- function(center) {
-  data.frame(x = stats::rnorm(64, center), y = stats::rnorm(64, center))
-}
-centers <- c(rep(c(0, 4), 25), rep(c(1.5, 4), 10))
-stream <- do.call(rbind, lapply(centers, make_batch))
+# Load the synthetic streams and choose the monitored features.
+data(st_drift_examples)
+features <- c("serie1", "serie2")
 
-# Fit MMQT on the multimodal batch stream.
-detector <- dfr_mmqt(nu = 64, n_train_batches = 40, bins = 8, n_repeats = 2, n_sim = 1000, seed = 1)
-model <- fit(detector, stream)
-print(model$model$n_modalities)
+# Load the stream with a mean shift.
+data <- st_drift_examples$mv_vct_real_drift
 
-# Identify batches whose statistic exceeded the threshold.
-out <- model$drifter_output
-evaluated <- which(!is.na(out$statistic))
-drifts <- which(out$statistic > out$threshold)
-print(drifts %/% 64)
-
-# Plot batch test statistics and threshold.
-plot(evaluated / 64, out$statistic[evaluated], type = "b",
-     ylim = range(c(out$statistic[evaluated], out$threshold[evaluated]), na.rm = TRUE),
-     xlab = "Batch index", ylab = "MMQT statistic", main = "dfr_mmqt batch statistics")
-lines(evaluated / 64, out$threshold[evaluated], col = "blue", lty = 2)
-for (idx in drifts) {
-  abline(v = idx / 64, col = "red", lty = 2)
+# Plot the features monitored by MMQT.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
 }
 
-print(paste("Successfull run at", Sys.time()))
+# Instantiate the MMQT detector.
+# Train on the first 9 batches of 25 rows and test each following batch.
+model <- dfr_mmqt(nu = 25, n_train_batches = 9, bins = 4, n_repeats = 2, n_sim = 500, seed = 1)
+
+# Process the stream sequentially and store the drift alarms.
+sim <- fit(stream_detection(model), data[, features])
+detection <- sim$events
+
+# Print the positions where MMQT detected drift.
+detection[detection$type == "drift", ]
+
+# Show the detected drifts over each monitored feature.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+  for (drift_index in detection[detection$type == "drift", "idx"]) {
+    abline(v = drift_index, col = "red", lty = 2)
+  }
+}
+
+# Load the stream with a variance shift.
+data <- st_drift_examples$mv_vdp_real_drift
+
+# Plot the features monitored by MMQT.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+}
+
+# Instantiate the MMQT detector.
+# Train on the first 9 batches of 25 rows and test each following batch.
+model <- dfr_mmqt(nu = 25, n_train_batches = 9, bins = 4, n_repeats = 2, n_sim = 500, seed = 1)
+
+# Process the stream sequentially and store the drift alarms.
+sim <- fit(stream_detection(model), data[, features])
+detection <- sim$events
+
+# Print the positions where MMQT detected drift.
+detection[detection$type == "drift", ]
+
+# Show the detected drifts over each monitored feature.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+  for (drift_index in detection[detection$type == "drift", "idx"]) {
+    abline(v = drift_index, col = "red", lty = 2)
+  }
+}

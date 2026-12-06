@@ -90,7 +90,7 @@ test_that("drifter_output has one row per observation for every detector", {
   frame <- data.frame(a = stream, b = rev(stream))
   for (model in list(
     dfr_kldist(window_size = 20), dfr_inactive(), dfr_passive(),
-    dfr_multi_criteria(list(ph = dfr_page_hinkley(target_feat = "a")))
+    dfr_crisp(list(ph = dfr_page_hinkley(target_feat = "a")))
   )) {
     expect_equal(nrow(fit(model, frame)$drifter_output), nrow(frame), info = class(model)[1])
   }

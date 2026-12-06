@@ -1,29 +1,32 @@
-# Load Heimdall and the synthetic univariate stream.
+# Load Heimdall so the detector and built-in datasets are available.
+library(daltoolbox)
 library(heimdall)
 
-# Fix the seed for reproducibility.
+# Fix the seed to keep the example reproducible.
 seed <- 1
 set.seed(seed)
 
-# Load the numeric stream monitored by the detector.
+# Load the synthetic univariate stream used in the walkthrough.
 data(st_drift_examples)
 serie <- st_drift_examples$uv_virtual_drift
 
-# Plot the series before starting drift detection.
-plot(x=seq_len(nrow(serie)), y=serie$serie)
+# Plot the monitored variable before starting the sequential updates.
+plot(seq_len(nrow(serie)), serie$serie, xlab = "", ylab = "serie")
 
 # Instantiate the Levene-based detector.
-model <- dfr_lbdd(target_feat='serie', window_size=100)
+model <- dfr_lbdd(target_feat = "serie", window_size = 40, alpha = 0.01)
 
-# Update the detector over the stream and record each drift alarm.
-sim <- daltoolbox::fit(stream_detection(model), serie$serie)
+# Run the sequential detection loop and record every drift alarm.
+sim <- fit(stream_detection(model), serie$serie)
 detection <- sim$events
 
-# Print the positions where LBDD detected drift.
-detection[detection$type == 'drift',]
+# Print the drift positions detected by LBDD.
+detection[detection$type == "drift", ]
 
-# Overlay those drift points on the original numeric stream.
-plot(x=seq_len(nrow(serie)), y=serie$serie)
-for (drift_index in detection[detection$type == 'drift', 'idx']) {
-  abline(v=drift_index, col='red', lty=2)
+# Overlay the detected drifts on the original numeric stream.
+plot(seq_len(nrow(serie)), serie$serie, xlab = "", ylab = "serie")
+for (drift_index in detection[detection$type == "drift", "idx"]) {
+  abline(v = drift_index, col = "red", lty = 2)
 }
+
+print(paste("Successfull run at", Sys.time()))

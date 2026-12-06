@@ -115,7 +115,7 @@ c(
   `dfr_kswin(target_feat = "x1")`) receive that feature, and without one they
   receive the row means of the normalized features, so they react to
   **virtual** concept drift;
-- multivariate detectors (`dfr_aedd()`) and `dfr_multi_criteria()` receive all
+- multivariate detectors (`dfr_aedd()`) and `dfr_crisp()` receive all
   the normalized features.
 
 In the stream above the inputs never change, so only an error-based detector

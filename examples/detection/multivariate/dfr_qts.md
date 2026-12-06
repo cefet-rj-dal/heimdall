@@ -4,73 +4,178 @@ output:
   html_document:
     self_contained: true
 ---
+
+
 # Quadtree Spatial Mapping (QTS) Example
 
 `dfr_qts()` maps recent observations onto a quadtree over `[lower, upper]` and signals **virtual concept drift** when the tree occupancy (number of occupied leaves) shifts or its derivative changes significantly relative to a reference period.
 
-Reference: Ramos, G., et al. (2024). *Quadtree Spatial Mapping for Unsupervised Concept Drift Detection*. European Symposium on Artificial Neural Networks (ESANN).
+**Reference:** Ramos, G., et al. (2024). *Quadtree Spatial Mapping for Unsupervised Concept Drift Detection*. European Symposium on Artificial Neural Networks (ESANN).
 
 ## Learning goal
 
-This example shows how `dfr_qts()` detects a spatial spread change in 2D data:
-
-1. build a 2D stream that starts tightly clustered and spreads over the unit square after row 1500;
-2. fit `dfr_qts()` over the stream;
-3. inspect `model$detections` and `drifter_output$occupancy`;
-4. plot the quadtree occupancy curve with detected drift points.
+This example is a compact template for multivariate drift monitoring with Heimdall. QTS is applied to two bivariate streams whose distribution changes at observation 250: a mean shift (`mv_vct_real_drift`) and a variance shift (`mv_vdp_real_drift`).
 
 
 ``` r
-# Load daltoolbox and Heimdall.
+# Load Heimdall and the built-in synthetic data streams.
 library(daltoolbox)
 library(heimdall)
 ```
 
 
 ``` r
-# Fix the seed for reproducibility.
-set.seed(1)
+# Fix the seed to make the example reproducible.
+seed <- 1
+set.seed(seed)
 ```
 
 
 ``` r
-# Concentrated cluster in [0, 1]^2 that spreads uniformly after row 1500.
-n <- 1500
-before <- data.frame(x = stats::rnorm(n, 0.3, 0.05), y = stats::rnorm(n, 0.3, 0.05))
-after <- data.frame(x = stats::runif(n), y = stats::runif(n))
-stream <- rbind(before, after)
+# Load the synthetic streams and choose the monitored features.
+data(st_drift_examples)
+features <- c("serie1", "serie2")
+```
+
+## Mean shift (`mv_vct_real_drift`)
+
+Both features shift their mean by +15 at observation 250.
+
+
+``` r
+# Load the stream with a mean shift.
+data <- st_drift_examples$mv_vct_real_drift
 ```
 
 
 ``` r
-# Fit QTS over the 2D stream.
-model <- fit(dfr_qts(window_size = 200, reference_size = 600), stream)
-print(model$detections)
-```
-
-```
-##   observation   strategy
-## 1        1506 derivative
-```
-
-
-``` r
-# Plot quadtree occupancy and overlay the detected drifts.
-plot(model$drifter_output$occupancy, type = "l",
-     xlab = "Observation", ylab = "Occupancy", main = "dfr_qts occupancy curve")
-abline(v = n, col = "blue", lty = 2)
-if (nrow(model$detections) > 0) {
-  abline(v = model$detections$observation, col = "red", lty = 2)
+# Plot the features monitored by QTS.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
 }
 ```
 
 ![plot of chunk unnamed-chunk-5](fig/dfr_qts/unnamed-chunk-5-1.png)
 
+![plot of chunk unnamed-chunk-5](fig/dfr_qts/unnamed-chunk-5-2.png)
+
 
 ``` r
-print(paste("Successfull run at", Sys.time()))
+# QTS maps observations onto the unit square [0, 1]^2, so rescale the features.
+# For simplicity the scale is learned on the whole stream; in production, learn
+# it on a reference period and apply it to the incoming data.
+monitored <- data[, features]
+monitored <- transform(fit(minmax(), monitored), monitored)
+```
+
+
+``` r
+# Instantiate the QTS detector.
+# Use the first 200 rows as reference and windows of 50 rows.
+model <- dfr_qts(window_size = 50, reference_size = 200, height = 3, recent = 0.2)
+```
+
+
+``` r
+# Process the stream sequentially and store the drift alarms.
+sim <- fit(stream_detection(model), monitored)
+detection <- sim$events
+```
+
+
+``` r
+# Print the positions where QTS detected drift.
+detection[detection$type == "drift", ]
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 13:28:22.742316"
+##     idx event  type
+## 255 255  TRUE drift
 ```
+
+
+``` r
+# Show the detected drifts over each monitored feature.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+  for (drift_index in detection[detection$type == "drift", "idx"]) {
+    abline(v = drift_index, col = "red", lty = 2)
+  }
+}
+```
+
+![plot of chunk unnamed-chunk-10](fig/dfr_qts/unnamed-chunk-10-1.png)
+
+![plot of chunk unnamed-chunk-10](fig/dfr_qts/unnamed-chunk-10-2.png)
+
+## Variance shift (`mv_vdp_real_drift`)
+
+The standard deviation of both features grows from 1 to 2 at observation 250.
+
+
+``` r
+# Load the stream with a variance shift.
+data <- st_drift_examples$mv_vdp_real_drift
+```
+
+
+``` r
+# Plot the features monitored by QTS.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+}
+```
+
+![plot of chunk unnamed-chunk-12](fig/dfr_qts/unnamed-chunk-12-1.png)
+
+![plot of chunk unnamed-chunk-12](fig/dfr_qts/unnamed-chunk-12-2.png)
+
+
+``` r
+# QTS maps observations onto the unit square [0, 1]^2, so rescale the features.
+# For simplicity the scale is learned on the whole stream; in production, learn
+# it on a reference period and apply it to the incoming data.
+monitored <- data[, features]
+monitored <- transform(fit(minmax(), monitored), monitored)
+```
+
+
+``` r
+# Instantiate the QTS detector.
+# Use the first 200 rows as reference and windows of 50 rows.
+model <- dfr_qts(window_size = 50, reference_size = 200, height = 3, recent = 0.2)
+```
+
+
+``` r
+# Process the stream sequentially and store the drift alarms.
+sim <- fit(stream_detection(model), monitored)
+detection <- sim$events
+```
+
+
+``` r
+# Print the positions where QTS detected drift.
+detection[detection$type == "drift", ]
+```
+
+```
+##     idx event  type
+## 257 257  TRUE drift
+```
+
+
+``` r
+# Show the detected drifts over each monitored feature.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+  for (drift_index in detection[detection$type == "drift", "idx"]) {
+    abline(v = drift_index, col = "red", lty = 2)
+  }
+}
+```
+
+![plot of chunk unnamed-chunk-17](fig/dfr_qts/unnamed-chunk-17-1.png)
+
+![plot of chunk unnamed-chunk-17](fig/dfr_qts/unnamed-chunk-17-2.png)
+

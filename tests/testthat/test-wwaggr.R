@@ -154,3 +154,20 @@ test_that("dfr_indid streams the generalised LSTM as indid_predict", {
   expect_equal(matrix(detector$drifter_output$probability, 2, byrow = TRUE), indid_predict(model, train$x[1:2, ]),
                tolerance = 1e-12)
 })
+
+test_that("dfr_wwaggr standardizes the stream with a reference period after each reset", {
+  train <- wwaggr_sequences(16)
+  bce <- cpd_ensemble_fit(train$x, train$labels, model = "bce", n_models = 2, epochs = 1, learning_rate = 0.01,
+                          seed = 1)
+  set.seed(1)
+  stream <- data.frame(value = stats::rnorm(40, 50, 5))
+  detector <- fit(dfr_wwaggr(bce, threshold = 1e6, window_size = 2, reference_size = 10), stream)
+  expect_true(all(is.na(detector$drifter_output$score[1:10])))
+  expect_true(all(detector$drifter_output$drift[1:10] == 0))
+  ref <- stream$value[1:10]
+  scaled <- data.frame(value = (stream$value[11:40] - mean(ref)) / stats::sd(ref))
+  manual <- fit(dfr_wwaggr(bce, threshold = 1e6, window_size = 2), scaled)
+  expect_equal(detector$drifter_output$score[11:40], manual$drifter_output$score)
+  expect_length(reset_state(detector)$state$reference, 0)
+  expect_error(dfr_wwaggr(bce, reference_size = 0), "reference_size")
+})

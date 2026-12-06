@@ -4,74 +4,81 @@ output:
   html_document:
     self_contained: true
 ---
+
+
 # FastLR Example
 
 `dfr_fastlr()` monitors a binary stream (such as model prediction errors `0`/`1`) by finding the best two-segment Bernoulli likelihood-ratio split over border indices with a `(1 - eps)` approximation guarantee. Because it monitors prediction errors, it detects **real concept drift**.
 
-Reference: Tatti, N. (2019). *Fast Algorithm for Finding the Best Change Point in Binary Streams*. Joint European Conference on Machine Learning and Knowledge Discovery in Databases (ECML PKDD). <doi:10.1007/978-3-030-10925-7_38>
+**Reference:** Tatti, N. (2019). *Fast Algorithm for Finding the Best Change Point in Binary Streams*. Joint European Conference on Machine Learning and Knowledge Discovery in Databases (ECML PKDD). <doi:10.1007/978-3-030-10925-7_38>
 
 ## Learning goal
 
-This example shows how to detect error-rate changes with `dfr_fastlr()`:
-
-1. build a binary error stream with two regime changes;
-2. run `dfr_fastlr()` over the stream;
-3. inspect both the alarm times and the estimated change points;
-4. visualize the moving error rate and the detected change points.
+This example is a compact template for error-based drift monitoring with Heimdall.
 
 
 ``` r
-# Load daltoolbox and Heimdall.
+# Load Heimdall and the built-in synthetic data stream.
 library(daltoolbox)
 library(heimdall)
 ```
 
 
 ``` r
-# Fix the seed for reproducibility.
-set.seed(1)
+# Fix the seed to make the example reproducible.
+seed <- 1
+set.seed(seed)
 ```
 
 
 ``` r
-# Binary error stream with error rate 0.25 -> 0.75 -> 0.25.
-x <- c(stats::rbinom(1000, 1, 0.25), stats::rbinom(1000, 1, 0.75), stats::rbinom(1000, 1, 0.25))
+# Load the error stream: 1 = wrong prediction, 0 = correct prediction.
+# The error rate rises from about 10% to 50% at row 250 (real drift).
+data(st_drift_examples)
+data <- st_drift_examples$uv_error_real_drift
 ```
 
 
 ``` r
-# Run FastLR on the binary stream.
-detector <- fit(dfr_fastlr(tau = 6, eps = 0.1), x)
-out <- detector$drifter_output
-alarm_idx <- which(!is.na(out$change_point))
-cp_idx <- out$change_point[alarm_idx]
-print(data.frame(alarm = alarm_idx, estimated_change_point = cp_idx))
+# Plot the binary stream monitored by FastLR.
+plot(seq_len(nrow(data)), data$error, xlab = "", ylab = "error")
 ```
 
-```
-##   alarm estimated_change_point
-## 1  1030                   1001
-## 2  2017                   2004
+![plot of chunk unnamed-chunk-4](fig/dfr_fastlr/unnamed-chunk-4-1.png)
+
+
+``` r
+# Instantiate the FastLR detector.
+model <- dfr_fastlr()
 ```
 
 
 ``` r
-# Plot a rolling error rate with alarm times (red) and estimated change points (blue).
-rolling_err <- stats::filter(x, rep(1 / 50, 50), sides = 1)
-plot(seq_along(x), rolling_err, type = "l",
-     xlab = "Observation", ylab = "Rolling error rate",
-     main = "dfr_fastlr detections")
-for (idx in alarm_idx) abline(v = idx, col = "red", lty = 2)
-for (idx in cp_idx) abline(v = idx, col = "blue", lty = 3)
+# Process the stream sequentially and store the drift alarms.
+sim <- fit(stream_detection(model), data$error)
+detection <- sim$events
 ```
-
-![plot of chunk unnamed-chunk-5](fig/dfr_fastlr/unnamed-chunk-5-1.png)
 
 
 ``` r
-print(paste("Successfull run at", Sys.time()))
+# Print the positions where FastLR detected drift.
+detection[detection$type == "drift", ]
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 13:28:11.529188"
+##     idx event  type
+## 258 258  TRUE drift
 ```
+
+
+``` r
+# Show the detected drifts over the rolling error rate (window of 30 rows).
+rolling_error <- stats::filter(data$error, rep(1 / 30, 30), sides = 1)
+plot(seq_len(nrow(data)), rolling_error, type = "l", xlab = "", ylab = "Rolling error rate")
+for (drift_index in detection[detection$type == "drift", "idx"]) {
+  abline(v = drift_index, col = "red", lty = 2)
+}
+```
+
+![plot of chunk unnamed-chunk-8](fig/dfr_fastlr/unnamed-chunk-8-1.png)
+

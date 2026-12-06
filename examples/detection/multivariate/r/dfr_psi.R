@@ -1,32 +1,65 @@
-# Load daltoolbox and Heimdall.
+# Load Heimdall and the built-in synthetic data streams.
 library(daltoolbox)
 library(heimdall)
 
-# Fix the seed for reproducibility.
-set.seed(1)
+# Fix the seed to make the example reproducible.
+seed <- 1
+set.seed(seed)
 
-# Scores around 610; after row 3000 half of those above 643 drop by 200.
-score <- stats::rnorm(5000, mean = 610, sd = 50)
-late <- 3001:5000
-drop <- late[score[late] > 643 & stats::runif(2000) < 0.5]
-score[drop] <- score[drop] - 200
-stream <- data.frame(cbm = score)
+# Load the synthetic streams and choose the monitored features.
+data(st_drift_examples)
+features <- c("serie1", "serie2")
 
-# Fit PSI detector over the stream.
-detector <- dfr_psi(n_reference = 2000, window_size = 500, threshold = 0.1)
-model <- fit(detector, stream)
-out <- model$drifter_output
-evaluated <- which(!is.na(out$psi_cbm))
-print(data.frame(idx = evaluated, psi_cbm = out$psi_cbm[evaluated]))
-print(model$drifted)
+# Load the stream with a mean shift.
+data <- st_drift_examples$mv_vct_real_drift
 
-# Plot PSI across evaluated windows.
-plot(evaluated, out$psi_cbm[evaluated], type = "b",
-     xlab = "Observation", ylab = "PSI (cbm)", main = "dfr_psi window scores")
-abline(h = 0.1, col = "blue", lty = 2)
-drifts <- evaluated[out$psi_cbm[evaluated] >= 0.1]
-for (idx in drifts) {
-  abline(v = idx, col = "red", lty = 2)
+# Plot the features monitored by PSI.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
 }
 
-print(paste("Successfull run at", Sys.time()))
+# Instantiate the PSI detector.
+# Use the first 200 rows as reference and windows of 50 rows.
+model <- dfr_psi(n_reference = 200, window_size = 50, threshold = 0.5)
+
+# Process the stream sequentially and store the drift alarms.
+sim <- fit(stream_detection(model), data[, features])
+detection <- sim$events
+
+# Print the positions where PSI detected drift.
+detection[detection$type == "drift", ]
+
+# Show the detected drifts over each monitored feature.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+  for (drift_index in detection[detection$type == "drift", "idx"]) {
+    abline(v = drift_index, col = "red", lty = 2)
+  }
+}
+
+# Load the stream with a variance shift.
+data <- st_drift_examples$mv_vdp_real_drift
+
+# Plot the features monitored by PSI.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+}
+
+# Instantiate the PSI detector.
+# Use the first 200 rows as reference and windows of 50 rows.
+model <- dfr_psi(n_reference = 200, window_size = 50, threshold = 0.5)
+
+# Process the stream sequentially and store the drift alarms.
+sim <- fit(stream_detection(model), data[, features])
+detection <- sim$events
+
+# Print the positions where PSI detected drift.
+detection[detection$type == "drift", ]
+
+# Show the detected drifts over each monitored feature.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+  for (drift_index in detection[detection$type == "drift", "idx"]) {
+    abline(v = drift_index, col = "red", lty = 2)
+  }
+}

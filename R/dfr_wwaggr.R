@@ -476,6 +476,13 @@ wwaggr <- function(scores, method = c("wasserstein", "mmd", "mean", "min", "max"
 #' @param horizon If set, the members and the aggregation restart every
 #' `horizon` observations, so that the stream is read as consecutive sequences
 #' of the training length. `NULL` (default) restarts them only after a drift.
+#' @param reference_size If set, the number of observations collected after
+#' each reset (at the start and after every drift) to estimate the mean and
+#' standard deviation of each feature in the current regime. These
+#' observations are not scored; the later ones are standardized with these
+#' statistics before entering the members, so the regime that follows a drift
+#' becomes the new normal. Train the members on standardized sequences when
+#' using it. `NULL` (default) feeds the raw observations.
 #' @details The members score each observation online, as on whole
 #' sequences: the LSTM models ([indid()]) update their state; the
 #' representation models ([tscp2()], [ts2vec()]) compare the embeddings of the
@@ -515,7 +522,7 @@ dfr_wwaggr <- function(ensemble, threshold = 0.5,
                        method = c("wasserstein", "mmd", "mean", "min", "max", "median", "quantile"),
                        window_size = 3, anchor = c("prev", "start", "combined"), p = 1,
                        kernel = c("rbf", "multiscale"), bandwidth = NULL, q = 0.5, target_feat = NULL,
-                       horizon = NULL) {
+                       horizon = NULL, reference_size = NULL) {
   if (!inherits(ensemble, "cpd_ensemble")) {
     stop("dfr_wwaggr: ensemble must be a cpd_ensemble", call. = FALSE)
   }
@@ -524,11 +531,13 @@ dfr_wwaggr <- function(ensemble, threshold = 0.5,
   kernel <- match.arg(kernel)
   .check_number(threshold, "threshold")
   if (!is.null(horizon)) .check_positive_integer(horizon, "horizon", min_value = 1L)
+  if (!is.null(reference_size)) .check_positive_integer(reference_size, "reference_size", min_value = 1L)
   if (is.null(target_feat)) target_feat <- ensemble$features
   obj <- mv_dist_based(target_feat = target_feat)
   obj$ensemble <- ensemble
   obj$settings <- .wwaggr_settings(method, window_size, anchor, p, kernel, bandwidth, q)
-  obj$state <- list(threshold = threshold, horizon = horizon, steps = 0L, sequence = .wwaggr_sequence_state(ensemble))
+  obj$state <- list(threshold = threshold, horizon = horizon, steps = 0L, sequence = .wwaggr_sequence_state(ensemble),
+                    reference_size = reference_size, reference = list())
   obj$last_drifter_output <- NULL
   obj$drifter_output <- NULL
   class(obj) <- append("dfr_wwaggr", class(obj))
@@ -553,6 +562,14 @@ update_state.dfr_wwaggr <- function(obj, value, ...) {
   if (anyNA(row)) {
     return(list(obj = obj, drift = FALSE))
   }
+  standardized <- .reference_standardize(state$reference, unname(row), state$reference_size)
+  state$reference <- standardized$reference
+  if (is.null(standardized$row)) {
+    obj$state <- state
+    obj$last_drifter_output <- c(score = NA_real_, drift = 0)
+    return(list(obj = obj, drift = FALSE))
+  }
+  row <- standardized$row
   if (!is.null(state$horizon) && state$steps >= state$horizon) {
     state$sequence <- .wwaggr_sequence_state(obj$ensemble)
     state$steps <- 0L
@@ -574,6 +591,7 @@ update_state.dfr_wwaggr <- function(obj, value, ...) {
   if (drift) {
     sequence <- .wwaggr_sequence_state(obj$ensemble)
     state$steps <- 0L
+    state$reference <- list()
     obj$drifted <- TRUE
   }
   state$sequence <- sequence
@@ -670,6 +688,7 @@ reset_state.dfr_wwaggr <- function(obj) {
   obj$drifted <- FALSE
   obj$state$sequence <- .wwaggr_sequence_state(obj$ensemble)
   obj$state$steps <- 0L
+  obj$state$reference <- list()
   obj$last_drifter_output <- NULL
   obj$drifter_output <- NULL
   obj

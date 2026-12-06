@@ -46,45 +46,38 @@ reported the window is trimmed to its most recent half; \code{reset_state()}
 empties it.
 }
 \examples{
-# Load Heimdall and the synthetic univariate stream.
+# Load Heimdall so the detector and built-in datasets are available.
+library(daltoolbox)
 library(heimdall)
 
-# Fix the seed for reproducibility.
+# Fix the seed to keep the example reproducible.
 seed <- 1
 set.seed(seed)
 
-# Load the numeric stream monitored by the detector.
+# Load the synthetic univariate stream used in the walkthrough.
 data(st_drift_examples)
 serie <- st_drift_examples$uv_virtual_drift
 
-# Plot the series before starting drift detection.
-plot(x=seq_len(nrow(serie)), y=serie$serie)
+# Plot the monitored variable before starting the sequential updates.
+plot(seq_len(nrow(serie)), serie$serie, xlab = "", ylab = "serie")
 
 # Instantiate the Levene-based detector.
-model <- dfr_lbdd(target_feat='serie', window_size=100)
+model <- dfr_lbdd(target_feat = "serie", window_size = 40, alpha = 0.01)
 
-# Update the detector over the stream and record each drift alarm.
-detection <- NULL
-output <- list(obj=model, drift=FALSE)
-for (i in seq_len(nrow(serie))){
-  output <- update_state(output$obj, serie$serie[i])
-  if (output$drift){
-    type <- 'drift'
-    output$obj <- reset_state(output$obj)
-  } else {
-    type <- ''
-  }
-  detection <- rbind(detection, data.frame(idx=i, event=output$drift, type=type))
+# Run the sequential detection loop and record every drift alarm.
+sim <- fit(stream_detection(model), serie$serie)
+detection <- sim$events
+
+# Print the drift positions detected by LBDD.
+detection[detection$type == "drift", ]
+
+# Overlay the detected drifts on the original numeric stream.
+plot(seq_len(nrow(serie)), serie$serie, xlab = "", ylab = "serie")
+for (drift_index in detection[detection$type == "drift", "idx"]) {
+  abline(v = drift_index, col = "red", lty = 2)
 }
 
-# Print the positions where LBDD detected drift.
-detection[detection$type == 'drift',]
-
-# Overlay those drift points on the original numeric stream.
-plot(x=seq_len(nrow(serie)), y=serie$serie)
-for (drift_index in detection[detection$type == 'drift', 'idx']) {
-  abline(v=drift_index, col='red', lty=2)
-}
+print(paste("Successfull run at", Sys.time()))
 }
 \references{
 Giusti, L., Carvalho, L., Gomes, A. T., Coutinho, R., Soares, J., and Ogasawara, E. (2021). Analysing flight delay under concept drift. \emph{Evolving Systems}. \url{doi:10.1007/s12530-021-09415-z}

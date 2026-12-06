@@ -356,6 +356,8 @@ fit.dfr_onlinebcp <- function(obj, data, ...) {
     names(data) <- column
   } else {
     data <- data.frame(value = unlist(data, use.names = FALSE))
+    # A vector is the monitored column itself (for example inside adp_retrain()).
+    if (!is.null(obj$target_feat)) names(data) <- obj$target_feat
   }
   return(.fit_row_stream(obj, data))
 }

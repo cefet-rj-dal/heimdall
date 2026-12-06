@@ -1,4 +1,4 @@
-# Validation of dfr_ensemble() / ensemble_vote() against Giusti Tavares et al.
+# Validation of dfr_fedd() / ensemble_vote() against Giusti Tavares et al.
 # (2025), "Fuzzy-based ensemble method for robust concept drift detection in
 # multivariate time series", IJCNN 2025, and its reference code
 # (https://github.com/cefet-rj-dal/reproduce, folder fedd/: core/4-ensemble-fuzzy.R

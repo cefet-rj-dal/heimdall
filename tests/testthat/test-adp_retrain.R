@@ -110,7 +110,7 @@ test_that("drifter_output is exposed for every kind of drifter", {
     error_based = dfr_ddm(),
     dist_based = dfr_page_hinkley(target_feat = "x"),
     mv_dist_based = dfr_kldist(window_size = 20),
-    multi_criteria = dfr_multi_criteria(list(ph = dfr_page_hinkley(target_feat = "x"))),
+    dfr_crisp = dfr_crisp(list(ph = dfr_page_hinkley(target_feat = "x"))),
     dummy = dfr_inactive()
   )
   for (name in names(drifters)) {

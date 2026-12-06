@@ -1,26 +1,27 @@
 ---
 title: "dfr_cusum Example"
 output:
-  html_document: 
+  html_document:
     self_contained: true
 ---
+
+
 # CUSUM Example
 
 CUSUM is a sequential detector that accumulates evidence of persistent deviation. In model monitoring, it is naturally applied to a binary error stream, making it a practical detector for **real concept drift**.
 
-Reference: Muthukrishnan, S., Berg, E., and Wu, Y. (2007). *Sequential change detection on data streams*. IEEE ICDMW. <doi:10.1109/ICDMW.2007.89>
+**Reference:** Muthukrishnan, S., Berg, E., and Wu, Y. (2007). *Sequential change detection on data streams*. IEEE ICDMW. <doi:10.1109/ICDMW.2007.89>
 
 ## Learning goal
 
-This example shows how to turn a simple prediction rule into a binary monitored signal and feed that signal into a detector that focuses on performance changes.
-
+This example shows how to feed a stream of prediction errors into a detector that focuses on performance changes.
 
 
 ``` r
 # Load Heimdall and the synthetic benchmark stream.
+library(daltoolbox)
 library(heimdall)
 ```
-
 
 
 ``` r
@@ -30,62 +31,55 @@ set.seed(seed)
 ```
 
 
-
 ``` r
-# Load the stream and derive a simple binary error-like signal.
+# Load the error stream: 1 = wrong prediction, 0 = correct prediction.
+# The error rate rises from about 10% to 50% at row 250 (real drift).
 data(st_drift_examples)
-data <- st_drift_examples$uv_virtual_drift
-data$prediction <- st_drift_examples$uv_virtual_drift$serie > 4
+data <- st_drift_examples$uv_error_real_drift
 ```
-
 
 
 ``` r
 # Plot the binary monitored stream used by CUSUM.
-plot(x=seq_len(nrow(data)), y=data$prediction)
+plot(seq_len(nrow(data)), data$error, xlab = "", ylab = "error")
 ```
 
 ![plot of chunk unnamed-chunk-4](fig/dfr_cusum/unnamed-chunk-4-1.png)
 
 
 ``` r
-# Instantiate the CUSUM detector.
-model <- dfr_cusum()
+# Instantiate the CUSUM detector. A lower threshold (lambda = 10) reacts sooner
+# to the persistent increase in errors.
+model <- dfr_cusum(lambda = 10)
 ```
-
 
 
 ``` r
 # Update the detector sequentially over the binary stream.
-sim <- daltoolbox::fit(stream_detection(model), data$prediction)
+sim <- fit(stream_detection(model), data$error)
 detection <- sim$events
 ```
 
 
-
 ``` r
 # Print the drift alarms produced by the detector.
-detection[detection$type == 'drift',]
+detection[detection$type == "drift", ]
 ```
 
 ```
 ##     idx event  type
-## 258 258  TRUE drift
+## 260 260  TRUE drift
 ```
-
-```
-##     idx event  type
-## 301 301  TRUE drift
-```
-
 
 
 ``` r
-# Map the drift alarms back onto the original numeric series.
-plot(x=seq_len(nrow(data)), y=data$serie)
-for (drift_index in detection[detection$type == 'drift', 'idx']) {
-  abline(v=drift_index, col='red', lty=2)
+# Show the detected drifts over the rolling error rate (window of 30 rows).
+rolling_error <- stats::filter(data$error, rep(1 / 30, 30), sides = 1)
+plot(seq_len(nrow(data)), rolling_error, type = "l", xlab = "", ylab = "Rolling error rate")
+for (drift_index in detection[detection$type == "drift", "idx"]) {
+  abline(v = drift_index, col = "red", lty = 2)
 }
 ```
 
 ![plot of chunk unnamed-chunk-8](fig/dfr_cusum/unnamed-chunk-8-1.png)
+

@@ -1,34 +1,65 @@
-# Load daltoolbox and Heimdall.
+# Load Heimdall and the built-in synthetic data streams.
 library(daltoolbox)
 library(heimdall)
 
-# Fix the seed for reproducibility.
-set.seed(1)
+# Fix the seed to make the example reproducible.
+seed <- 1
+set.seed(seed)
 
-# Two clusters; after 700 rows the right cluster moves.
-cluster <- function(n, x) data.frame(x1 = stats::rnorm(n, x), x2 = stats::rnorm(n))
-stream <- rbind(cluster(350, 0), cluster(350, 5))[sample(700), ]
-drifted <- rbind(cluster(150, 0), cluster(150, 6))[sample(300), ]
-full_stream <- rbind(stream, drifted)
+# Load the synthetic streams and choose the monitored features.
+data(st_drift_examples)
+features <- c("serie1", "serie2")
 
-# Instantiate and run EI-kMeans over the stream.
-detector <- dfr_eikmeans(n_train = 500, window_size = 100, k = 10, min_points = 20)
-model <- fit(detector, full_stream)
+# Load the stream with a mean shift.
+data <- st_drift_examples$mv_vct_real_drift
 
-# Inspect evaluated windows and detected drifts (p_value < 0.05).
-out <- model$drifter_output
-evaluated <- which(!is.na(out$p_value))
-print(data.frame(idx = evaluated, out[evaluated, ]))
-drifts <- which(out$p_value < 0.05)
-print(drifts)
-
-# Plot chi-square statistic across evaluated windows and mark detected drifts.
-plot(evaluated, out$statistic[evaluated], type = "b",
-     xlab = "Observation", ylab = "Chi-square statistic",
-     main = "dfr_eikmeans window test statistics")
-abline(v = 700, col = "blue", lty = 2)
-for (idx in drifts) {
-  abline(v = idx, col = "red", lty = 2)
+# Plot the features monitored by EI-kMeans.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
 }
 
-print(paste("Successfull run at", Sys.time()))
+# Instantiate the EI-kMeans detector.
+# Learn 4 equal-intensity clusters on the first 200 rows; test windows of 25 rows.
+model <- dfr_eikmeans(n_train = 200, window_size = 25, k = 4, min_points = 5)
+
+# Process the stream sequentially and store the drift alarms.
+sim <- fit(stream_detection(model), data[, features])
+detection <- sim$events
+
+# Print the positions where EI-kMeans detected drift.
+detection[detection$type == "drift", ]
+
+# Show the detected drifts over each monitored feature.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+  for (drift_index in detection[detection$type == "drift", "idx"]) {
+    abline(v = drift_index, col = "red", lty = 2)
+  }
+}
+
+# Load the stream with a variance shift.
+data <- st_drift_examples$mv_vdp_real_drift
+
+# Plot the features monitored by EI-kMeans.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+}
+
+# Instantiate the EI-kMeans detector.
+# Learn 4 equal-intensity clusters on the first 200 rows; test windows of 25 rows.
+model <- dfr_eikmeans(n_train = 200, window_size = 25, k = 4, min_points = 5)
+
+# Process the stream sequentially and store the drift alarms.
+sim <- fit(stream_detection(model), data[, features])
+detection <- sim$events
+
+# Print the positions where EI-kMeans detected drift.
+detection[detection$type == "drift", ]
+
+# Show the detected drifts over each monitored feature.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+  for (drift_index in detection[detection$type == "drift", "idx"]) {
+    abline(v = drift_index, col = "red", lty = 2)
+  }
+}

@@ -1,6 +1,6 @@
 # Validation: ensemble drift detector (CEDD and FEDD)
 
-Checks `dfr_ensemble()` and `ensemble_vote()` against Giusti Tavares et al.
+Checks `dfr_fedd()` and `ensemble_vote()` against Giusti Tavares et al.
 (2025), *Fuzzy-based ensemble method for robust concept drift detection in
 multivariate time series* (IJCNN 2025), and its reference code. The link given
 in the paper (<https://github.com/cefet-rj-dal/fedd>) is not public. The code
@@ -34,7 +34,7 @@ Results go to `development/validation/results/fedd/`.
 
 ## The method in the package
 
-* **`dfr_ensemble(drifter_list, voting, threshold, tolerance, lookahead)`** is
+* **`dfr_fedd(drifter_list, voting, threshold, tolerance, lookahead)`** is
   a drifter that runs its members on the stream and votes on their
   detections:
   * `voting = "efer"`: vote >= 1;
@@ -52,9 +52,9 @@ Results go to `development/validation/results/fedd/`.
 * **`ensemble_vote(detections, ...)`** applies the same vote to detection
   series computed beforehand, as the paper does. It is vectorised, and the
   tests check that it gives the same drifts as the step-by-step engine of
-  `dfr_ensemble()` on random series for every rule and tolerance, with and
+  `dfr_fedd()` on random series for every rule and tolerance, with and
   without lookahead.
-* **`dfr_multi_criteria()`** keeps its own `"fuzzy"` mode, which is one-sided
+* **`dfr_crisp()`** keeps its own `"fuzzy"` mode, which is one-sided
   and decays from each detection. It is not the paper's FEDD.
 
 Points where the reference code is followed:
@@ -165,6 +165,6 @@ What the table shows:
 
 * The base detections themselves. They come from `run_experiments()` of a
   private `core.R`: normalisations, warm-up of 2000 observations and the
-  members' parameters. `dfr_ensemble()` runs `heimdall` detectors online, but
+  members' parameters. `dfr_fedd()` runs `heimdall` detectors online, but
   their detections on 3W are not those of the paper.
 * The prequential analysis of Table III.

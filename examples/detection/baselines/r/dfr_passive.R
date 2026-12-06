@@ -1,4 +1,5 @@
 # Load Heimdall and the synthetic stream example.
+library(daltoolbox)
 library(heimdall)
 
 # Fix the seed for reproducibility.
@@ -10,17 +11,17 @@ data(st_drift_examples)
 serie <- st_drift_examples$uv_virtual_drift
 
 # Plot the stream; it has four known change points.
-plot(x=seq_len(nrow(serie)), y=serie$serie)
+plot(seq_len(nrow(serie)), serie$serie, xlab = "", ylab = "serie")
 
 # Instantiate the passive baseline.
 model <- dfr_passive()
 
 # Run the usual streaming loop.
-sim <- daltoolbox::fit(stream_detection(model), serie$serie)
+sim <- fit(stream_detection(model), serie$serie)
 detection <- sim$events
 
 # The baseline reports a drift on every observation.
-sum(detection$event)
-nrow(serie)
+print(sum(detection$event))
+print(nrow(serie))
 
-print(paste('Successfull run at', Sys.time()))
+print(paste("Successfull run at", Sys.time()))

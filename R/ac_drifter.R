@@ -98,7 +98,7 @@ fit.drifter <- function(obj, data, prediction = NULL, ...) {
 #' family the same way, without branching on the detector's class. Each family
 #' implements its own method; a new detector inherits the right behaviour by
 #' belonging to a family (`error_based`, `dist_based`, `mv_dist_based`,
-#' `multi_criteria`) or falls back to the default, which feeds the whole batch
+#' `dfr_crisp`) or falls back to the default, which feeds the whole batch
 #' (this also covers the `dummy` baselines `dfr_passive()` and `dfr_inactive()`,
 #' whose own `update_state()` decides whether a drift is reported).
 #' @param obj Drifter object.
@@ -325,7 +325,7 @@ mv_dist_based <- function(target_feat = NULL) {
 #' set.seed(1)
 #' data <- data.frame(serie = c(stats::rnorm(100), stats::rnorm(100, mean = 10)))
 #'
-#' model <- dfr_multi_criteria(
+#' model <- dfr_crisp(
 #'   drifter_list = list(
 #'     ph = dfr_page_hinkley(),
 #'     ph_sensitive = dfr_page_hinkley(threshold = 10)
@@ -337,7 +337,7 @@ mv_dist_based <- function(target_feat = NULL) {
 #' model$drifted
 #' model$detections
 #' @export
-dfr_multi_criteria <- function(drifter_list, combination = "or", fuzzy_window = 10) {
+dfr_crisp <- function(drifter_list, combination = "or", fuzzy_window = 10) {
   combination <- match.arg(combination, c("or", "and", "fuzzy"))
 
   if (!is.list(drifter_list) || (length(drifter_list) == 0L)) {
@@ -377,12 +377,12 @@ dfr_multi_criteria <- function(drifter_list, combination = "or", fuzzy_window = 
   obj$state <- state
 
   obj$drifted <- FALSE
-  class(obj) <- append("multi_criteria", class(obj))
+  class(obj) <- append("dfr_crisp", class(obj))
   return(obj)
 }
 
 #' @export
-update_state.multi_criteria <- function(obj, value, ...) {
+update_state.dfr_crisp <- function(obj, value, ...) {
   state <- obj$state
 
   drifts <- obj$last_drifts
@@ -420,13 +420,13 @@ update_state.multi_criteria <- function(obj, value, ...) {
 }
 
 #' @export
-fit.multi_criteria <- function(obj, data, ...) {
+fit.dfr_crisp <- function(obj, data, ...) {
   return(.fit_row_stream(obj, data, output_names = names(obj$drifter_list)))
 }
 
 #' @export
-reset_state.multi_criteria <- function(obj) {
-  obj <- dfr_multi_criteria(
+reset_state.dfr_crisp <- function(obj) {
+  obj <- dfr_crisp(
     drifter_list = obj$drifter_list,
     combination = obj$combination,
     fuzzy_window = obj$fuzzy_window

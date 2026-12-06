@@ -4,92 +4,160 @@ output:
   html_document:
     self_contained: true
 ---
+
+
 # LLR2 (Bayesian Network Log-Likelihood Ratio) Example
 
 `dfr_llr2()` fits a semiparametric Bayesian network (`spbn()`) on an initial baseline and applies a chi-square test to the per-node log-likelihood ratio between a sliding window and a reference window. It detects **virtual concept drift** in multivariate streams, including changes in feature dependencies.
 
-Reference: Sojo, L., Bielza, C., and Larrañaga, P. (2027). *LLR2: Unsupervised concept drift detection with semiparametric Bayesian networks*. Expert Systems with Applications.
+**Reference:** Sojo, L., Bielza, C., and Larrañaga, P. (2027). *LLR2: Unsupervised concept drift detection with semiparametric Bayesian networks*. Expert Systems with Applications.
 
 ## Learning goal
 
-This example shows how to monitor correlated multivariate data with `dfr_llr2()`:
-
-1. build a two-variable stream `(a, b)` where `b` shifts after row 2000;
-2. fit `dfr_llr2()` with a 1000-row baseline and sliding windows of 200 rows;
-3. inspect the reported drift positions;
-4. visualize the shifted variable and the detected alarms.
+This example is a compact template for multivariate drift monitoring with Heimdall. LLR2 is applied to two bivariate streams whose distribution changes at observation 250: a mean shift (`mv_vct_real_drift`) and a variance shift (`mv_vdp_real_drift`).
 
 
 ``` r
-# Load daltoolbox and Heimdall.
+# Load Heimdall and the built-in synthetic data streams.
 library(daltoolbox)
 library(heimdall)
 ```
 
 
 ``` r
-# Fix the seed for reproducibility.
-set.seed(1)
+# Fix the seed to make the example reproducible.
+seed <- 1
+set.seed(seed)
 ```
 
 
 ``` r
-# Correlated features (a, b); b shifts by +2 starting at observation 2001.
-n <- 2600
-a <- stats::rnorm(n)
-b <- a + stats::rnorm(n, sd = 0.5)
-b[2001:n] <- b[2001:n] + 2
-stream <- data.frame(a = a, b = b)
+# Load the synthetic streams and choose the monitored features.
+data(st_drift_examples)
+features <- c("serie1", "serie2")
+```
+
+## Mean shift (`mv_vct_real_drift`)
+
+Both features shift their mean by +15 at observation 250.
+
+
+``` r
+# Load the stream with a mean shift.
+data <- st_drift_examples$mv_vct_real_drift
 ```
 
 
 ``` r
-# Fit LLR2 over the stream.
-detector <- dfr_llr2(n_baseline = 1000, window_size = 200, step = 50)
-model <- fit(detector, stream)
-print(model$drifts)
-```
-
-```
-## [[1]]
-## [[1]]$observation
-## [1] 2100
-## 
-## [[1]]$nodes
-## [1] "b"
-## 
-## [[1]]$lambda
-##         b 
-## -3.678476 
-## 
-## [[1]]$p_value
-##           b 
-## 0.006680393
-```
-
-
-``` r
-# Plot feature 'b' and overlay the detected drifts.
-plot(seq_len(nrow(stream)), stream$b, pch = ".",
-     xlab = "Observation", ylab = "b", main = "dfr_llr2 detections")
-abline(v = 2000, col = "blue", lty = 2)
-for (idx in model$drifts) {
-  abline(v = idx, col = "red", lty = 2)
+# Plot the features monitored by LLR2.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
 }
-```
-
-```
-## Warning in int_abline(a = a, b = b, h = h, v = v, untf = untf, ...): NAs
-## introduced by coercion
 ```
 
 ![plot of chunk unnamed-chunk-5](fig/dfr_llr2/unnamed-chunk-5-1.png)
 
+![plot of chunk unnamed-chunk-5](fig/dfr_llr2/unnamed-chunk-5-2.png)
+
 
 ``` r
-print(paste("Successfull run at", Sys.time()))
+# Instantiate the LLR2 detector.
+# Fit the Bayesian network on the first 200 rows; test windows of 25 rows every 10 rows.
+model <- dfr_llr2(n_baseline = 200, window_size = 25, step = 10)
+```
+
+
+``` r
+# Process the stream sequentially and store the drift alarms.
+sim <- fit(stream_detection(model), data[, features])
+detection <- sim$events
+```
+
+
+``` r
+# Print the positions where LLR2 detected drift.
+detection[detection$type == "drift", ]
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 13:28:16.869931"
+##     idx event  type
+## 260 260  TRUE drift
 ```
+
+
+``` r
+# Show the detected drifts over each monitored feature.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+  for (drift_index in detection[detection$type == "drift", "idx"]) {
+    abline(v = drift_index, col = "red", lty = 2)
+  }
+}
+```
+
+![plot of chunk unnamed-chunk-9](fig/dfr_llr2/unnamed-chunk-9-1.png)
+
+![plot of chunk unnamed-chunk-9](fig/dfr_llr2/unnamed-chunk-9-2.png)
+
+## Variance shift (`mv_vdp_real_drift`)
+
+The standard deviation of both features grows from 1 to 2 at observation 250.
+
+
+``` r
+# Load the stream with a variance shift.
+data <- st_drift_examples$mv_vdp_real_drift
+```
+
+
+``` r
+# Plot the features monitored by LLR2.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+}
+```
+
+![plot of chunk unnamed-chunk-11](fig/dfr_llr2/unnamed-chunk-11-1.png)
+
+![plot of chunk unnamed-chunk-11](fig/dfr_llr2/unnamed-chunk-11-2.png)
+
+
+``` r
+# Instantiate the LLR2 detector.
+# Fit the Bayesian network on the first 200 rows; test windows of 25 rows every 10 rows.
+model <- dfr_llr2(n_baseline = 200, window_size = 25, step = 10)
+```
+
+
+``` r
+# Process the stream sequentially and store the drift alarms.
+sim <- fit(stream_detection(model), data[, features])
+detection <- sim$events
+```
+
+
+``` r
+# Print the positions where LLR2 detected drift.
+detection[detection$type == "drift", ]
+```
+
+```
+##     idx event  type
+## 270 270  TRUE drift
+```
+
+
+``` r
+# Show the detected drifts over each monitored feature.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+  for (drift_index in detection[detection$type == "drift", "idx"]) {
+    abline(v = drift_index, col = "red", lty = 2)
+  }
+}
+```
+
+![plot of chunk unnamed-chunk-15](fig/dfr_llr2/unnamed-chunk-15-1.png)
+
+![plot of chunk unnamed-chunk-15](fig/dfr_llr2/unnamed-chunk-15-2.png)
+

@@ -1,29 +1,32 @@
-# Load Heimdall and the synthetic stream.
+# Load Heimdall so the detector and built-in datasets are available.
+library(daltoolbox)
 library(heimdall)
 
-# Fix the seed to keep the walkthrough reproducible.
+# Fix the seed to keep the example reproducible.
 seed <- 1
 set.seed(seed)
 
-# Load the univariate series monitored in this example.
+# Load the synthetic univariate stream used in the walkthrough.
 data(st_drift_examples)
 serie <- st_drift_examples$uv_virtual_drift
 
-# Plot the monitored signal before running the detector.
-plot(x=seq_len(nrow(serie)), y=serie$serie)
+# Plot the monitored variable before starting the sequential updates.
+plot(seq_len(nrow(serie)), serie$serie, xlab = "", ylab = "serie")
 
 # Instantiate the mean-comparison detector.
-model <- dfr_mcdd(target_feat='serie', window_size=100)
+model <- dfr_mcdd(target_feat = "serie", window_size = 80, alpha = 0.01)
 
-# Update the detector sequentially and collect the alarm positions.
-sim <- daltoolbox::fit(stream_detection(model), serie$serie)
+# Run the sequential detection loop and record every drift alarm.
+sim <- fit(stream_detection(model), serie$serie)
 detection <- sim$events
 
-# Print the detected drift points.
-detection[detection$type == 'drift',]
+# Print the drift positions detected by MCDD.
+detection[detection$type == "drift", ]
 
-# Overlay the detected drifts on the original series.
-plot(x=seq_len(nrow(serie)), y=serie$serie)
-for (drift_index in detection[detection$type == 'drift', 'idx']) {
-  abline(v=drift_index, col='red', lty=2)
+# Overlay the detected drifts on the original numeric stream.
+plot(seq_len(nrow(serie)), serie$serie, xlab = "", ylab = "serie")
+for (drift_index in detection[detection$type == "drift", "idx"]) {
+  abline(v = drift_index, col = "red", lty = 2)
 }
+
+print(paste("Successfull run at", Sys.time()))

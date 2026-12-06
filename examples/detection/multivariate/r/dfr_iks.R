@@ -1,27 +1,65 @@
-# Load daltoolbox and Heimdall.
+# Load Heimdall and the built-in synthetic data streams.
 library(daltoolbox)
 library(heimdall)
 
-# Fix the seed for reproducibility.
-set.seed(1)
+# Fix the seed to make the example reproducible.
+seed <- 1
+set.seed(seed)
 
-# Feature 'a' shifts mean by +1 after row 600; feature 'b' stays stationary.
-data <- data.frame(
-  a = c(stats::rnorm(600), stats::rnorm(600, mean = 1)),
-  b = stats::rnorm(1200)
-)
+# Load the synthetic streams and choose the monitored features.
+data(st_drift_examples)
+features <- c("serie1", "serie2")
 
-# Run IKS on the two-feature stream.
-detector <- fit(dfr_iks(window_size = 100, seed = 1), data)
-drifts <- which(detector$drifter_output$drift)
-print(drifts)
+# Load the stream with a mean shift.
+data <- st_drift_examples$mv_vct_real_drift
 
-# Plot feature 'a' and overlay the detected drifts.
-plot(seq_len(nrow(data)), data$a, pch = ".",
-     xlab = "Observation", ylab = "a", main = "dfr_iks detections")
-abline(v = 600, col = "blue", lty = 2)
-for (idx in drifts) {
-  abline(v = idx, col = "red", lty = 2)
+# Plot the features monitored by IKS.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
 }
 
-print(paste("Successfull run at", Sys.time()))
+# Instantiate the IKS detector.
+# Compare a reference sample with a sliding window of 100 rows.
+model <- dfr_iks(window_size = 100, seed = 1)
+
+# Process the stream sequentially and store the drift alarms.
+sim <- fit(stream_detection(model), data[, features])
+detection <- sim$events
+
+# Print the positions where IKS detected drift.
+detection[detection$type == "drift", ]
+
+# Show the detected drifts over each monitored feature.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+  for (drift_index in detection[detection$type == "drift", "idx"]) {
+    abline(v = drift_index, col = "red", lty = 2)
+  }
+}
+
+# Load the stream with a variance shift.
+data <- st_drift_examples$mv_vdp_real_drift
+
+# Plot the features monitored by IKS.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+}
+
+# Instantiate the IKS detector.
+# Compare a reference sample with a sliding window of 100 rows.
+model <- dfr_iks(window_size = 100, seed = 1)
+
+# Process the stream sequentially and store the drift alarms.
+sim <- fit(stream_detection(model), data[, features])
+detection <- sim$events
+
+# Print the positions where IKS detected drift.
+detection[detection$type == "drift", ]
+
+# Show the detected drifts over each monitored feature.
+for (feature in features) {
+  plot(seq_len(nrow(data)), data[[feature]], xlab = "", ylab = feature)
+  for (drift_index in detection[detection$type == "drift", "idx"]) {
+    abline(v = drift_index, col = "red", lty = 2)
+  }
+}

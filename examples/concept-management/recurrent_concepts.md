@@ -46,18 +46,17 @@ set.seed(1)
 
 
 ``` r
-# Build a synthetic stream with a recurring regime: A -> B -> A.
+# Load the synthetic stream with a recurring regime: A -> B -> A.
 # Each regime has its own feature shift and its own decision boundary, so a model
 # trained for A does not fit B and vice versa.
-gen_regime <- function(regime, n = 100) {
-  x1 <- runif(n, -1, 1) + if (regime == "B") 0.8 else 0
-  x2 <- runif(n, -1, 1)
-  positive <- if (regime == "A") x2 > 0.3 else x2 < -0.3
-  data.frame(x1 = x1, x2 = x2, target = factor(positive, levels = c(FALSE, TRUE)))
-}
+data(st_drift_examples)
+stream <- st_drift_examples$mv_recurrent_drift
+stream$target <- factor(stream$target, levels = c(FALSE, TRUE))
 
-regimes <- rep(c("A", "B", "A"), each = 3)   # 9 batches of 100 rows (A,A,A,B,B,B,A,A,A)
-batches <- lapply(regimes, gen_regime, n = 100)
+# 9 batches of 100 rows (A,A,A,B,B,B,A,A,A)
+regimes <- stream$regime[seq(1, nrow(stream), by = 100)]
+batches <- lapply(seq(1, nrow(stream), by = 100),
+                  function(i) stream[i:(i + 99), c("x1", "x2", "target")])
 
 features <- c("x1", "x2")
 target   <- "target"
@@ -98,11 +97,11 @@ res_remind
 ## 2     2      A      NA    NA
 ## 3     3      A      NA    NA
 ## 4     4      B       1    NA
-## 5     5      B       2 0.051
+## 5     5      B       2 0.091
 ## 6     6      B       2 1.000
 ## 7     7      A       2    NA
-## 8     8      A       1 0.976
-## 9     9      A       1 0.980
+## 8     8      A       1 1.000
+## 9     9      A       1 0.984
 ```
 
 
@@ -122,11 +121,11 @@ res_base
 ## 2     2      A      NA    NA
 ## 3     3      A      NA    NA
 ## 4     4      B       1    NA
-## 5     5      B       1 1.000
+## 5     5      B       1 0.921
 ## 6     6      B       1 1.000
 ## 7     7      A       1    NA
-## 8     8      A       1 0.976
-## 9     9      A       1 0.980
+## 8     8      A       1 1.000
+## 9     9      A       1 0.984
 ```
 
 

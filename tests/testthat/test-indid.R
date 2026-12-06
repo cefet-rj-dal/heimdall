@@ -125,3 +125,26 @@ test_that("dfr_indid feeds the stream to the network and resets it after a drift
   expect_error(dfr_indid(list()), "indid object")
   expect_error(fit(dfr_indid(model), data.frame(a = 1:3, b = 1:3)), "feature")
 })
+
+test_that("dfr_indid standardizes the stream with a reference period after each reset", {
+  ref <- list()
+  for (v in c(1, 3, 5)) {
+    step <- heimdall:::.reference_standardize(ref, c(a = v, b = 10), 3)
+    ref <- step$reference
+    expect_null(step$row)
+  }
+  expect_equal(ref$mean, c(a = 3, b = 10))
+  expect_equal(ref$sd, c(a = 2, b = 1))
+  expect_equal(heimdall:::.reference_standardize(ref, c(a = 7, b = 12), 3)$row, c(a = 2, b = 2))
+  expect_equal(heimdall:::.reference_standardize(list(), c(4, 5), NULL)$row, c(4, 5))
+
+  set.seed(1)
+  train <- indid_toy(40)
+  model <- indid(train$x, train$labels, T = 8, epochs = 2, seed = 1)
+  stream <- data.frame(value = c(stats::rnorm(20, 100), stats::rnorm(20, 100)))
+  detector <- fit(dfr_indid(model, threshold = 0.99, reference_size = 10), stream)
+  expect_true(all(is.na(detector$drifter_output$probability[1:10])))
+  expect_false(anyNA(detector$drifter_output$probability[11:40]))
+  expect_length(reset_state(detector)$state$reference, 0)
+  expect_error(dfr_indid(model, reference_size = 0), "reference_size")
+})

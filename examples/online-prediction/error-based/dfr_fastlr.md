@@ -4,82 +4,95 @@ output:
   html_document:
     self_contained: true
 ---
+
+
 # FastLR Online Prediction Example
 
 `dfr_fastlr()` monitors the binary error stream of the classifier using the best two-segment Bernoulli likelihood-ratio split over border indices. In this online prediction workflow, `dfr_fastlr()` is plugged into `adp_retrain()` to monitor **real concept drift (error-based)** and retrain the classifier whenever a drift is reported.
 
-Reference: Tatti, N. (2019). *Fast Algorithm for Finding the Best Change Point in Binary Streams*. ECML PKDD. <doi:10.1007/978-3-030-10925-7_38>
+**Reference:** Tatti, N. (2019). *Fast Algorithm for Finding the Best Change Point in Binary Streams*. ECML PKDD. <doi:10.1007/978-3-030-10925-7_38>
 
 ## Learning goal
 
-This example shows how to plug `dfr_fastlr()` into `adp_retrain()` for adaptive online classification:
-
-1. load the built-in stream `st_drift_examples$uv_vct_real_drift`;
-2. split the stream into sequential batches;
-3. wrap a decision tree classifier and `dfr_fastlr()` inside `adp_retrain()`;
-4. evaluate prequential classification metrics and visualize the batches where drift triggered retraining.
+This example is a compact template for online prediction with error-based drift monitoring with Heimdall. FastLR is applied to two bivariate streams whose distribution changes at observation 250: a mean shift (`mv_vct_real_drift`) and a variance shift (`mv_vdp_real_drift`). The detector monitors the errors of the classifier, so it sees the drift through the drop in accuracy.
 
 
 ``` r
-# Load daltoolbox and Heimdall.
+# Load daltoolbox, Heimdall and the built-in synthetic data streams.
 library(daltoolbox)
-```
-
-```
-## 
-## Attaching package: 'daltoolbox'
-```
-
-```
-## The following object is masked from 'package:base':
-## 
-##     transform
-```
-
-``` r
 library(heimdall)
 ```
 
 
 ``` r
-# Fix the seed for reproducibility.
-set.seed(1)
+# Fix the seed to make the example reproducible.
+seed <- 1
+set.seed(seed)
 ```
 
 
 ``` r
-# Load the built-in synthetic stream.
+# Load the synthetic streams and define the features, the target and the simulation parameters.
 data(st_drift_examples)
-df <- st_drift_examples$uv_vct_real_drift
-features <- c('serie')
+features <- c("serie1", "serie2")
 target <- "target"
+
+# Model threshold
+th <- 0.5
+
+# Simulation parameters
+batch_size <- 50
+warmup_size <- batch_size * 2
+```
+
+## Mean shift (`mv_vct_real_drift`)
+
+Both features shift their mean by +15 at observation 250.
+
+
+``` r
+# Load the stream with a mean shift and force the target as a factor.
+df <- st_drift_examples$mv_vct_real_drift
 df[[target]] <- factor(df[[target]])
 slevels <- levels(df[[target]])
 ```
 
 
 ``` r
-# Partition the stream into sequential batches of 50 observations.
-batch_size <- 50
+# Plot the features, coloured by the target.
+for (feature in features) {
+  plot(seq_len(nrow(df)), df[[feature]], pch = 20, col = ifelse(df[[target]] == "TRUE", "red", "black"),
+       xlab = "", ylab = feature)
+}
+```
 
+![plot of chunk unnamed-chunk-5](fig/dfr_fastlr/unnamed-chunk-5-1.png)
+
+![plot of chunk unnamed-chunk-5](fig/dfr_fastlr/unnamed-chunk-5-2.png)
+
+
+``` r
+# Instantiate the FastLR detector.
+drifter <- dfr_fastlr(tau = 4, eps = 0.1)
+
+# Define the adp_retrain model
 model <- adp_retrain(
-  model = daltoolbox::cla_dtree(target, slevels),
-  drift_method = dfr_fastlr(tau = 4, eps = 0.1),
-  norm_class = nrm_memory(norm_class = daltoolbox::minmax()),
-  warmup_size = batch_size * 2,
-  incremental_memory = FALSE,
-  class_balance = "inactive",
-  target_uni_drifter = FALSE,
-  active_warmup = FALSE,
-  verbose = TRUE
+  model = cla_knn(target, slevels, k = 1),  # 1-nearest-neighbour classifier (same predictions in R and Python)
+  drift_method = drifter,  # Using the FastLR detector
+  norm_class = nrm_memory(norm_class = minmax()),  # Normalization with minmax
+  warmup_size = warmup_size,  # Warmup size used to train models
+  incremental_memory = FALSE,  # Do not force retrain in each batch
+  class_balance = "inactive",  # No class balancing
+  target_uni_drifter = FALSE,  # Uses each features individually
+  active_warmup = FALSE,  # Only trains when warmup_size rows are available
+  verbose = TRUE  # Shows status messages
 )
 ```
 
 
 ``` r
-# Run the prequential batch loop (fit on previous batch, predict on current batch).
-th <- 0.5
-sim <- daltoolbox::fit(stream_prediction(model, features=features, target=target, batch_size=batch_size, th=th), df)
+# Simulation
+sim <- fit(stream_prediction(model, features = features, target = target, batch_size = batch_size, th = th), df)
 ```
 
 ```
@@ -88,45 +101,223 @@ sim <- daltoolbox::fit(stream_prediction(model, features=features, target=target
 
 ``` r
 results <- sim$results[, setdiff(names(sim$results), "elapsed")]
-print(results)
-```
-
-```
-##    batch tp fp tn fn drifted accuracy precision   recall        f1
-## 1      1  0  0  0  0   FALSE      NaN        NA       NA        NA
-## 2      2  0  0  0  0   FALSE      NaN        NA       NA        NA
-## 3      3 33  0 17  0   FALSE     1.00      1.00 1.000000 1.0000000
-## 4      4 27  0 23  0   FALSE     1.00      1.00 1.000000 1.0000000
-## 5      5 26  0 23  1   FALSE     0.98      1.00 0.962963 0.9811321
-## 6      6  0  0 23 27    TRUE     0.46        NA 0.000000        NA
-## 7      7  0  0  0  0   FALSE      NaN        NA       NA        NA
-## 8      8 24  1 25  0   FALSE     0.98      0.96 1.000000 0.9795918
-## 9      9 19  0 31  0   FALSE     1.00      1.00 1.000000 1.0000000
-## 10    10 25  0 25  0   FALSE     1.00      1.00 1.000000 1.0000000
 ```
 
 
 ``` r
-# Compute overall online classification metrics.
-print(sprintf("Precision=%.3f Recall=%.3f F1=%.3f Accuracy=%.3f", sim$summary$precision, sim$summary$recall, sim$summary$f1, sim$summary$accuracy))
+# Print the results of each batch and the batches where a drift was reported.
+results
 ```
 
 ```
-## [1] "Precision=0.994 Recall=0.846 F1=0.914 Accuracy=0.917"
+##    batch tp fp tn fn drifted accuracy precision    recall        f1
+## 1      1  0  0  0  0   FALSE      NaN        NA        NA        NA
+## 2      2  0  0  0  0   FALSE      NaN        NA        NA        NA
+## 3      3 25  3 19  3   FALSE     0.88 0.8928571 0.8928571 0.8928571
+## 4      4 25  2 21  2   FALSE     0.92 0.9259259 0.9259259 0.9259259
+## 5      5 21  3 26  0   FALSE     0.94 0.8750000 1.0000000 0.9333333
+## 6      6 25 25  0  0    TRUE     0.50 0.5000000 1.0000000 0.6666667
+## 7      7  0  0  0  0   FALSE      NaN        NA        NA        NA
+## 8      8 20  0 23  7   FALSE     0.86 1.0000000 0.7407407 0.8510638
+## 9      9 26  2 21  1   FALSE     0.94 0.9285714 0.9629630 0.9454545
+## 10    10 20  4 23  3   FALSE     0.86 0.8333333 0.8695652 0.8510638
 ```
 
 
 ``` r
-# Plot the stream and mark the batches where drift triggered retraining.
-plot(seq_len(nrow(df)), df[["serie"]], col = as.numeric(df[[target]]),
-     xlab = "Observation", ylab = "serie", main = "dfr_fastlr online prediction")
-abline(v = 250, col = "blue", lty = 2)
-for (b in sim$drifts) {
-  abline(v = b * batch_size, col = "red", lty = 2)
+# Calculate metrics
+print(paste("Precision", sim$summary$precision, "Recall", sim$summary$recall, "F1", sim$summary$f1,
+            "Accuracy", sim$summary$accuracy))
+```
+
+```
+## [1] "Precision 0.805970149253731 Recall 0.910112359550562 F1 0.854881266490765 Accuracy 0.842857142857143"
+```
+
+
+``` r
+# Show the detected drifts over each feature.
+for (feature in features) {
+  plot(seq_len(nrow(df)), df[[feature]], pch = 20, col = ifelse(df[[target]] == "TRUE", "red", "black"),
+       xlab = "", ylab = feature)
+  abline(v = 250, col = "blue", lty = 2)
+  for (drift_index in sim$drifts) {
+    abline(v = drift_index * batch_size, col = "red", lty = 3)
+  }
 }
 ```
 
-![plot of chunk unnamed-chunk-7](fig/dfr_fastlr/unnamed-chunk-7-1.png)
+![plot of chunk unnamed-chunk-10](fig/dfr_fastlr/unnamed-chunk-10-1.png)
+
+![plot of chunk unnamed-chunk-10](fig/dfr_fastlr/unnamed-chunk-10-2.png)
+
+
+``` r
+# Count the missing predictions: rows of each batch that the model could not classify
+# because it was not trained yet (initial warmup, or waiting for new data after a drift).
+missing <- batch_size - rowSums(results[, c("tp", "fp", "tn", "fn")])
+total <- nrow(results) * batch_size
+print(sprintf("Missing predictions: %d of %d (%.0f%%)", sum(missing), total, 100 * sum(missing) / total))
+```
+
+```
+## [1] "Missing predictions: 150 of 500 (30%)"
+```
+
+
+``` r
+# Plot the classification performance over time (accuracy of each batch). Grey areas are
+# batches with missing predictions; dotted red lines mark the detected drifts (retraining).
+plot(results$batch * batch_size, results$accuracy, type = "b", pch = 19, ylim = c(0, 1.05),
+     xlab = "Observation", ylab = "Batch accuracy",
+     main = sprintf("Missing predictions: %d of %d (%.0f%%)", sum(missing), total, 100 * sum(missing) / total))
+for (b in results$batch[missing > 0]) {
+  rect((b - 1) * batch_size, -1, b * batch_size, 2, col = grDevices::adjustcolor("grey", alpha.f = 0.3), border = NA)
+}
+abline(v = 250, col = "blue", lty = 2)
+for (drift_index in sim$drifts) {
+  abline(v = drift_index * batch_size, col = "red", lty = 3)
+}
+```
+
+![plot of chunk unnamed-chunk-12](fig/dfr_fastlr/unnamed-chunk-12-1.png)
+
+## Variance shift (`mv_vdp_real_drift`)
+
+The standard deviation of both features grows from 1 to 2 at observation 250.
+
+
+``` r
+# Load the stream with a variance shift and force the target as a factor.
+df <- st_drift_examples$mv_vdp_real_drift
+df[[target]] <- factor(df[[target]])
+slevels <- levels(df[[target]])
+```
+
+
+``` r
+# Plot the features, coloured by the target.
+for (feature in features) {
+  plot(seq_len(nrow(df)), df[[feature]], pch = 20, col = ifelse(df[[target]] == "TRUE", "red", "black"),
+       xlab = "", ylab = feature)
+}
+```
+
+![plot of chunk unnamed-chunk-14](fig/dfr_fastlr/unnamed-chunk-14-1.png)
+
+![plot of chunk unnamed-chunk-14](fig/dfr_fastlr/unnamed-chunk-14-2.png)
+
+
+``` r
+# Instantiate the FastLR detector.
+drifter <- dfr_fastlr(tau = 4, eps = 0.1)
+
+# Define the adp_retrain model
+model <- adp_retrain(
+  model = cla_knn(target, slevels, k = 1),  # 1-nearest-neighbour classifier (same predictions in R and Python)
+  drift_method = drifter,  # Using the FastLR detector
+  norm_class = nrm_memory(norm_class = minmax()),  # Normalization with minmax
+  warmup_size = warmup_size,  # Warmup size used to train models
+  incremental_memory = FALSE,  # Do not force retrain in each batch
+  class_balance = "inactive",  # No class balancing
+  target_uni_drifter = FALSE,  # Uses each features individually
+  active_warmup = FALSE,  # Only trains when warmup_size rows are available
+  verbose = TRUE  # Shows status messages
+)
+```
+
+
+``` r
+# Simulation
+sim <- fit(stream_prediction(model, features = features, target = target, batch_size = batch_size, th = th), df)
+```
+
+```
+## adp_retrain detected a drift, discarding old data
+```
+
+``` r
+results <- sim$results[, setdiff(names(sim$results), "elapsed")]
+```
+
+
+``` r
+# Print the results of each batch and the batches where a drift was reported.
+results
+```
+
+```
+##    batch tp fp tn fn drifted accuracy precision    recall        f1
+## 1      1  0  0  0  0   FALSE      NaN        NA        NA        NA
+## 2      2  0  0  0  0   FALSE      NaN        NA        NA        NA
+## 3      3 25  3 19  3   FALSE     0.88 0.8928571 0.8928571 0.8928571
+## 4      4 25  2 21  2   FALSE     0.92 0.9259259 0.9259259 0.9259259
+## 5      5 21  3 26  0   FALSE     0.94 0.8750000 1.0000000 0.9333333
+## 6      6 12 11 14 13    TRUE     0.52 0.5217391 0.4800000 0.5000000
+## 7      7  0  0  0  0   FALSE      NaN        NA        NA        NA
+## 8      8 17  9 14 10   FALSE     0.62 0.6538462 0.6296296 0.6415094
+## 9      9 11 13 10 16   FALSE     0.42 0.4583333 0.4074074 0.4313725
+## 10    10  9 16 11 14   FALSE     0.40 0.3600000 0.3913043 0.3750000
+```
+
+
+``` r
+# Calculate metrics
+print(paste("Precision", sim$summary$precision, "Recall", sim$summary$recall, "F1", sim$summary$f1,
+            "Accuracy", sim$summary$accuracy))
+```
+
+```
+## [1] "Precision 0.677966101694915 Recall 0.674157303370786 F1 0.676056338028169 Accuracy 0.671428571428571"
+```
+
+
+``` r
+# Show the detected drifts over each feature.
+for (feature in features) {
+  plot(seq_len(nrow(df)), df[[feature]], pch = 20, col = ifelse(df[[target]] == "TRUE", "red", "black"),
+       xlab = "", ylab = feature)
+  abline(v = 250, col = "blue", lty = 2)
+  for (drift_index in sim$drifts) {
+    abline(v = drift_index * batch_size, col = "red", lty = 3)
+  }
+}
+```
+
+![plot of chunk unnamed-chunk-19](fig/dfr_fastlr/unnamed-chunk-19-1.png)
+
+![plot of chunk unnamed-chunk-19](fig/dfr_fastlr/unnamed-chunk-19-2.png)
+
+
+``` r
+# Count the missing predictions: rows of each batch that the model could not classify
+# because it was not trained yet (initial warmup, or waiting for new data after a drift).
+missing <- batch_size - rowSums(results[, c("tp", "fp", "tn", "fn")])
+total <- nrow(results) * batch_size
+print(sprintf("Missing predictions: %d of %d (%.0f%%)", sum(missing), total, 100 * sum(missing) / total))
+```
+
+```
+## [1] "Missing predictions: 150 of 500 (30%)"
+```
+
+
+``` r
+# Plot the classification performance over time (accuracy of each batch). Grey areas are
+# batches with missing predictions; dotted red lines mark the detected drifts (retraining).
+plot(results$batch * batch_size, results$accuracy, type = "b", pch = 19, ylim = c(0, 1.05),
+     xlab = "Observation", ylab = "Batch accuracy",
+     main = sprintf("Missing predictions: %d of %d (%.0f%%)", sum(missing), total, 100 * sum(missing) / total))
+for (b in results$batch[missing > 0]) {
+  rect((b - 1) * batch_size, -1, b * batch_size, 2, col = grDevices::adjustcolor("grey", alpha.f = 0.3), border = NA)
+}
+abline(v = 250, col = "blue", lty = 2)
+for (drift_index in sim$drifts) {
+  abline(v = drift_index * batch_size, col = "red", lty = 3)
+}
+```
+
+![plot of chunk unnamed-chunk-21](fig/dfr_fastlr/unnamed-chunk-21-1.png)
 
 
 ``` r
@@ -134,6 +325,6 @@ print(paste("Successfull run at", Sys.time()))
 ```
 
 ```
-## [1] "Successfull run at 2026-12-02 15:54:36.718557"
+## [1] "Successfull run at 2026-12-06 16:49:38.225594"
 ```
 
