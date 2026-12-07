@@ -42,9 +42,9 @@ Detectors that monitor the distribution of the observed features
   : Autoencoder-Based Drift Detection method
 - [`dfr_kldist()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_kldist.md)
   : KL Distance method
-- [`dfr_multi_criteria()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_multi_criteria.md)
+- [`dfr_crisp()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_crisp.md)
   : Multi Criteria Drifter sub-class
-- [`dfr_ensemble()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_ensemble.md)
+- [`dfr_fedd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_fedd.md)
   : Ensemble drift detector (CEDD and FEDD)
 - [`ensemble_vote()`](https://cefet-rj-dal.github.io/heimdall/reference/ensemble_vote.md)
   : Ensemble vote over detection series
@@ -109,6 +109,8 @@ Unsupervised detector on the mimicking error of a student classifier
 
 - [`dfr_studd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_studd.md)
   : Student-Teacher Unsupervised Drift Detection (STUDD)
+- [`drifter_input(`*`<dfr_studd>`*`)`](https://cefet-rj-dal.github.io/heimdall/reference/drifter_input.dfr_studd.md)
+  : Drifter monitoring input of STUDD
 
 ## Online Kolmogorov-Smirnov test (GreedyKS)
 
@@ -257,6 +259,19 @@ the drifting monitored ones (Szűcs and Németh, 2025).
   : Predict with REMIND
 - [`drift_step()`](https://cefet-rj-dal.github.io/heimdall/reference/drift_step.md)
   : Run the drift detector on a batch
+
+## Stream evaluation
+
+Stream runners for concept-drift detection and prequential prediction.
+
+- [`stream_detection()`](https://cefet-rj-dal.github.io/heimdall/reference/stream_detection.md)
+  : Stream simulator for drift detection
+- [`fit(`*`<stream_detection>`*`)`](https://cefet-rj-dal.github.io/heimdall/reference/fit.stream_detection.md)
+  : Run a detection stream
+- [`stream_prediction()`](https://cefet-rj-dal.github.io/heimdall/reference/stream_prediction.md)
+  : Stream simulator for online prediction
+- [`fit(`*`<stream_prediction>`*`)`](https://cefet-rj-dal.github.io/heimdall/reference/fit.stream_prediction.md)
+  : Run an online-prediction stream
 
 ## Concept management
 

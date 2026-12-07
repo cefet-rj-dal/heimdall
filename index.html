@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">heimdall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.707</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.727</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -216,7 +216,7 @@
 <tbody>
 <tr>
 <td>
-<code><a href="reference/dfr_ensemble.html">dfr_ensemble()</a></code> (CEDD / FEDD)</td>
+<code><a href="reference/dfr_fedd.html">dfr_fedd()</a></code> (CEDD / FEDD)</td>
 <td>Giusti Tavares et al. (2025), IJCNN</td>
 <td>The published member detections on 3W are combined: the crisp ensembles match the reference files exactly (28 of 28 examples), and Table IV is reproduced within 0.01</td>
 <td>Members vote with the EFER, majority or threshold rule; FEDD gives each detection a triangular fuzzy score over a tolerance k</td>
@@ -404,7 +404,7 @@
 <td>2026-11-16</td>
 <td><code>0079de3</code></td>
 <td>
-<code><a href="reference/dfr_mcd.html">dfr_mcd()</a></code>, <code><a href="reference/dfr_psi.html">dfr_psi()</a></code>, <code><a href="reference/dfr_ensemble.html">dfr_ensemble()</a></code>
+<code><a href="reference/dfr_mcd.html">dfr_mcd()</a></code>, <code><a href="reference/dfr_psi.html">dfr_psi()</a></code>, <code><a href="reference/dfr_fedd.html">dfr_fedd()</a></code>
 </td>
 </tr>
 <tr>
@@ -633,12 +633,12 @@
 <code>score</code>, <code>drift</code>: aggregated Wasserstein/MMD score across ensemble members</td>
 </tr>
 <tr>
-<td><code><a href="reference/dfr_ensemble.html">dfr_ensemble()</a></code></td>
+<td><code><a href="reference/dfr_fedd.html">dfr_fedd()</a></code></td>
 <td>combined</td>
 <td>member detections and crisp/fuzzy ensemble vote</td>
 </tr>
 <tr>
-<td><code><a href="reference/dfr_multi_criteria.html">dfr_multi_criteria()</a></code></td>
+<td><code><a href="reference/dfr_crisp.html">dfr_crisp()</a></code></td>
 <td>combined</td>
 <td>one logical column per drifter in <code>drifter_list</code>, with its decision on that observation</td>
 </tr>
@@ -661,13 +661,13 @@
 <li>univariate detectors (<code><a href="reference/dfr_adwin.html">dfr_adwin()</a></code>, <code><a href="reference/dfr_greedyks.html">dfr_greedyks()</a></code>, <code><a href="reference/dfr_page_hinkley.html">dfr_page_hinkley()</a></code>, <code><a href="reference/dfr_kswin.html">dfr_kswin()</a></code>, <code><a href="reference/dfr_lbdd.html">dfr_lbdd()</a></code>, <code><a href="reference/dfr_mcdd.html">dfr_mcdd()</a></code>, <code><a href="reference/dfr_onlinebcp.html">dfr_onlinebcp()</a></code>) take a single column name;</li>
 <li>multivariate detectors (<code><a href="reference/dfr_kldist.html">dfr_kldist()</a></code>, <code><a href="reference/dfr_aedd.html">dfr_aedd()</a></code>, <code><a href="reference/dfr_cosine.html">dfr_cosine()</a></code>, <code><a href="reference/dfr_dde.html">dfr_dde()</a></code>, <code><a href="reference/dfr_eikmeans.html">dfr_eikmeans()</a></code>, <code><a href="reference/dfr_iks.html">dfr_iks()</a></code>, <code><a href="reference/dfr_llr2.html">dfr_llr2()</a></code>, <code><a href="reference/dfr_mcd.html">dfr_mcd()</a></code>, <code><a href="reference/dfr_mmqt.html">dfr_mmqt()</a></code>, <code><a href="reference/dfr_padd.html">dfr_padd()</a></code>, <code><a href="reference/dfr_psi.html">dfr_psi()</a></code>, <code><a href="reference/dfr_qts.html">dfr_qts()</a></code>) take one or more column names, and monitor every numeric column when <code>target_feat</code> is <code>NULL</code>.</li>
 </ul>
-<p>Inside <code><a href="reference/adp_retrain.html">adp_retrain()</a></code> and <code><a href="reference/dfr_multi_criteria.html">dfr_multi_criteria()</a></code>, a univariate detector without a <code>target_feat</code> receives the mean of each row. In <code><a href="reference/adp_retrain.html">adp_retrain()</a></code>, column names refer to the one-hot encoded, normalized columns, so numeric columns keep their names.</p>
+<p>Inside <code><a href="reference/adp_retrain.html">adp_retrain()</a></code> and <code><a href="reference/dfr_crisp.html">dfr_crisp()</a></code>, a univariate detector without a <code>target_feat</code> receives the mean of each row. In <code><a href="reference/adp_retrain.html">adp_retrain()</a></code>, column names refer to the one-hot encoded, normalized columns, so numeric columns keep their names.</p>
 <hr>
 </div>
 <div class="section level2">
 <h2 id="what-each-detector-cannot-see">What each detector cannot see<a class="anchor" aria-label="anchor" href="#what-each-detector-cannot-see"></a>
 </h2>
-<p>Each detector is blind to some kinds of change. Combine detectors with <code><a href="reference/dfr_multi_criteria.html">dfr_multi_criteria()</a></code> when several kinds of change matter.</p>
+<p>Each detector is blind to some kinds of change. Combine detectors with <code><a href="reference/dfr_crisp.html">dfr_crisp()</a></code> when several kinds of change matter.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -785,9 +785,8 @@
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"heimdall"</span><span class="op">)</span></span></code></pre></div>
 <p>You can install the development version directly from GitHub:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># install.packages("devtools")</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://devtools.r-lib.org/" class="external-link">devtools</a></span><span class="op">)</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"cefet-rj-dal/heimdall"</span>, force <span class="op">=</span> <span class="cn">TRUE</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"cefet-rj-dal/heimdall"</span><span class="op">)</span></span></code></pre></div>
 <hr>
 </div>
 <div class="section level2">

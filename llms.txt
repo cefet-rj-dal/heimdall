@@ -74,7 +74,7 @@ one folder per detector.
 
 | Detector | Proposed in | Validation | How it works | Drift |
 |----|----|----|----|----|
-| [`dfr_ensemble()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_ensemble.md) (CEDD / FEDD) | Giusti Tavares et al. (2025), IJCNN | The published member detections on 3W are combined: the crisp ensembles match the reference files exactly (28 of 28 examples), and Table IV is reproduced within 0.01 | Members vote with the EFER, majority or threshold rule; FEDD gives each detection a triangular fuzzy score over a tolerance k | Depends on the members |
+| [`dfr_fedd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_fedd.md) (CEDD / FEDD) | Giusti Tavares et al. (2025), IJCNN | The published member detections on 3W are combined: the crisp ensembles match the reference files exactly (28 of 28 examples), and Table IV is reproduced within 0.01 | Members vote with the EFER, majority or threshold rule; FEDD gives each detection a triangular fuzzy score over a tolerance k | Depends on the members |
 | [`dfr_mmqt()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mmqt.md) | Stucchi et al. (2023), *IEEE TNNLS* | QuantTree port identical to the reference code; MMQT written from the paper (not in the reference repository). FPR kept at 5% on synthetic data; CWRU bearing results of Table VI reproduced | Batch-wise test with one QuantTree histogram per modality (found by k-means); each batch is tested against its closest modality | Virtual |
 | [`dfr_eikmeans()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_eikmeans.md) | Liu, Lu & Zhang (2021), *IEEE Trans. Cybernetics* | Equivalent to the reference code (16,000 of 16,000 decisions identical); Tables III-V and X-XI reproduced | Equal-intensity k-means partition of the training data; chi-square test on the bin counts of each window | Virtual |
 | [`dfr_mcd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mcd.md) (MCD-DD) | Wan, Liang & Yoon (2024), KDD | Step-by-step trace against the reference within 1e-14 (encoder, gradients, Adam, decisions); Table 2 matches the reference on 6 of 7 synthetic data sets | Contrastive encoder of sample sets of sub-windows; drift when the discrepancy between consecutive sub-window concepts exceeds a learned quantile | Virtual |
@@ -105,7 +105,7 @@ commit of its source file in the repository.
 | 2024-06-20 | `ecc4970` | [`dfr_lbdd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_lbdd.md), [`dfr_mcdd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mcdd.md) |
 | 2024-08-21 | `8798455` | [`dfr_aedd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_aedd.md) |
 | 2026-11-16 | `27c1d54` | [`dfr_mmqt()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mmqt.md), [`dfr_eikmeans()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_eikmeans.md) |
-| 2026-11-16 | `0079de3` | [`dfr_mcd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mcd.md), [`dfr_psi()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_psi.md), [`dfr_ensemble()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_ensemble.md) |
+| 2026-11-16 | `0079de3` | [`dfr_mcd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_mcd.md), [`dfr_psi()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_psi.md), [`dfr_fedd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_fedd.md) |
 | 2026-11-16 | `1fb1194` | [`dfr_dde()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_dde.md), [`dfr_proton()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_proton.md), [`dfr_qts()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_qts.md) |
 | 2026-11-17 | `03be450` | [`dfr_indid()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_indid.md), [`dfr_llr2()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_llr2.md), [`dfr_onlinebcp()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_onlinebcp.md) |
 | 2026-11-20 | `d8fe9b9` | [`dfr_cosine()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_cosine.md), [`dfr_padd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_padd.md), [`dfr_studd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_studd.md), [`dfr_wwaggr()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_wwaggr.md) |
@@ -161,8 +161,8 @@ the model is retrained).
 | [`dfr_proton()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_proton.md) | OOD / VLM | `score`, `base_score`, `proto_score`, `alpha`, `variance`, `calibrated`, `class`, `enqueued` |
 | [`dfr_studd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_studd.md) | student-teacher | `teacher`, `student`, `error`, `statistic`, `drift`: predictions, mimicking error and detector output |
 | [`dfr_wwaggr()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_wwaggr.md) | deep ensemble | `score`, `drift`: aggregated Wasserstein/MMD score across ensemble members |
-| [`dfr_ensemble()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_ensemble.md) | combined | member detections and crisp/fuzzy ensemble vote |
-| [`dfr_multi_criteria()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_multi_criteria.md) | combined | one logical column per drifter in `drifter_list`, with its decision on that observation |
+| [`dfr_fedd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_fedd.md) | combined | member detections and crisp/fuzzy ensemble vote |
+| [`dfr_crisp()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_crisp.md) | combined | one logical column per drifter in `drifter_list`, with its decision on that observation |
 | [`dfr_inactive()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_inactive.md), [`dfr_passive()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_passive.md) | baseline | no columns: they monitor nothing |
 
 ------------------------------------------------------------------------
@@ -200,7 +200,7 @@ Every distribution-based detector selects its input through
 Inside
 [`adp_retrain()`](https://cefet-rj-dal.github.io/heimdall/reference/adp_retrain.md)
 and
-[`dfr_multi_criteria()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_multi_criteria.md),
+[`dfr_crisp()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_crisp.md),
 a univariate detector without a `target_feat` receives the mean of each
 row. In
 [`adp_retrain()`](https://cefet-rj-dal.github.io/heimdall/reference/adp_retrain.md),
@@ -212,7 +212,7 @@ numeric columns keep their names.
 ## What each detector cannot see
 
 Each detector is blind to some kinds of change. Combine detectors with
-[`dfr_multi_criteria()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_multi_criteria.md)
+[`dfr_crisp()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_crisp.md)
 when several kinds of change matter.
 
 | Drifter | Reacts to | Does not see |
@@ -297,9 +297,8 @@ You can install the development version directly from GitHub:
 
 ``` r
 
-# install.packages("devtools")
-library(devtools)
-devtools::install_github("cefet-rj-dal/heimdall", force = TRUE, upgrade = "never")
+# install.packages("pak")
+pak::pak("cefet-rj-dal/heimdall")
 ```
 
 ------------------------------------------------------------------------
@@ -364,9 +363,9 @@ Detectors that monitor the distribution of the observed features
   : Autoencoder-Based Drift Detection method
 - [`dfr_kldist()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_kldist.md)
   : KL Distance method
-- [`dfr_multi_criteria()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_multi_criteria.md)
+- [`dfr_crisp()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_crisp.md)
   : Multi Criteria Drifter sub-class
-- [`dfr_ensemble()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_ensemble.md)
+- [`dfr_fedd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_fedd.md)
   : Ensemble drift detector (CEDD and FEDD)
 - [`ensemble_vote()`](https://cefet-rj-dal.github.io/heimdall/reference/ensemble_vote.md)
   : Ensemble vote over detection series
@@ -431,6 +430,8 @@ Unsupervised detector on the mimicking error of a student classifier
 
 - [`dfr_studd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_studd.md)
   : Student-Teacher Unsupervised Drift Detection (STUDD)
+- [`drifter_input(`*`<dfr_studd>`*`)`](https://cefet-rj-dal.github.io/heimdall/reference/drifter_input.dfr_studd.md)
+  : Drifter monitoring input of STUDD
 
 ## Online Kolmogorov-Smirnov test (GreedyKS)
 
@@ -579,6 +580,19 @@ the drifting monitored ones (Szűcs and Németh, 2025).
   : Predict with REMIND
 - [`drift_step()`](https://cefet-rj-dal.github.io/heimdall/reference/drift_step.md)
   : Run the drift detector on a batch
+
+## Stream evaluation
+
+Stream runners for concept-drift detection and prequential prediction.
+
+- [`stream_detection()`](https://cefet-rj-dal.github.io/heimdall/reference/stream_detection.md)
+  : Stream simulator for drift detection
+- [`fit(`*`<stream_detection>`*`)`](https://cefet-rj-dal.github.io/heimdall/reference/fit.stream_detection.md)
+  : Run a detection stream
+- [`stream_prediction()`](https://cefet-rj-dal.github.io/heimdall/reference/stream_prediction.md)
+  : Stream simulator for online prediction
+- [`fit(`*`<stream_prediction>`*`)`](https://cefet-rj-dal.github.io/heimdall/reference/fit.stream_prediction.md)
+  : Run an online-prediction stream
 
 ## Concept management
 

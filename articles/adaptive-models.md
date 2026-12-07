@@ -130,7 +130,7 @@ decides what to feed the detector from its class:
 - multivariate detectors
   ([`dfr_aedd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_aedd.md))
   and
-  [`dfr_multi_criteria()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_multi_criteria.md)
+  [`dfr_crisp()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_crisp.md)
   receive all the normalized features.
 
 In the stream above the inputs never change, so only an error-based

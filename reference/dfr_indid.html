@@ -17,7 +17,7 @@ features)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">heimdall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.707</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.727</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,7 +60,13 @@ features).</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">dfr_indid</span><span class="op">(</span><span class="va">model</span>, threshold <span class="op">=</span> <span class="fl">0.5</span>, target_feat <span class="op">=</span> <span class="cn">NULL</span>, horizon <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">dfr_indid</span><span class="op">(</span></span>
+<span>  <span class="va">model</span>,</span>
+<span>  threshold <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>  target_feat <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  horizon <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  reference_size <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -86,6 +92,17 @@ numeric column when the model has none.</p></dd>
 observations, so that the stream is read as consecutive sequences of the
 training length (<code>model$seq_len</code> is a natural choice). <code>NULL</code> (default) never
 resets it except after a drift.</p></dd>
+
+
+<dt id="arg-reference-size">reference_size<a class="anchor" aria-label="anchor" href="#arg-reference-size"></a></dt>
+<dd><p>If set, the number of observations collected after
+each reset (at the start and after every drift) to estimate the mean and
+standard deviation of each feature in the current regime. These
+observations are not scored (<code>probability</code> is <code>NA</code>); the later ones are
+standardized with these statistics before entering the network, so the
+regime that follows a drift becomes the new normal. Train the model on
+standardized sequences when using it. <code>NULL</code> (default) feeds the raw
+observations.</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">heimdall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.707</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.727</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -119,50 +119,83 @@ instead of being imputed.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Load Heimdall and the example data stream.</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Load Heimdall and the built-in synthetic data streams.</span></span></span>
+<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://cefet-rj-dal.github.io/daltoolbox/" class="external-link">daltoolbox</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://cefet-rj-dal.github.io/heimdall/">heimdall</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Fix the seed to keep the example reproducible.</span></span></span>
+<span class="r-in"><span><span class="co"># Fix the seed to make the example reproducible.</span></span></span>
 <span class="r-in"><span><span class="va">seed</span> <span class="op">&lt;-</span> <span class="fl">1</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="va">seed</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Load the univariate stream monitored in this walkthrough.</span></span></span>
+<span class="r-in"><span><span class="co"># Load the synthetic streams and choose the monitored features.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">st_drift_examples</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">serie</span> <span class="op">&lt;-</span> <span class="va">st_drift_examples</span><span class="op">$</span><span class="va">uv_virtual_drift</span></span></span>
+<span class="r-in"><span><span class="va">features</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"serie1"</span>, <span class="st">"serie2"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Plot the monitored numeric signal before detection.</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span>x<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">serie</span><span class="op">)</span><span class="op">)</span>, y<span class="op">=</span><span class="va">serie</span><span class="op">$</span><span class="va">serie</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Load the stream with a mean shift.</span></span></span>
+<span class="r-in"><span><span class="va">data</span> <span class="op">&lt;-</span> <span class="va">st_drift_examples</span><span class="op">$</span><span class="va">mv_vct_real_drift</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Instantiate the KL-divergence-based detector.</span></span></span>
-<span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">dfr_kldist</span><span class="op">(</span>window_size<span class="op">=</span><span class="fl">100</span>, threshold<span class="op">=</span><span class="fl">0.10</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Update the detector sequentially and store drift alarms.</span></span></span>
-<span class="r-in"><span><span class="va">detection</span> <span class="op">&lt;-</span> <span class="cn">NULL</span></span></span>
-<span class="r-in"><span><span class="va">output</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>obj<span class="op">=</span><span class="va">model</span>, drift<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">serie</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">{</span></span></span>
-<span class="r-in"><span>  <span class="va">output</span> <span class="op">&lt;-</span> <span class="fu"><a href="update_state.html">update_state</a></span><span class="op">(</span><span class="va">output</span><span class="op">$</span><span class="va">obj</span>, <span class="va">serie</span><span class="op">[</span><span class="va">i</span>, <span class="st">'serie'</span>, drop<span class="op">=</span><span class="cn">FALSE</span><span class="op">]</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="kw">if</span> <span class="op">(</span><span class="va">output</span><span class="op">$</span><span class="va">drift</span><span class="op">)</span><span class="op">{</span></span></span>
-<span class="r-in"><span>    <span class="va">type</span> <span class="op">&lt;-</span> <span class="st">'drift'</span></span></span>
-<span class="r-in"><span>    <span class="va">output</span><span class="op">$</span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="reset_state.html">reset_state</a></span><span class="op">(</span><span class="va">output</span><span class="op">$</span><span class="va">obj</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>    <span class="va">type</span> <span class="op">&lt;-</span> <span class="st">''</span></span></span>
-<span class="r-in"><span>  <span class="op">}</span></span></span>
-<span class="r-in"><span>  <span class="va">detection</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">detection</span>, <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>idx<span class="op">=</span><span class="va">i</span>, event<span class="op">=</span><span class="va">output</span><span class="op">$</span><span class="va">drift</span>, type<span class="op">=</span><span class="va">type</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Print the points where KLDIST detected drift.</span></span></span>
-<span class="r-in"><span><span class="va">detection</span><span class="op">[</span><span class="va">detection</span><span class="op">$</span><span class="va">type</span> <span class="op">==</span> <span class="st">'drift'</span>,<span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     idx event  type</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 145 145  TRUE drift</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 245 245  TRUE drift</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 345 345  TRUE drift</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 445 445  TRUE drift</span>
-<span class="r-in"><span><span class="co"># Overlay the detected drifts on the original numeric stream.</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span>x<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">serie</span><span class="op">)</span><span class="op">)</span>, y<span class="op">=</span><span class="va">serie</span><span class="op">$</span><span class="va">serie</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="kw">for</span> <span class="op">(</span><span class="va">drift_index</span> <span class="kw">in</span> <span class="va">detection</span><span class="op">[</span><span class="va">detection</span><span class="op">$</span><span class="va">type</span> <span class="op">==</span> <span class="st">'drift'</span>, <span class="st">'idx'</span><span class="op">]</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>v<span class="op">=</span><span class="va">drift_index</span>, col<span class="op">=</span><span class="st">'red'</span>, lty<span class="op">=</span><span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Plot the features monitored by KLDIST.</span></span></span>
+<span class="r-in"><span><span class="kw">for</span> <span class="op">(</span><span class="va">feature</span> <span class="kw">in</span> <span class="va">features</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span><span class="op">)</span>, <span class="va">data</span><span class="op">[[</span><span class="va">feature</span><span class="op">]</span><span class="op">]</span>, xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="va">feature</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="dfr_kldist-1.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="dfr_kldist-2.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Instantiate the KLDIST detector.</span></span></span>
+<span class="r-in"><span><span class="co"># Compare windows of 100 rows using histograms with 10 bins.</span></span></span>
+<span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">dfr_kldist</span><span class="op">(</span>window_size <span class="op">=</span> <span class="fl">100</span>, threshold <span class="op">=</span> <span class="fl">0.1</span>, breaks <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Process the stream sequentially and store the drift alarms.</span></span></span>
+<span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/daltoolbox/man/fit.html" class="external-link">fit</a></span><span class="op">(</span><span class="fu"><a href="stream_detection.html">stream_detection</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span>, <span class="va">data</span><span class="op">[</span>, <span class="va">features</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">detection</span> <span class="op">&lt;-</span> <span class="va">sim</span><span class="op">$</span><span class="va">events</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Print the positions where KLDIST detected drift.</span></span></span>
+<span class="r-in"><span><span class="va">detection</span><span class="op">[</span><span class="va">detection</span><span class="op">$</span><span class="va">type</span> <span class="op">==</span> <span class="st">"drift"</span>, <span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     idx event  type</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 261 261  TRUE drift</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Show the detected drifts over each monitored feature.</span></span></span>
+<span class="r-in"><span><span class="kw">for</span> <span class="op">(</span><span class="va">feature</span> <span class="kw">in</span> <span class="va">features</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span><span class="op">)</span>, <span class="va">data</span><span class="op">[[</span><span class="va">feature</span><span class="op">]</span><span class="op">]</span>, xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="va">feature</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="kw">for</span> <span class="op">(</span><span class="va">drift_index</span> <span class="kw">in</span> <span class="va">detection</span><span class="op">[</span><span class="va">detection</span><span class="op">$</span><span class="va">type</span> <span class="op">==</span> <span class="st">"drift"</span>, <span class="st">"idx"</span><span class="op">]</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">drift_index</span>, col <span class="op">=</span> <span class="st">"red"</span>, lty <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">}</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-plt img"><img src="dfr_kldist-3.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="dfr_kldist-4.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Load the stream with a variance shift.</span></span></span>
+<span class="r-in"><span><span class="va">data</span> <span class="op">&lt;-</span> <span class="va">st_drift_examples</span><span class="op">$</span><span class="va">mv_vdp_real_drift</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Plot the features monitored by KLDIST.</span></span></span>
+<span class="r-in"><span><span class="kw">for</span> <span class="op">(</span><span class="va">feature</span> <span class="kw">in</span> <span class="va">features</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span><span class="op">)</span>, <span class="va">data</span><span class="op">[[</span><span class="va">feature</span><span class="op">]</span><span class="op">]</span>, xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="va">feature</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-plt img"><img src="dfr_kldist-5.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="dfr_kldist-6.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Instantiate the KLDIST detector.</span></span></span>
+<span class="r-in"><span><span class="co"># Compare windows of 100 rows using histograms with 10 bins.</span></span></span>
+<span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">dfr_kldist</span><span class="op">(</span>window_size <span class="op">=</span> <span class="fl">100</span>, threshold <span class="op">=</span> <span class="fl">0.1</span>, breaks <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Process the stream sequentially and store the drift alarms.</span></span></span>
+<span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/daltoolbox/man/fit.html" class="external-link">fit</a></span><span class="op">(</span><span class="fu"><a href="stream_detection.html">stream_detection</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span>, <span class="va">data</span><span class="op">[</span>, <span class="va">features</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">detection</span> <span class="op">&lt;-</span> <span class="va">sim</span><span class="op">$</span><span class="va">events</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Print the positions where KLDIST detected drift.</span></span></span>
+<span class="r-in"><span><span class="va">detection</span><span class="op">[</span><span class="va">detection</span><span class="op">$</span><span class="va">type</span> <span class="op">==</span> <span class="st">"drift"</span>, <span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     idx event  type</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 298 298  TRUE drift</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Show the detected drifts over each monitored feature.</span></span></span>
+<span class="r-in"><span><span class="kw">for</span> <span class="op">(</span><span class="va">feature</span> <span class="kw">in</span> <span class="va">features</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span><span class="op">)</span>, <span class="va">data</span><span class="op">[[</span><span class="va">feature</span><span class="op">]</span><span class="op">]</span>, xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="va">feature</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="kw">for</span> <span class="op">(</span><span class="va">drift_index</span> <span class="kw">in</span> <span class="va">detection</span><span class="op">[</span><span class="va">detection</span><span class="op">$</span><span class="va">type</span> <span class="op">==</span> <span class="st">"drift"</span>, <span class="st">"idx"</span><span class="op">]</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">drift_index</span>, col <span class="op">=</span> <span class="st">"red"</span>, lty <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">}</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-plt img"><img src="dfr_kldist-7.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="dfr_kldist-8.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

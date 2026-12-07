@@ -137,5 +137,5 @@ IEEE International Conference on Data Mining Workshops (ICDMW)*.
 ``` r
 # Training an autoencoder is too slow for an inline example. A rendered
 # walkthrough is available at
-# https://github.com/cefet-rj-dal/heimdall/blob/main/examples/1_detection/dfr_aedd.md
+# https://github.com/cefet-rj-dal/heimdall/blob/main/examples/detection/multivariate/dfr_aedd.md
 ```

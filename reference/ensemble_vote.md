@@ -1,7 +1,7 @@
 # Ensemble vote over detection series
 
 Applies the voting of
-[`dfr_ensemble()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_ensemble.md)
+[`dfr_fedd()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_fedd.md)
 to detection series computed beforehand, one column per detector (crisp
 ensemble with `tolerance` \<= 1, fuzzy ensemble otherwise). This is how
 the paper combines its detectors.

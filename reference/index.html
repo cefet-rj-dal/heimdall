@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">heimdall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.707</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.727</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -165,14 +165,14 @@
 
         <dt>
 
-          <code><a href="dfr_multi_criteria.html">dfr_multi_criteria()</a></code>
+          <code><a href="dfr_crisp.html">dfr_crisp()</a></code>
 
         </dt>
         <dd>Multi Criteria Drifter sub-class</dd>
 
         <dt>
 
-          <code><a href="dfr_ensemble.html">dfr_ensemble()</a></code>
+          <code><a href="dfr_fedd.html">dfr_fedd()</a></code>
 
         </dt>
         <dd>Ensemble drift detector (CEDD and FEDD)</dd>
@@ -335,6 +335,13 @@
 
         </dt>
         <dd>Student-Teacher Unsupervised Drift Detection (STUDD)</dd>
+
+        <dt>
+
+          <code><a href="drifter_input.dfr_studd.html">drifter_input(<i>&lt;dfr_studd&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Drifter monitoring input of STUDD</dd>
       </dl></div><div class="section level2">
       <h2 id="online-kolmogorov-smirnov-test-greedyks-">Online Kolmogorov-Smirnov test (GreedyKS)<a class="anchor" aria-label="anchor" href="#online-kolmogorov-smirnov-test-greedyks-"></a></h2>
 
@@ -719,6 +726,43 @@
 
         </dt>
         <dd>Run the drift detector on a batch</dd>
+      </dl></div><div class="section level2">
+      <h2 id="stream-evaluation">Stream evaluation<a class="anchor" aria-label="anchor" href="#stream-evaluation"></a></h2>
+
+      <div class="section-desc"><p>Stream runners for concept-drift detection and prequential prediction.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="stream_detection.html">stream_detection()</a></code>
+
+        </dt>
+        <dd>Stream simulator for drift detection</dd>
+
+        <dt>
+
+          <code><a href="fit.stream_detection.html">fit(<i>&lt;stream_detection&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Run a detection stream</dd>
+
+        <dt>
+
+          <code><a href="stream_prediction.html">stream_prediction()</a></code>
+
+        </dt>
+        <dd>Stream simulator for online prediction</dd>
+
+        <dt>
+
+          <code><a href="fit.stream_prediction.html">fit(<i>&lt;stream_prediction&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Run an online-prediction stream</dd>
       </dl></div><div class="section level2">
       <h2 id="concept-management">Concept management<a class="anchor" aria-label="anchor" href="#concept-management"></a></h2>
 

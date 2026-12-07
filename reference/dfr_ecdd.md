@@ -51,46 +51,38 @@ drift. *Pattern Recognition Letters*, 33(2), 191-198.
 
 ``` r
 # Load Heimdall and the synthetic example stream.
+library(daltoolbox)
 library(heimdall)
 
 # Fix the seed for reproducibility.
 seed <- 1
 set.seed(seed)
 
-# Load the stream and derive the binary monitored signal.
+# Load the error stream: 1 = wrong prediction, 0 = correct prediction.
+# The error rate rises from about 10% to 50% at row 250 (real drift).
 data(st_drift_examples)
-data <- st_drift_examples$uv_virtual_drift
-data$prediction <- st_drift_examples$uv_virtual_drift$serie > 4
+data <- st_drift_examples$uv_error_real_drift
 
 # Plot the binary stream that ECDD will monitor.
-plot(x=seq_len(nrow(data)), y=data$prediction)
+plot(seq_len(nrow(data)), data$error, xlab = "", ylab = "error")
 
 
 # Instantiate the ECDD detector.
 model <- dfr_ecdd()
 
 # Update the detector sequentially and store the detected alarms.
-detection <- NULL
-output <- list(obj=model, drift=FALSE)
-for (i in seq_len(nrow(data))){
-  output <- update_state(output$obj, data$prediction[i])
-  if (output$drift){
-    type <- 'drift'
-    output$obj <- reset_state(output$obj)
-  } else {
-    type <- ''
-  }
-  detection <- rbind(detection, data.frame(idx=i, event=output$drift, type=type))
-}
+sim <- fit(stream_detection(model), data$error)
+detection <- sim$events
 
 # Print the drift points signaled by ECDD.
-detection[detection$type == 'drift',]
+detection[detection$type == "drift", ]
 #>     idx event  type
-#> 201 201  TRUE drift
+#> 253 253  TRUE drift
 
-# Overlay the alarms on the original numeric signal.
-plot(x=seq_len(nrow(data)), y=data$serie)
-for (drift_index in detection[detection$type == 'drift', 'idx']) {
-  abline(v=drift_index, col='red', lty=2)
+# Show the detected drifts over the rolling error rate (window of 30 rows).
+rolling_error <- stats::filter(data$error, rep(1 / 30, 30), sides = 1)
+plot(seq_len(nrow(data)), rolling_error, type = "l", xlab = "", ylab = "Rolling error rate")
+for (drift_index in detection[detection$type == "drift", "idx"]) {
+  abline(v = drift_index, col = "red", lty = 2)
 }
 ```

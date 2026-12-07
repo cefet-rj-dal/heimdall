@@ -11,7 +11,13 @@ concept drift** of those features).
 ## Usage
 
 ``` r
-dfr_indid(model, threshold = 0.5, target_feat = NULL, horizon = NULL)
+dfr_indid(
+  model,
+  threshold = 0.5,
+  target_feat = NULL,
+  horizon = NULL,
+  reference_size = NULL
+)
 ```
 
 ## Arguments
@@ -36,6 +42,17 @@ dfr_indid(model, threshold = 0.5, target_feat = NULL, horizon = NULL)
   observations, so that the stream is read as consecutive sequences of
   the training length (`model$seq_len` is a natural choice). `NULL`
   (default) never resets it except after a drift.
+
+- reference_size:
+
+  If set, the number of observations collected after each reset (at the
+  start and after every drift) to estimate the mean and standard
+  deviation of each feature in the current regime. These observations
+  are not scored (`probability` is `NA`); the later ones are
+  standardized with these statistics before entering the network, so the
+  regime that follows a drift becomes the new normal. Train the model on
+  standardized sequences when using it. `NULL` (default) feeds the raw
+  observations.
 
 ## Value
 

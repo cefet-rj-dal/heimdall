@@ -33,14 +33,15 @@
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_adwin.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_aedd.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_cosine.html</loc></url>
+<url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_crisp.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_cusum.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_dde.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_ddm.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_ecdd.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_eddm.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_eikmeans.html</loc></url>
-<url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_ensemble.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_fastlr.html</loc></url>
+<url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_fedd.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_greedyks.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_hddm.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_iks.html</loc></url>
@@ -53,7 +54,6 @@
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_mcd.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_mcdd.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_mmqt.html</loc></url>
-<url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_multi_criteria.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_onlinebcp.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_padd.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dfr_page_hinkley.html</loc></url>
@@ -67,6 +67,7 @@
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/drift_step.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/drift_workflow.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/drifter.html</loc></url>
+<url><loc>https://cefet-rj-dal.github.io/heimdall/reference/drifter_input.dfr_studd.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/drifter_input.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dsg_drift.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/dsg_mmd_test.html</loc></url>
@@ -88,6 +89,8 @@
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/f1_aggregate.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/fastlr_split.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/fit.drifter.html</loc></url>
+<url><loc>https://cefet-rj-dal.github.io/heimdall/reference/fit.stream_detection.html</loc></url>
+<url><loc>https://cefet-rj-dal.github.io/heimdall/reference/fit.stream_prediction.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/greedyks.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/iks.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/index.html</loc></url>
@@ -144,6 +147,8 @@
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/spbn.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/spbn_loglik.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/st_drift_examples.html</loc></url>
+<url><loc>https://cefet-rj-dal.github.io/heimdall/reference/stream_detection.html</loc></url>
+<url><loc>https://cefet-rj-dal.github.io/heimdall/reference/stream_prediction.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/train_incremental.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/train_retrain.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/heimdall/reference/train_static.html</loc></url>

@@ -143,7 +143,7 @@ model$drifted
 
 ## Combining detectors
 
-[`dfr_multi_criteria()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_multi_criteria.md)
+[`dfr_crisp()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_crisp.md)
 combines several distribution-based detectors. With `combination = "or"`
 any detector can raise the alarm, with `"and"` all of them must report a
 drift within `fuzzy_window` observations, and `"fuzzy"` weighs each
@@ -152,7 +152,7 @@ each detector.
 
 ``` r
 
-model <- dfr_multi_criteria(
+model <- dfr_crisp(
   drifter_list = list(adwin = dfr_adwin(), ph = dfr_page_hinkley()),
   combination = "or"
 )

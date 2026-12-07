@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">heimdall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.707</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.727</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -192,14 +192,14 @@ a drift happened anywhere in the batch.</p>
 <div class="section level2">
 <h2 id="combining-detectors">Combining detectors<a class="anchor" aria-label="anchor" href="#combining-detectors"></a>
 </h2>
-<p><code><a href="../reference/dfr_multi_criteria.html">dfr_multi_criteria()</a></code> combines several distribution-based
+<p><code><a href="../reference/dfr_crisp.html">dfr_crisp()</a></code> combines several distribution-based
 detectors. With <code>combination = "or"</code> any detector can raise
 the alarm, with <code>"and"</code> all of them must report a drift
 within <code>fuzzy_window</code> observations, and <code>"fuzzy"</code>
 weighs each detection by how recent it is. <code>model$detections</code>
 counts the alarms of each detector.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dfr_multi_criteria.html">dfr_multi_criteria</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dfr_crisp.html">dfr_crisp</a></span><span class="op">(</span></span>
 <span>  drifter_list <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>adwin <span class="op">=</span> <span class="fu"><a href="../reference/dfr_adwin.html">dfr_adwin</a></span><span class="op">(</span><span class="op">)</span>, ph <span class="op">=</span> <span class="fu"><a href="../reference/dfr_page_hinkley.html">dfr_page_hinkley</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  combination <span class="op">=</span> <span class="st">"or"</span></span>
 <span><span class="op">)</span></span>

@@ -19,7 +19,7 @@ detects changes of their distribution (virtual concept drift)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">heimdall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.707</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.727</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,7 +74,8 @@ detects changes of their distribution (<strong>virtual concept drift</strong>).<
 <span>  bandwidth <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  q <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  target_feat <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  horizon <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  horizon <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  reference_size <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -107,6 +108,16 @@ numeric column when it has none.</p></dd>
 <dd><p>If set, the members and the aggregation restart every
 <code>horizon</code> observations, so that the stream is read as consecutive sequences
 of the training length. <code>NULL</code> (default) restarts them only after a drift.</p></dd>
+
+
+<dt id="arg-reference-size">reference_size<a class="anchor" aria-label="anchor" href="#arg-reference-size"></a></dt>
+<dd><p>If set, the number of observations collected after
+each reset (at the start and after every drift) to estimate the mean and
+standard deviation of each feature in the current regime. These
+observations are not scored; the later ones are standardized with these
+statistics before entering the members, so the regime that follows a drift
+becomes the new normal. Train the members on standardized sequences when
+using it. <code>NULL</code> (default) feeds the raw observations.</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -8,7 +8,7 @@ and
 feed every detector family the same way, without branching on the
 detector's class. Each family implements its own method; a new detector
 inherits the right behaviour by belonging to a family (`error_based`,
-`dist_based`, `mv_dist_based`, `multi_criteria`) or falls back to the
+`dist_based`, `mv_dist_based`, `dfr_crisp`) or falls back to the
 default, which feeds the whole batch (this also covers the `dummy`
 baselines
 [`dfr_passive()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_passive.md)

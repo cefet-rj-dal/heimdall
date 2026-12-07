@@ -4,14 +4,14 @@ that model wrappers (such as adp_retrain() and adp_recurrent()) feed every detec
 family the same way, without branching on the detector's class. Each family
 implements its own method; a new detector inherits the right behaviour by
 belonging to a family (error_based, dist_based, mv_dist_based,
-multi_criteria) or falls back to the default, which feeds the whole batch
+dfr_crisp) or falls back to the default, which feeds the whole batch
 (this also covers the dummy baselines dfr_passive() and dfr_inactive(),
 whose own update_state() decides whether a drift is reported)."><meta property="og:description" content="Builds the signal a detector monitors from a prepared batch, so
 that model wrappers (such as adp_retrain() and adp_recurrent()) feed every detector
 family the same way, without branching on the detector's class. Each family
 implements its own method; a new detector inherits the right behaviour by
 belonging to a family (error_based, dist_based, mv_dist_based,
-multi_criteria) or falls back to the default, which feeds the whole batch
+dfr_crisp) or falls back to the default, which feeds the whole batch
 (this also covers the dummy baselines dfr_passive() and dfr_inactive(),
 whose own update_state() decides whether a drift is reported)."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -21,7 +21,7 @@ whose own update_state() decides whether a drift is reported)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">heimdall</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.707</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.727</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,7 +59,7 @@ that model wrappers (such as <code><a href="adp_retrain.html">adp_retrain()</a><
 family the same way, without branching on the detector's class. Each family
 implements its own method; a new detector inherits the right behaviour by
 belonging to a family (<code>error_based</code>, <code>dist_based</code>, <code>mv_dist_based</code>,
-<code>multi_criteria</code>) or falls back to the default, which feeds the whole batch
+<code>dfr_crisp</code>) or falls back to the default, which feeds the whole batch
 (this also covers the <code>dummy</code> baselines <code><a href="dfr_passive.html">dfr_passive()</a></code> and <code><a href="dfr_inactive.html">dfr_inactive()</a></code>,
 whose own <code><a href="update_state.html">update_state()</a></code> decides whether a drift is reported).</p>
     </div>
