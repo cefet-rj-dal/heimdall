@@ -34,7 +34,7 @@ Serve de **lado de referência** da paridade R↔Python que o `dalheimdall` est�
 - Instalação a partir do GitHub pelo padrão `pak` (`pak::pak("cefet-rj-dal/heimdall")`).
 - **Autoridade de documentação e paridade:** a documentação normativa de paridade
   (`../../pydaltoolbox/develop/parity.md` + `../../dalheimdall/develop/parity.md`) e de
-  documentação/auditoria (`../../dalheimdall/develop/documentation_authority.md`) é governada pela
+  documentação/auditoria (`../../dalheimdall/develop/parity.md` (§4)) é governada pela
   versão em Python.
 - **Versionamento conduzido pelo Python (Boeing):** o pacote Python (`dalheimdall`) lidera a
   sequência Boeing (sempre ao menos uma sequência à frente do R, salvo quando já adiante). A cada
