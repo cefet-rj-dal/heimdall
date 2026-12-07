@@ -3,7 +3,7 @@
 Somente o que vem a seguir. O pacote R **heimdall** (UFCIRJ, lab DAL — *Drift Adaptable Models*)
 é a base de detecção de *concept drift* e adaptação de modelos do ecossistema DAL; o port Python
 público é `dalheimdall`, que espelha suas classes e funções (ver
-`../../dalheimdall/develop/mapeamento.md`). Ao concluir um passo, registrar no histórico e
+`../../dalheimdall/develop/parity.md`). Ao concluir um passo, registrar no histórico e
 atualizar este arquivo.
 
 **Estado de partida:** `heimdall` **1.5.727** (em `origin/main`), com `UFCIRJ` como instituição.
@@ -14,7 +14,7 @@ Serve de **lado de referência** da paridade R↔Python que o `dalheimdall` est�
 - **Paridade R↔Python (Fase E):** o `heimdall` é o lado de referência da suíte de paridade que o
   `dalheimdall` monta do zero — referências geradas contra o checkout do R via
   `pkgload::load_all("c:/Git/dal/heimdall")`, conforme
-  `../../pydaltoolbox/develop/parity-uniformizacao.md` (Fase E) e `../../dalheimdall/develop/parity.md`.
+  `../../pydaltoolbox/develop/parity.md` (§11) e `../../dalheimdall/develop/parity.md`.
   Concluir o rollout às famílias restantes (janelas grandes / famílias diferidas), sempre casando
   correções nos dois lados.
 - **Submissão ao CRAN** (Eduardo faz): `heimdall 1.5.727`, com vignettes; `R CMD check --as-cran`
@@ -32,4 +32,12 @@ Serve de **lado de referência** da paridade R↔Python que o `dalheimdall` est�
 - Trabalhar em `main`, sem branches órfãs.
 - `devtools::document()` regenera `NAMESPACE`/`man`; rodar R de arquivo `.R` via `Rscript --vanilla`.
 - Instalação a partir do GitHub pelo padrão `pak` (`pak::pak("cefet-rj-dal/heimdall")`).
+- **Autoridade de documentação e paridade:** a documentação normativa de paridade
+  (`../../pydaltoolbox/develop/parity.md` + `../../dalheimdall/develop/parity.md`) e de
+  documentação/auditoria (`../../dalheimdall/develop/documentation_authority.md`) é governada pela
+  versão em Python.
+- **Versionamento conduzido pelo Python (Boeing):** o pacote Python (`dalheimdall`) lidera a
+  sequência Boeing (sempre ao menos uma sequência à frente do R, salvo quando já adiante). A cada
+  atualização do R no CRAN, a versão R sobe para igualar a versão Python vigente; o próximo avanço
+  volta a iniciar no Python.
 - Não publicar no CRAN, commitar ou fazer push sem autorização explícita do Eduardo.
