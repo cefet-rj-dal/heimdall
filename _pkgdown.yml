@@ -61,6 +61,7 @@ reference:
     desc: Unsupervised detector on the mimicking error of a student classifier (Cerqueira et al., 2023).
     contents:
       - dfr_studd
+      - drifter_input.dfr_studd
   - title: Online Kolmogorov-Smirnov test (GreedyKS)
     desc: One-sample KS test on arbitrarily large streams with a bucket sketch (Cardoso and Galeno, 2023).
     contents:
@@ -132,6 +133,13 @@ reference:
       - new_concept
       - predict.adp_recurrent
       - drift_step
+  - title: Stream evaluation
+    desc: Stream runners for concept-drift detection and prequential prediction.
+    contents:
+      - stream_detection
+      - fit.stream_detection
+      - stream_prediction
+      - fit.stream_prediction
   - title: Concept management
     contents:
       - selector
