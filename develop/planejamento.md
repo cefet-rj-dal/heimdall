@@ -11,14 +11,9 @@ Serve de **lado de referência** da paridade R↔Python que o `dalheimdall` est�
 
 ## Pendente
 
-- **Paridade R↔Python (Fase E):** o `heimdall` é o lado de referência da suíte de paridade que o
-  `dalheimdall` monta do zero — referências geradas contra o checkout do R via
-  `pkgload::load_all("c:/Git/dal/heimdall")`, conforme
-  `../../pydaltoolbox/develop/parity.md` (§11) e `../../dalheimdall/develop/parity.md`.
-  Concluir o rollout às famílias restantes (janelas grandes / famílias diferidas), sempre casando
-  correções nos dois lados.
-- **Submissão ao CRAN** (Eduardo faz): `heimdall 1.5.727`, com vignettes; `R CMD check --as-cran`
-  limpo (apenas NOTE de prazo de submissão).
+- **Submissão ao CRAN** (Eduardo faz): `heimdall 1.5.727` (ou alinhado à versão Python vigente),
+  com vignettes; `R CMD check --as-cran` limpo (apenas NOTE de prazo de submissão).
+  *(A Fase E de paridade R↔Python foi concluída em 2026-12-08 — ver `../../dalheimdall/develop/parity_result.md`.)*
 
 ## Regras permanentes
 
