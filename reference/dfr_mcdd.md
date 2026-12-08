@@ -126,5 +126,5 @@ for (drift_index in detection[detection$type == "drift", "idx"]) {
 
 
 print(paste("Successfull run at", Sys.time()))
-#> [1] "Successfull run at 2026-12-08 05:43:13.301048"
+#> [1] "Successfull run at 2026-12-08 06:13:29.325607"
 ```
