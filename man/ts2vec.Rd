@@ -113,7 +113,7 @@ detection. \emph{2024 IEEE International Conference on Data Mining (ICDM)},
 Yue, Z., Wang, Y., Duan, J., Yang, T., Huang, C., Tong, Y. and Xu, B.
 (2022). TS2Vec: Towards universal representation of time series.
 \emph{Proceedings of the AAAI Conference on Artificial Intelligence}, 36(8),
-8980-8987.
+8980-8987. \url{doi:10.1609/aaai.v36i8.20881}
 
 Stepikin, A., Romanenkova, E. and Zaytsev, A. (2025). WWAggr: A window
 Wasserstein-based aggregation for ensemble change point detection. \emph{2025

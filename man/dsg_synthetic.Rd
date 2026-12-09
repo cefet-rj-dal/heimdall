@@ -46,13 +46,13 @@ dsg_take(dsg_agrawal(), 3)
 \references{
 Agrawal, R., Imielinski, T., and Swami, A. (1993). Database
 mining: a performance perspective. \emph{IEEE Transactions on Knowledge and Data
-Engineering}, 5(6), 914-925.
+Engineering}, 5(6), 914-925. \url{doi:10.1109/69.250074}
 
 Street, W. N., and Kim, Y. (2001). A streaming ensemble algorithm (SEA) for
-large-scale classification. In \emph{KDD 2001}, 377-382.
+large-scale classification. In \emph{KDD 2001}, 377-382. \url{doi:10.1145/502512.502568}
 
 Gama, J., Medas, P., Castillo, G., and Rodrigues, P. (2004). Learning with
-drift detection. In \emph{SBIA 2004}, 286-295.
+drift detection. In \emph{SBIA 2004}, 286-295. \url{doi:10.1007/978-3-540-28645-5_29}
 
 Montiel, J. et al. (2021). River: machine learning for streaming data in
 Python. \emph{Journal of Machine Learning Research}, 22(110), 1-8.

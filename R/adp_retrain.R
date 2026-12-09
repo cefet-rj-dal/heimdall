@@ -42,6 +42,9 @@
 #' # https://github.com/cefet-rj-dal/heimdall/tree/main/examples/online-prediction
 #' @import daltoolbox
 #' @import stats
+#' @references Gama, J., Zliobaite, I., Bifet, A., Pechenizkiy, M. and
+#' Bouchachia, A. (2014). A survey on concept drift adaptation. *ACM Computing
+#' Surveys*, 46(4), 1-37. <doi:10.1145/2523813>
 #' @export
 adp_retrain <- function(model, drift_method, norm_class = daltoolbox::zscore(), warmup_size = 100, th = 0.5, target_uni_drifter = FALSE, incremental_memory = FALSE, active_warmup = FALSE, class_balance = "inactive", obsolete_model = "null", reporting = FALSE, history_size = NULL, verbose = FALSE) {
   class_balance <- match.arg(class_balance, c("inactive", "buffer"))

@@ -554,7 +554,7 @@ print.tscp2 <- function(x, ...) {
 #' Yue, Z., Wang, Y., Duan, J., Yang, T., Huang, C., Tong, Y. and Xu, B.
 #' (2022). TS2Vec: Towards universal representation of time series.
 #' *Proceedings of the AAAI Conference on Artificial Intelligence*, 36(8),
-#' 8980-8987.
+#' 8980-8987. <doi:10.1609/aaai.v36i8.20881>
 #'
 #' Stepikin, A., Romanenkova, E. and Zaytsev, A. (2025). WWAggr: A window
 #' Wasserstein-based aggregation for ensemble change point detection. *2025
