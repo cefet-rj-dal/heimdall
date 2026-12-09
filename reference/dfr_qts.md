@@ -138,6 +138,7 @@ Sciences*, 625, 578-592.
 ## Examples
 
 ``` r
+# \donttest{
 library(daltoolbox)
 library(heimdall)
 # Two clusters in the unit square that spread over it after 3000 rows.
@@ -151,4 +152,6 @@ model$detections
 #> 1        3007 derivative
 plot(model$drifter_output$occupancy, type = "l", ylab = "Occupancy")
 abline(v = model$detections$observation, lty = 2)
+
+# }
 ```

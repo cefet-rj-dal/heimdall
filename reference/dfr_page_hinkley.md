@@ -80,7 +80,10 @@ serie <- st_drift_examples$uv_virtual_drift
 plot(seq_len(nrow(serie)), serie$serie, xlab = "", ylab = "serie")
 
 # Instantiate the Page-Hinkley detector, watching for both increases and decreases of the mean.
-model <- dfr_page_hinkley(target_feat = "serie", min_instances = 10, delta = 2.0, threshold = 15, direction = "both")
+model <- dfr_page_hinkley(
+  target_feat = "serie", min_instances = 10,
+  delta = 2.0, threshold = 15, direction = "both"
+)
 
 # Run the sequential detection loop and record every drift alarm.
 sim <- fit(stream_detection(model), serie$serie)
@@ -101,5 +104,5 @@ for (drift_index in detection[detection$type == "drift", "idx"]) {
 
 
 print(paste("Successfull run at", Sys.time()))
-#> [1] "Successfull run at 2026-12-09 11:25:05.057141"
+#> [1] "Successfull run at 2026-12-09 12:24:17.296618"
 ```

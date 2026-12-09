@@ -54,26 +54,15 @@ wf <- adp_retrain(model = cla_dtree("target", levels(df$target)),
 sim <- fit(stream_prediction(wf, features = c("serie1", "serie2"),
                              target = "target", batch_size = 50), df)
 sim$results
-#>    batch tp fp tn fn drifted      elapsed accuracy precision    recall
-#> 1      1  0  0  0  0   FALSE 0.0007863045      NaN        NA        NA
-#> 2      2  0  0  0  0   FALSE 0.0051727295      NaN        NA        NA
-#> 3      3 28  3 19  0    TRUE 0.0050847530     0.94 0.9032258 1.0000000
-#> 4      4  0  0  0  0   FALSE 0.0031998158      NaN        NA        NA
-#> 5      5 21  6 23  0   FALSE 0.0035061836     0.88 0.7777778 1.0000000
-#> 6      6  6 25  0 19    TRUE 0.0038771629     0.12 0.1935484 0.2400000
-#> 7      7  0  0  0  0   FALSE 0.0032224655      NaN        NA        NA
-#> 8      8 24  0 23  3   FALSE 0.0035529137     0.94 1.0000000 0.8888889
-#> 9      9 21  0 23  6    TRUE 0.0040340424     0.88 1.0000000 0.7777778
-#> 10    10  0  0  0  0   FALSE 0.0030903816      NaN        NA        NA
-#>           f1
-#> 1         NA
-#> 2         NA
-#> 3  0.9491525
-#> 4         NA
-#> 5  0.8750000
-#> 6  0.2142857
-#> 7         NA
-#> 8  0.9411765
-#> 9  0.8750000
-#> 10        NA
+#>    batch tp fp tn fn drifted     elapsed accuracy precision    recall        f1
+#> 1      1  0  0  0  0   FALSE 0.000641346      NaN        NA        NA        NA
+#> 2      2  0  0  0  0   FALSE 0.004287004      NaN        NA        NA        NA
+#> 3      3 28  3 19  0    TRUE 0.004117250     0.94 0.9032258 1.0000000 0.9491525
+#> 4      4  0  0  0  0   FALSE 0.002642632      NaN        NA        NA        NA
+#> 5      5 21  6 23  0   FALSE 0.002886772     0.88 0.7777778 1.0000000 0.8750000
+#> 6      6  6 25  0 19    TRUE 0.003095388     0.12 0.1935484 0.2400000 0.2142857
+#> 7      7  0  0  0  0   FALSE 0.002577782      NaN        NA        NA        NA
+#> 8      8 24  0 23  3   FALSE 0.002872705     0.94 1.0000000 0.8888889 0.9411765
+#> 9      9 21  0 23  6    TRUE 0.003125668     0.88 1.0000000 0.7777778 0.8750000
+#> 10    10  0  0  0  0   FALSE 0.002512932      NaN        NA        NA        NA
 ```

@@ -27,13 +27,13 @@ Source:
 [`DESCRIPTION`](https://github.com/cefet-rj-dal/heimdall/blob/main/DESCRIPTION)
 
 Tavares L, Carvalho L, Machado R, Coutinho R, Ogasawara E (2026).
-*heimdall: Drift Adaptable Models*. R package version 1.5.727,
+*heimdall: Drift Adaptable Models*. R package version 1.5.747,
 <https://cefet-rj-dal.github.io/heimdall/>.
 
     @Manual{,
       title = {heimdall: Drift Adaptable Models},
       author = {Lucas Tavares and Leonardo Carvalho and Rodrigo Machado and Rafaelli Coutinho and Eduardo Ogasawara},
       year = {2026},
-      note = {R package version 1.5.727},
+      note = {R package version 1.5.747},
       url = {https://cefet-rj-dal.github.io/heimdall/},
     }

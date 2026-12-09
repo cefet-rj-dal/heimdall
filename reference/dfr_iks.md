@@ -89,6 +89,7 @@ Workshops*, 843-850. <doi:10.1109/ICDMW.2010.49>
 ## Examples
 
 ``` r
+# \donttest{
 library(daltoolbox)
 library(heimdall)
 set.seed(1)
@@ -96,4 +97,5 @@ data <- data.frame(a = c(rnorm(600), rnorm(600, 1)), b = rnorm(1200))
 detector <- fit(dfr_iks(window_size = 100, seed = 1), data)
 which(detector$drifter_output$drift)
 #> [1] 662
+# }
 ```

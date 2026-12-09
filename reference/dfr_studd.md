@@ -115,6 +115,7 @@ student-teacher method for unsupervised concept drift detection.
 ## Examples
 
 ``` r
+# \donttest{
 library(daltoolbox)
 library(heimdall)
 set.seed(1)
@@ -133,4 +134,5 @@ which(model$drifter_output$drift == 1)
 #> integer(0)
 model$labels_used
 #> [1] 400
+# }
 ```
