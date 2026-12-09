@@ -65,8 +65,8 @@ if (FALSE) { #build package for cran
   pkgbuild::build(manual = TRUE)
 
   #run in terminal
-  #R CMD check heimdall_1.5.707.tar.gz
-  #R CMD check heimdall_1.5.707.tar.gz --as-cran
+  #R CMD check heimdall_1.5.747.tar.gz
+  #R CMD check heimdall_1.5.747.tar.gz --as-cran
 
   #upload package
   #https://cran.r-project.org/submit.html
