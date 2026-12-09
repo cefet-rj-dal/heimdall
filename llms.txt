@@ -50,7 +50,7 @@ depending on whether they are given a feature or an error stream.
 
 The reproductions of the recent detectors (scripts, logs and result
 tables) are in
-[`development/validation/`](https://github.com/cefet-rj-dal/heimdall/tree/main/development/validation),
+[`develop/validation/`](https://github.com/cefet-rj-dal/heimdall/tree/main/develop/validation),
 one folder per detector.
 
 ### Classic detectors
