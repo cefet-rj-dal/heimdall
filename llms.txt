@@ -48,11 +48,6 @@ drift is a change in P(y \| X), seen by detectors that monitor the error
 stream of a model. Detectors marked “Virtual / Real” detect either one,
 depending on whether they are given a feature or an error stream.
 
-The reproductions of the recent detectors (scripts, logs and result
-tables) are in
-[`develop/validation/`](https://github.com/cefet-rj-dal/heimdall/tree/main/develop/validation),
-one folder per detector.
-
 ### Classic detectors
 
 | Detector | Proposed in | Validation | How it works | Drift |
