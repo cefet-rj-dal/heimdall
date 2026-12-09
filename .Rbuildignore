@@ -5,7 +5,6 @@
 ^\.github$
 ^data-gen$
 ^data-real$
-^development$
 ^develop$
 ^examples$
 ^notebooks$
