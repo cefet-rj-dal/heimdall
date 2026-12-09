@@ -76,6 +76,7 @@
 #' drift, and `drifter_output` the occupancy, its moving average and the
 #' derivative statistics of every observation.
 #' @examples
+#' \donttest{
 #' library(daltoolbox)
 #' library(heimdall)
 #' # Two clusters in the unit square that spread over it after 3000 rows.
@@ -87,6 +88,7 @@
 #' model$detections
 #' plot(model$drifter_output$occupancy, type = "l", ylab = "Occupancy")
 #' abline(v = model$detections$observation, lty = 2)
+#' }
 #' @export
 dfr_qts <- function(target_feat = NULL, height = 4, window_size = 500, reference_size = 1500, recent = 0.1,
                     alpha = 1, beta = 3, lower = 0, upper = 1, derivative_rule = c("code", "paper")) {

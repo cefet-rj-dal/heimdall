@@ -389,12 +389,14 @@ print.iks <- function(x, ...) {
 #'   In *2010 IEEE International Conference on Data Mining Workshops*, 843-850.
 #'   <doi:10.1109/ICDMW.2010.49>
 #' @examples
+#' \donttest{
 #' library(daltoolbox)
 #' library(heimdall)
 #' set.seed(1)
 #' data <- data.frame(a = c(rnorm(600), rnorm(600, 1)), b = rnorm(1200))
 #' detector <- fit(dfr_iks(window_size = 100, seed = 1), data)
 #' which(detector$drifter_output$drift)
+#' }
 #' @export
 dfr_iks <- function(target_feat = NULL, window_size = 100, alpha = 0.001, ca = iks_ca(alpha),
                     reference = c("fixed", "consecutive"), tie_break = TRUE, seed = NULL) {

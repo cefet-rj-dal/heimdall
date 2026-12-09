@@ -85,6 +85,7 @@ Predictions are the class of highest probability (the first one in case of
 ties). \code{reset_state()} resets the detector and keeps the models.
 }
 \examples{
+\donttest{
 library(daltoolbox)
 library(heimdall)
 set.seed(1)
@@ -101,6 +102,7 @@ detector <- dfr_studd(teacher, window_size = 400, seed = 1)
 model <- fit(detector, stream)
 which(model$drifter_output$drift == 1)
 model$labels_used
+}
 }
 \references{
 Cerqueira, V., Gomes, H. M., Bifet, A. and Torgo, L. (2023).

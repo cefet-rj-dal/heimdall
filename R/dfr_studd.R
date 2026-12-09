@@ -57,6 +57,7 @@
 #' classes are given by their position in the levels of the teacher.
 #' `obj$labels_used` counts the labels used to train the teacher.
 #' @examples
+#' \donttest{
 #' library(daltoolbox)
 #' library(heimdall)
 #' set.seed(1)
@@ -73,6 +74,7 @@
 #' model <- fit(detector, stream)
 #' which(model$drifter_output$drift == 1)
 #' model$labels_used
+#' }
 #' @export
 dfr_studd <- function(teacher, student = teacher, detector = dfr_page_hinkley(delta = 0.001), window_size = 500,
                       student_memory = "all", fit_teacher = TRUE, target_feat = NULL, seed = NULL) {

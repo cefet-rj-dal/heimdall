@@ -6,6 +6,7 @@
 ^data-gen$
 ^data-real$
 ^development$
+^develop$
 ^examples$
 ^notebooks$
 ^_pkgdown\.yml$

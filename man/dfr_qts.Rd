@@ -104,6 +104,7 @@ Rows whose monitored values are all missing are skipped; missing values in
 the other rows are placed in the lowest cell.
 }
 \examples{
+\donttest{
 library(daltoolbox)
 library(heimdall)
 # Two clusters in the unit square that spread over it after 3000 rows.
@@ -115,6 +116,7 @@ model <- fit(dfr_qts(window_size = 200, reference_size = 600), rbind(before, aft
 model$detections
 plot(model$drifter_output$occupancy, type = "l", ylab = "Occupancy")
 abline(v = model$detections$observation, lty = 2)
+}
 }
 \references{
 Ramos, B. A., Castro, C. L., Coelho, T. A. and Angelov, P. P.

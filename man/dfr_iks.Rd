@@ -56,12 +56,14 @@ the statistic of every monitored feature (\verb{D_<feature>}) and \code{drift}.
 After a drift with \code{reference = "consecutive"}, both windows restart.
 }
 \examples{
+\donttest{
 library(daltoolbox)
 library(heimdall)
 set.seed(1)
 data <- data.frame(a = c(rnorm(600), rnorm(600, 1)), b = rnorm(1200))
 detector <- fit(dfr_iks(window_size = 100, seed = 1), data)
 which(detector$drifter_output$drift)
+}
 }
 \references{
 dos Reis, D. M., Flach, P., Matwin, S. and Batista, G. (2016).
