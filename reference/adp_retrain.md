@@ -117,6 +117,12 @@ every call to `fit()`. Rows are `NA` while the drifter is not monitoring
 for observations it skipped, such as error-based rows without a
 prediction.
 
+## References
+
+Gama, J., Zliobaite, I., Bifet, A., Pechenizkiy, M. and Bouchachia, A.
+(2014). A survey on concept drift adaptation. *ACM Computing Surveys*,
+46(4), 1-37. <doi:10.1145/2523813>
+
 ## Examples
 
 ``` r

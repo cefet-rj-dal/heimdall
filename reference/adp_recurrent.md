@@ -157,6 +157,12 @@ A `adp_recurrent` object. After each `fit()` it exposes `drifted`,
 `time_drifter`, `time_adaptation`, `time_training`, `time_threshold` and
 `total_time`.
 
+## References
+
+Gama, J., Zliobaite, I., Bifet, A., Pechenizkiy, M. and Bouchachia, A.
+(2014). A survey on concept drift adaptation. *ACM Computing Surveys*,
+46(4), 1-37. <doi:10.1145/2523813>
+
 ## Examples
 
 ``` r
