@@ -744,9 +744,8 @@ small, pluggable class.
 
 - `caret` and `Metrics` were dropped from `Imports`. One-hot encoding in
   `stealthy()` is now done internally with the same column names
-  produced by
-  [`caret::dummyVars()`](https://rdrr.io/pkg/caret/man/dummyVars.html),
-  and precision and recall are computed internally.
+  produced by `caret::dummyVars()`, and precision and recall are
+  computed internally.
 - The bundled `adwin.py` module was removed:
   [`dfr_adwin()`](https://cefet-rj-dal.github.io/heimdall/reference/dfr_adwin.md)
   no longer needs Python. `reticulate` stays in `Suggests` only for the
