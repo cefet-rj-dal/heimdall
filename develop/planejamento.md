@@ -1,12 +1,13 @@
-# Planejamento — heimdall (fechar a 1.5.0)
+# Planejamento — heimdall (fechar a 1.5.757)
 
-Documento vivo: **somente o que falta**. O concluído vai para `development/historico.md`; o mapa de
-classes está em `development/classes.md`; o desenho da refatoração, em
-`development/refatoracao-model-manager.md`; o contexto de retomada, em `development/nextprompt.md`.
+Documento vivo: **somente o que falta**. O concluído vai para `develop/historico.md`; o mapa de
+classes está em `develop/classes.md`; o desenho da refatoração, em
+`develop/refatoracao-model-manager.md`.
 
-**Estado atual:** `main`, versão `1.5.0`. REMIND incorporado; refatoração E1–E8 + E6-(i) concluída
-(ver histórico). Testes verdes (`test-adp_retrain` 54/54, `test-validation` 20/20). Prioridade do
-autor: **fechar o heimdall primeiro** (antes de mexer no `msc-rodrigo`).
+**Estado atual:** `main`, versão `1.5.757` (alinhada ao `dalheimdall 1.5.757`). REMIND incorporado;
+refatoração E1–E8 + E6-(i) e Fase E de paridade R↔Python concluídas (ver histórico). Testes verdes
+(`test-adp_retrain` 54/54, `test-validation` 20/20). Prioridade do autor: **fechar o heimdall
+primeiro** (antes de mexer no `msc-rodrigo`).
 
 ---
 
